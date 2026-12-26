@@ -243,11 +243,15 @@
         .page-layout {
             max-width: 1320px;
             margin: 22px auto 60px;
-            padding: 0 16px;
+            padding: 0 12px;
             display: grid;
-            grid-template-columns: 96px minmax(0, 1fr);
-            gap: 14px;
+            grid-template-columns: 74px minmax(0, 1fr);
+            gap: 12px;
             align-items: start;
+        }
+        .page-layout > main {
+            min-width: 0;
+            width: 100%;
         }
 
         /* ===== EXAM HEADER ===== */
@@ -366,6 +370,7 @@
             border-left: 5px solid var(--primary);
             border-radius: 8px;
             box-shadow: var(--shadow-sm);
+            scroll-margin-top: calc(var(--topbar-h, 52px) + 10px);
         }
         .part-header h2 { margin: 0; font-size: 1.02em; color: var(--primary); text-transform: uppercase; font-weight: 800; }
         .part-header p { margin: 4px 0 0; font-size: 0.8em; color: var(--text-muted); }
@@ -378,7 +383,10 @@
             border: 1px solid var(--border-soft);
             border-left: 4px solid var(--primary);
             border-radius: var(--radius);
-            scroll-margin-top: 84px;
+            scroll-margin-top: calc(var(--topbar-h, 52px) + 10px);
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
         .question-card.is-hidden { display: none; }
@@ -442,7 +450,8 @@
         .flag-btn.flagged { background: #fef3c7; border-color: var(--flag-color); color: #92400e; }
         [data-theme="dark"] .flag-btn.flagged { background: #3b2a0a; color: #fcd34d; }
 
-        .question-text { margin-bottom: 14px; }
+        .question-text { margin-bottom: 14px; min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+        mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 
         /* ===== DIAGRAM CONTAINER (JSXGRAPH) ===== */
         .diagram-figure {
@@ -493,7 +502,11 @@
             transition: all 0.15s ease;
             background: var(--surface-soft);
             position: relative;
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
         }
+        .option-label > span:last-child { min-width: 0; flex: 1; overflow-x: auto; }
         .option-label:hover { border-color: var(--primary); }
         .option-label input { position: absolute; opacity: 0; width: 0; height: 0; }
         .opt-letter {
@@ -531,7 +544,7 @@
             justify-content: space-between;
             gap: 12px;
         }
-        .tf-text { flex: 1 1 320px; font-weight: 500; }
+        .tf-text { flex: 1 1 180px; min-width: 0; font-weight: 500; overflow-wrap: break-word; }
         .tf-actions { display: flex; gap: 10px; flex-shrink: 0; }
         .tf-label {
             display: inline-flex;
@@ -635,13 +648,13 @@
         .sidebar {
             order: -1;
             position: sticky;
-            top: 72px;
+            top: calc(var(--topbar-h, 52px) + 8px);
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 8px;
+            border-radius: 9px;
+            padding: 6px 4px;
             box-shadow: var(--shadow-sm);
-            max-height: calc(100vh - 88px);
+            max-height: calc(100vh - var(--topbar-h, 52px) - 16px);
             overflow-y: auto;
             scrollbar-width: thin;
         }
@@ -650,34 +663,35 @@
             align-items: center;
             justify-content: center;
             gap: 4px;
-            margin-bottom: 8px;
-            padding-bottom: 7px;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
             border-bottom: 1px solid var(--border-soft);
         }
         .sidebar-title {
-            font-size: 11.5px;
+            font-size: 10px;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
             color: var(--primary);
             margin: 0;
             text-align: center;
         }
+        .sb-title-short, .part-lbl-short, .sb-btn-short { display: none; }
         .sidebar-close { display: none; background: transparent; border: none; font-size: 16px; cursor: pointer; color: var(--text-muted); margin-left: auto; }
-        .nav-group { margin-bottom: 10px; }
-        .nav-group-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; text-align: center; letter-spacing: 0.04em; }
-        .nav-grid { display: flex; flex-direction: column; gap: 4px; }
+        .nav-group { margin-bottom: 7px; }
+        .nav-group-label { font-size: 9px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; text-align: center; letter-spacing: 0.03em; }
+        .nav-grid { display: flex; flex-direction: column; gap: 3px; }
         .nav-dot {
             position: relative;
             width: 100%;
-            height: 25px;
-            border-radius: 6px;
+            height: 22px;
+            border-radius: 5px;
             border: 1px solid var(--border);
             background: var(--surface-soft);
             color: var(--text);
             font-weight: 700;
-            font-size: 12px;
-            padding: 0 6px;
+            font-size: 11px;
+            padding: 0 3px;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -694,10 +708,10 @@
             content: '';
             position: absolute;
             top: 50%;
-            right: 5px;
+            right: 4px;
             transform: translateY(-50%);
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: #f59e0b;
             border: 1.5px solid var(--surface);
@@ -706,15 +720,15 @@
             display: grid;
             grid-template-columns: 1fr;
             gap: 4px;
-            margin-top: 10px;
-            padding-top: 8px;
+            margin-top: 8px;
+            padding-top: 6px;
             border-top: 1px solid var(--border-soft);
-            font-size: 10.5px;
+            font-size: 10px;
             color: var(--text-muted);
         }
         .legend-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
         .legend-swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
-        .sidebar-submit-btn { width: 100%; margin-top: 9px; padding: 7px 4px; font-size: 11.5px; border-radius: 7px; letter-spacing: 0; }
+        .sidebar-submit-btn { width: 100%; margin-top: 6px; padding: 5px 2px; font-size: 10.5px; border-radius: 6px; letter-spacing: 0; }
 
         /* ===== MODAL & TOAST ===== */
         .modal-backdrop {
@@ -761,47 +775,19 @@
         }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        @media (max-width: 768px) {
-            .page-layout {
-                grid-template-columns: 64px minmax(0, 1fr);
-                gap: 8px;
-                padding: 0 8px;
-            }
-            .sidebar {
-                padding: 6px 4px;
-                top: 54px;
-                max-height: calc(100vh - 64px);
-            }
-            .sidebar-title { font-size: 9.5px; letter-spacing: 0; }
-            .nav-group { margin-bottom: 7px; }
-            .nav-group-label { font-size: 9px; margin-bottom: 3px; }
-            .nav-dot { height: 23px; font-size: 11px; padding: 0 2px; }
-            .nav-dot.active-q::before { left: 2px; font-size: 9px; }
-            .nav-dot.flagged::after { right: 2px; width: 5px; height: 5px; }
-            .q-lbl-word { display: none; }
-            .sidebar-submit-btn { font-size: 10px; padding: 6px 2px; }
-            .nav-legend { display: none; }
-        }
-        @media (max-width: 640px) {
-            .options { grid-template-columns: 1fr; }
-            .score-breakdown { grid-template-columns: repeat(2, 1fr); }
-            .question-card { padding: 18px 16px; }
-            .exam-header { padding: 22px 16px; }
-        }
-
         /* ===== CHẾ ĐỘ TẬP TRUNG TỪNG CÂU ===== */
         .single-hidden { display: none !important; }
         .nav-dot.active-q {
             outline: 2px solid var(--primary);
             outline-offset: 1px;
-            box-shadow: 0 0 0 3px var(--primary-light);
+            box-shadow: 0 0 0 2px var(--primary-light);
             font-weight: 800;
         }
         .nav-dot.active-q::before {
             content: '▸';
             position: absolute;
-            left: 5px;
-            font-size: 11px;
+            left: 3px;
+            font-size: 9px;
         }
         .question-pager {
             display: none;
@@ -891,8 +877,8 @@
             margin: 12px auto 32px;
         }
         body.embed-mode .sidebar {
-            top: 52px;
-            max-height: calc(100vh - 64px);
+            top: calc(var(--topbar-h, 46px) + 6px);
+            max-height: calc(100vh - var(--topbar-h, 46px) - 14px);
         }
         body.embed-mode .part-header {
             margin: 0 0 12px;
@@ -1020,6 +1006,106 @@
         }
         .casio-loading.hidden { display: none; }
 
+        /* ===== RESPONSIVE (ĐẶT SAU embed-mode ĐỂ KHÔNG BỊ GHI ĐÈ) ===== */
+        @media (max-width: 768px) {
+            .page-layout,
+            body.embed-mode .page-layout {
+                grid-template-columns: 40px minmax(0, 1fr);
+                gap: 6px;
+                padding: 0 6px;
+                margin: 8px auto 24px;
+            }
+            .sidebar,
+            body.embed-mode .sidebar {
+                padding: 4px 2px;
+                border-radius: 7px;
+                top: calc(var(--topbar-h, 42px) + 6px);
+                max-height: calc(100vh - var(--topbar-h, 42px) - 12px);
+            }
+            .sidebar-header { margin-bottom: 4px; padding-bottom: 3px; }
+            .sb-title-full, .part-lbl-full, .q-lbl-word, .sb-btn-full, .nav-legend { display: none; }
+            .sb-title-short, .part-lbl-short, .sb-btn-short { display: inline; }
+            .sidebar-title { font-size: 8.5px; letter-spacing: 0; }
+            .nav-group { margin-bottom: 5px; }
+            .nav-group-label { font-size: 8.5px; margin-bottom: 2px; letter-spacing: 0; }
+            .nav-grid { gap: 2.5px; }
+            .nav-dot { height: 21px; font-size: 10.5px; padding: 0; border-radius: 4px; }
+            .nav-dot.active-q {
+                outline: 1.5px solid var(--primary);
+                outline-offset: 0;
+                box-shadow: none;
+                background: var(--primary-light);
+                color: var(--primary-dark);
+                border-color: var(--primary);
+            }
+            .nav-dot.active-q.answered,
+            .nav-dot.active-q.correct,
+            .nav-dot.active-q.partial,
+            .nav-dot.active-q.wrong {
+                color: #ffffff;
+                outline: 2px solid var(--text);
+            }
+            .nav-dot.active-q::before { display: none; }
+            .nav-dot.flagged::after {
+                top: 2px;
+                right: 2px;
+                transform: none;
+                width: 4px;
+                height: 4px;
+                border-width: 1px;
+            }
+            .sidebar-submit-btn { font-size: 9px; padding: 4px 1px; margin-top: 5px; }
+        }
+
+        @media (max-width: 640px) {
+            .topbar,
+            body.embed-mode .topbar { padding: 5px 8px; }
+            .topbar-inner { gap: 4px 8px; }
+            .topbar-left, .topbar-right { gap: 5px; }
+            .timer-pill { padding: 3px 8px; font-size: 12px; gap: 4px; }
+            .progress-bar { display: none; }
+            .progress-wrap { font-size: 11.5px; gap: 4px; }
+            .tool-btn { padding: 4px 7px; font-size: 11.5px; border-radius: 6px; }
+            .part-header,
+            body.embed-mode .part-header { padding: 7px 10px; margin: 0 0 8px; border-left-width: 3px; }
+            .part-header h2,
+            body.embed-mode .part-header h2 { font-size: 0.78em; line-height: 1.35; }
+            .question-card,
+            body.embed-mode .question-card { padding: 12px 11px; margin-bottom: 10px; font-size: 0.92em; border-left-width: 3px; }
+            .question-head { gap: 6px; margin-bottom: 8px; }
+            .q-badge { font-size: 0.8em; padding: 2px 8px; }
+            .flag-btn { padding: 3px 7px; font-size: 0.72em; }
+            .options { grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+            .option-label { padding: 9px 10px; gap: 8px; }
+            .opt-letter { width: 24px; height: 24px; font-size: 0.78em; }
+            .tf-row { padding: 10px 10px; gap: 8px; }
+            .tf-label { padding: 5px 12px; font-size: 0.84em; }
+            .action-btns { margin-top: 12px; gap: 8px; }
+            .btn { padding: 6px 11px; font-size: 0.8em; }
+            .question-pager,
+            body.embed-mode .question-pager { padding: 8px 10px; gap: 6px; margin: 6px 0 12px; }
+            .pager-btn { padding: 7px 10px; font-size: 0.78em; }
+            .pager-info { font-size: 0.76em; flex: 1 1 80px; }
+            .data-table { min-width: 280px; font-size: 0.78em; }
+            .data-table th, .data-table td { padding: 5px 4px; }
+            .score-breakdown { grid-template-columns: repeat(2, 1fr); }
+            .exam-header { padding: 18px 12px; }
+        }
+
+        @media (max-width: 420px) {
+            .page-layout,
+            body.embed-mode .page-layout {
+                grid-template-columns: 34px minmax(0, 1fr);
+                gap: 5px;
+                padding: 0 4px;
+            }
+            .sidebar,
+            body.embed-mode .sidebar { padding: 3px 2px; }
+            .nav-dot { height: 20px; font-size: 10px; }
+            .question-card,
+            body.embed-mode .question-card { padding: 10px 9px; font-size: 0.88em; }
+        }
+
         @media print {
             body { background: #ffffff !important; color: #000000 !important; font-size: 12pt !important; }
             .topbar, .sidebar, .drawer-overlay, .action-btns, .flag-btn, .bottom-actions, .review-bar, .short-tip, .toast, .modal-backdrop, .casio-window, .question-pager { display: none !important; }
@@ -1134,7 +1220,7 @@
 
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <h3 class="sidebar-title">Mục lục</h3>
+            <h3 class="sidebar-title"><span class="sb-title-full">Mục lục</span><span class="sb-title-short">Câu</span></h3>
             <button class="sidebar-close" onclick="toggleDrawer(false)" aria-label="Đóng">✕</button>
         </div>
         <div id="nav-container"></div>
@@ -1148,8 +1234,8 @@
             <div class="legend-item"><span class="legend-swatch" style="background:#f59e0b;border-radius:50%;"></span>Xem lại</div>
         </div>
 
-        <button class="btn-submit sidebar-submit-btn" id="sidebar-submit-btn" onclick="requestSubmitExam()">Nộp bài</button>
-        <button class="btn sidebar-submit-btn" style="margin-top:6px;" onclick="confirmRetry()">🔄 Trộn đề</button>
+        <button class="btn-submit sidebar-submit-btn" id="sidebar-submit-btn" onclick="requestSubmitExam()"><span class="sb-btn-full">Nộp bài</span><span class="sb-btn-short">Nộp</span></button>
+        <button class="btn sidebar-submit-btn" style="margin-top:5px;" onclick="confirmRetry()"><span class="sb-btn-full">🔄 Trộn đề</span><span class="sb-btn-short">🔄</span></button>
     </aside>
 </div>
 
@@ -2046,11 +2132,22 @@
 
     let renderedDiagrams = {};
 
+    function applyResponsiveDiagramHeight(el, cfg) {
+        if (!el || !cfg) return;
+        const baseW = cfg.width || 520;
+        const baseH = cfg.height || 280;
+        const cw = el.clientWidth || baseW;
+        const targetH = cw < baseW ? Math.max(175, Math.round(baseH * (cw / baseW))) : baseH;
+        el.style.height = targetH + "px";
+    }
+
     function ensureDiagramRendered(q) {
         if (!q || !q.diagramId || !DIAGRAM_RENDERERS[q.diagramId]) return;
         const jxgDomId = "jxg-" + q.id;
         const el = document.getElementById(jxgDomId);
         if (!el || el.offsetParent === null) return; // chưa hiển thị thì đợi khi hiện mới vẽ
+        const cfg = DIAGRAM_RENDERERS[q.diagramId];
+        applyResponsiveDiagramHeight(el, cfg);
         if (renderedDiagrams[q.id]) {
             try {
                 const board = renderedDiagrams[q.id];
@@ -2060,10 +2157,10 @@
             } catch (e) {}
             return;
         }
-        const cfg = DIAGRAM_RENDERERS[q.diagramId];
         ensureJsxGraphLoaded(() => {
             const target = document.getElementById(jxgDomId);
             if (!target || target.offsetParent === null || renderedDiagrams[q.id]) return;
+            applyResponsiveDiagramHeight(target, cfg);
             try {
                 const board = JXG.JSXGraph.initBoard(jxgDomId, {
                     boundingbox: cfg.box,
@@ -2097,14 +2194,48 @@
         });
     }
 
+    function syncTopbarHeight() {
+        const tb = document.querySelector(".topbar");
+        if (!tb) return 52;
+        const h = Math.ceil(tb.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty("--topbar-h", h + "px");
+        return h || 52;
+    }
+
+    function scrollSidebarDotIntoView(dot) {
+        const sb = document.getElementById("sidebar");
+        if (!sb || !dot) return;
+        const sbRect = sb.getBoundingClientRect();
+        const dotRect = dot.getBoundingClientRect();
+        if (dotRect.top < sbRect.top + 8) {
+            sb.scrollTop = Math.max(0, sb.scrollTop - (sbRect.top + 10 - dotRect.top));
+        } else if (dotRect.bottom > sbRect.bottom - 8) {
+            sb.scrollTop += (dotRect.bottom - sbRect.bottom + 10);
+        }
+    }
+
+    function scrollToActiveQuestion(targetEl) {
+        const topbarH = syncTopbarHeight();
+        if (!state.submitted && document.body.classList.contains("embed-mode")) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        if (targetEl) {
+            const y = targetEl.getBoundingClientRect().top + window.scrollY - topbarH - 10;
+            window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    }
+
     function updateViewModeButton() {
         const btn = document.getElementById("view-mode-btn");
         if (!btn) return;
         if (state.viewMode === "single") {
-            btn.textContent = "📑 Xem từng câu";
+            btn.textContent = "📑 Từng câu";
             btn.title = "Đang ở chế độ tập trung từng câu — bấm để hiện tất cả câu";
         } else {
-            btn.textContent = "📄 Xem tất cả";
+            btn.textContent = "📄 Tất cả";
             btn.title = "Đang hiện tất cả câu — bấm để chuyển về chế độ từng câu";
         }
     }
@@ -2158,7 +2289,7 @@
         const activeDot = document.getElementById("nav-" + current.q.id);
         if (activeDot) {
             activeDot.classList.add("active-q");
-            activeDot.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            scrollSidebarDotIntoView(activeDot);
         }
 
         if (pager) {
@@ -2183,7 +2314,7 @@
             typesetMath([activeCard]);
             if (shouldScroll) {
                 const partHeader = document.getElementById("part-" + current.part.partKey);
-                (partHeader || activeCard).scrollIntoView({ behavior: "smooth", block: "start" });
+                requestAnimationFrame(() => scrollToActiveQuestion(partHeader || activeCard));
             }
         }
     }
@@ -2223,10 +2354,10 @@
     function renderNavigator() {
         const navContainer = document.getElementById("nav-container");
         navContainer.innerHTML = "";
-        state.parts.forEach(part => {
+        state.parts.forEach((part, pIdx) => {
             const group = document.createElement("div");
             group.className = "nav-group";
-            let html = `<div class="nav-group-label">${part.shortTitle}</div><div class="nav-grid">`;
+            let html = `<div class="nav-group-label"><span class="part-lbl-full">${part.shortTitle}</span><span class="part-lbl-short">P${pIdx + 1}</span></div><div class="nav-grid">`;
             part.questions.forEach((q, idx) => {
                 const classes = ["nav-dot"];
                 const evalRes = state.checked[q.id];
@@ -2873,6 +3004,16 @@
         applyTheme();
         renderQuiz();
         startTimer();
+        syncTopbarHeight();
+        window.addEventListener("resize", () => {
+            syncTopbarHeight();
+            const found = findQuestionById(state.activeQuestionId);
+            if (found && found.q && found.q.diagramId) ensureDiagramRendered(found.q);
+        });
+        if (typeof ResizeObserver !== "undefined") {
+            const tb = document.querySelector(".topbar");
+            if (tb) new ResizeObserver(syncTopbarHeight).observe(tb);
+        }
     });
 </script>
 

@@ -134,6 +134,7 @@
         #student-portal {
             display: none;
             height: 100vh;
+            height: 100dvh;
             flex-direction: column;
         }
         #student-portal.active { display: flex; }
@@ -322,8 +323,9 @@
 
         @media (max-width: 680px) {
             .stu-chip { display: none; }
-            .topbar { padding: 0 8px; }
-            .exam-tab { padding: 5px 10px; font-size: 13px; }
+            .topbar { height: 46px; padding: 0 8px; gap: 6px; }
+            .exam-tab { padding: 5px 10px; font-size: 12.5px; }
+            .icon-btn { padding: 5px 8px; font-size: 12px; }
         }
     </style>
 </head>
@@ -572,7 +574,9 @@
     function studentLogout() {
         clearStudentSession();
         activeTabId = null;
-        document.getElementById("exam-frame").src = "about:blank";
+        const frame = document.getElementById("exam-frame");
+        frame.src = "about:blank";
+        frame.removeAttribute("data-loaded-src");
         document.getElementById("student-portal").classList.remove("active");
         document.getElementById("student-login-screen").style.display = "flex";
         document.getElementById("login-err").textContent = "";
@@ -646,7 +650,7 @@
         document.getElementById("history-pane").classList.remove("active");
         const frame = document.getElementById("exam-frame");
         frame.style.display = "block";
-        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=4";
+        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=5";
         if (!frame.getAttribute("data-loaded-src") || frame.getAttribute("data-loaded-src") !== targetSrc) {
             frame.setAttribute("data-loaded-src", targetSrc);
             frame.src = targetSrc;
