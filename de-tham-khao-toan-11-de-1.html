@@ -565,7 +565,8 @@
             max-width: 100%;
             overflow-wrap: break-word;
         }
-        .option-label > span:last-child { min-width: 0; flex: 1; overflow-x: auto; }
+        .option-label > span:last-child { min-width: 0; flex: 1; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+        .option-label > span:last-child::-webkit-scrollbar { display: none; }
         .option-label:hover { border-color: var(--primary); }
         .option-label input {
             position: absolute;

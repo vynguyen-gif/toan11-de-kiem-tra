@@ -650,7 +650,7 @@
         document.getElementById("history-pane").classList.remove("active");
         const frame = document.getElementById("exam-frame");
         frame.style.display = "block";
-        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=6";
+        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=7";
         if (!frame.getAttribute("data-loaded-src") || frame.getAttribute("data-loaded-src") !== targetSrc) {
             frame.setAttribute("data-loaded-src", targetSrc);
             frame.src = targetSrc;

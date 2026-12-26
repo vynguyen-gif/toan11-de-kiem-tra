@@ -506,7 +506,8 @@
             max-width: 100%;
             overflow-wrap: break-word;
         }
-        .option-label > span:last-child { min-width: 0; flex: 1; overflow-x: auto; }
+        .option-label > span:last-child { min-width: 0; flex: 1; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+        .option-label > span:last-child::-webkit-scrollbar { display: none; }
         .option-label:hover { border-color: var(--primary); }
         .option-label input { position: absolute; opacity: 0; width: 0; height: 0; }
         .opt-letter {
@@ -2139,8 +2140,10 @@
         if (!el || !cfg) return;
         const baseW = cfg.width || 520;
         const baseH = cfg.height || 280;
-        const cw = el.clientWidth || baseW;
+        const parentW = el.parentElement ? el.parentElement.clientWidth : 0;
+        const cw = parentW > 0 ? Math.min(baseW, parentW) : Math.min(baseW, el.clientWidth || baseW);
         const targetH = cw < baseW ? Math.max(175, Math.round(baseH * (cw / baseW))) : baseH;
+        el.style.width = cw + "px";
         el.style.height = targetH + "px";
     }
 
