@@ -233,13 +233,40 @@
             position: relative;
             background: var(--bg);
         }
-        #exam-frame {
+        #exam-frames-host {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+        }
+        .exam-frame {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             border: none;
-            display: block;
+            display: none;
             background: var(--bg);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.12s ease;
         }
+        .exam-frame.active { display: block; }
+        .exam-frame.active.ready { opacity: 1; pointer-events: auto; }
+        .exam-loading {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 600;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .exam-loading.show { display: flex; }
         #history-pane {
             display: none;
             height: 100%;
@@ -324,8 +351,15 @@
         @media (max-width: 680px) {
             .stu-chip { display: none; }
             .topbar { height: 46px; padding: 0 8px; gap: 6px; }
-            .exam-tab { padding: 5px 10px; font-size: 12.5px; }
-            .icon-btn { padding: 5px 8px; font-size: 12px; }
+            .exam-tabs { gap: 4px; }
+            .exam-tab { padding: 5px 9px; font-size: 12.5px; }
+            .topbar-right { gap: 4px; }
+            .icon-btn { padding: 5px 7px; font-size: 12px; gap: 3px; }
+        }
+        @media (max-width: 420px) {
+            .topbar { height: 44px; padding: 0 6px; gap: 4px; }
+            .exam-tab { padding: 4px 8px; font-size: 12px; border-radius: 7px; }
+            .icon-btn { padding: 4px 6px; font-size: 11.5px; border-radius: 7px; }
         }
     </style>
 </head>
@@ -364,7 +398,9 @@
     </header>
 
     <div class="workspace">
-        <iframe id="exam-frame" title="Đề kiểm tra Toán 11"></iframe>
+        <div id="exam-frames-host">
+            <div class="exam-loading" id="exam-loading">Đang mở đề...</div>
+        </div>
         <div id="history-pane">
             <div class="history-card">
                 <div class="history-head">
@@ -571,12 +607,18 @@
         enterPortal();
     }
 
+    function clearExamFrames() {
+        const host = document.getElementById("exam-frames-host");
+        if (!host) return;
+        host.querySelectorAll("iframe.exam-frame").forEach(f => f.remove());
+        const ld = document.getElementById("exam-loading");
+        if (ld) ld.classList.remove("show");
+    }
+
     function studentLogout() {
         clearStudentSession();
         activeTabId = null;
-        const frame = document.getElementById("exam-frame");
-        frame.src = "about:blank";
-        frame.removeAttribute("data-loaded-src");
+        clearExamFrames();
         document.getElementById("student-portal").classList.remove("active");
         document.getElementById("student-login-screen").style.display = "flex";
         document.getElementById("login-err").textContent = "";
@@ -642,24 +684,71 @@
         document.querySelectorAll(".exam-tab").forEach(b => b.classList.toggle("active", b.dataset.tabId === tabId));
     }
 
+    function markExamFrameReady(examId) {
+        const host = document.getElementById("exam-frames-host");
+        if (!host) return;
+        const frame = host.querySelector(`iframe.exam-frame[data-exam-id="${examId}"]`);
+        if (!frame) return;
+        frame.classList.add("ready");
+        if (activeTabId === examId) {
+            const ld = document.getElementById("exam-loading");
+            if (ld) ld.classList.remove("show");
+        }
+    }
+
+    window.addEventListener("message", (ev) => {
+        if (ev && ev.data && ev.data.type === "examReady" && ev.data.examId) {
+            markExamFrameReady(ev.data.examId);
+        }
+    });
+
     function selectExamTab(examId) {
         const cfg = getPortalConfig();
         const ex = (cfg.exams || []).find(e => e.id === examId);
         if (!ex) return;
         setActiveTabUI(examId);
         document.getElementById("history-pane").classList.remove("active");
-        const frame = document.getElementById("exam-frame");
-        frame.style.display = "block";
-        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=7";
-        if (!frame.getAttribute("data-loaded-src") || frame.getAttribute("data-loaded-src") !== targetSrc) {
+        const host = document.getElementById("exam-frames-host");
+        const ld = document.getElementById("exam-loading");
+        host.style.display = "block";
+
+        host.querySelectorAll("iframe.exam-frame").forEach(f => {
+            f.classList.remove("active");
+            f.removeAttribute("id");
+        });
+
+        let frame = host.querySelector(`iframe.exam-frame[data-exam-id="${examId}"]`);
+        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=8";
+        if (!frame) {
+            frame = document.createElement("iframe");
+            frame.className = "exam-frame active";
+            frame.id = "exam-frame";
+            frame.setAttribute("data-exam-id", examId);
             frame.setAttribute("data-loaded-src", targetSrc);
+            frame.title = ex.title || "Đề kiểm tra Toán 11";
+            if (ld) {
+                ld.textContent = "Đang mở " + (ex.code || ex.title || "đề") + "...";
+                ld.classList.add("show");
+            }
+            frame.addEventListener("load", () => {
+                // Đảm bảo hiển thị ngay khi iframe đã dựng xong mục lục + câu hỏi
+                requestAnimationFrame(() => markExamFrameReady(examId));
+            });
+            host.appendChild(frame);
             frame.src = targetSrc;
+        } else {
+            frame.classList.add("active");
+            frame.id = "exam-frame";
+            if (ld) ld.classList.toggle("show", !frame.classList.contains("ready"));
+            // Đồng bộ kích thước hình vẽ JSXGraph nếu người dùng vừa đổi cỡ màn hình khi tab đang ẩn
+            try { if (frame.contentWindow) frame.contentWindow.dispatchEvent(new Event("resize")); } catch (e) {}
         }
     }
 
     function selectHistoryTab() {
         setActiveTabUI("__history");
-        document.getElementById("exam-frame").style.display = "none";
+        const host = document.getElementById("exam-frames-host");
+        if (host) host.style.display = "none";
         document.getElementById("history-pane").classList.add("active");
         renderHistory();
     }
@@ -718,13 +807,14 @@
         document.documentElement.setAttribute("data-theme", t);
         const btn = document.getElementById("theme-btn");
         if (btn) btn.textContent = t === "dark" ? "☀️" : "🌙";
-        // Đồng bộ theme vào iframe đề thi
-        try {
-            const f = document.getElementById("exam-frame");
-            if (f && f.contentDocument && f.contentDocument.documentElement) {
-                f.contentDocument.documentElement.setAttribute("data-theme", t);
-            }
-        } catch (e) {}
+        // Đồng bộ theme vào tất cả iframe đề thi đã tải
+        document.querySelectorAll("iframe.exam-frame").forEach(f => {
+            try {
+                if (f && f.contentDocument && f.contentDocument.documentElement) {
+                    f.contentDocument.documentElement.setAttribute("data-theme", t);
+                }
+            } catch (e) {}
+        });
     }
     function toggleTheme() {
         const cur = localStorage.getItem(THEME_KEY) || "light";

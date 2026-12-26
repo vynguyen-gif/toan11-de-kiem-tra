@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ĐỀ THAM KHẢO KIỂM TRA GIỮA HỌC KỲ I - TOÁN 11 (ĐỀ 2)</title>
+    <script>
+        if (window.self !== window.top || location.search.indexOf("embed=1") !== -1) {
+            document.documentElement.classList.add("embed-mode", "embed-loading");
+            try {
+                var savedTheme = localStorage.getItem("toan11_portal_theme_v1");
+                if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+            } catch (e) {}
+            setTimeout(function () { document.documentElement.classList.remove("embed-loading"); }, 2500);
+        }
+    </script>
     <script src="shared-config.js"></script>
 
     <!-- MathJax v3 Config (an toàn chống race condition) -->
@@ -858,53 +868,56 @@
         .auth-gate-box p { margin: 0 0 20px; font-size: 14px; color: var(--text-muted); }
 
                 /* ===== CHẾ ĐỘ TỐI GIẢN KHI MỞ TRONG TAB CỦA index.html (?embed=1) ===== */
-        body.embed-mode .exam-header,
-        body.embed-mode .part-header p,
-        body.embed-mode .short-tip,
-        body.embed-mode #casio-toggle-btn,
-        body.embed-mode #theme-btn,
-        body.embed-mode #tf-mode-select,
-        body.embed-mode .topbar-right a,
-        body.embed-mode .topbar-right button[onclick*="print"] {
+        html.embed-loading body {
+            visibility: hidden !important;
+        }
+        html.embed-mode .exam-header,
+        html.embed-mode .part-header p,
+        html.embed-mode .short-tip,
+        html.embed-mode #casio-toggle-btn,
+        html.embed-mode #theme-btn,
+        html.embed-mode #tf-mode-select,
+        html.embed-mode .topbar-right a,
+        html.embed-mode .topbar-right button[onclick*="print"] {
             display: none !important;
         }
-        body.embed-mode .topbar {
+        html.embed-mode .topbar {
             padding: 6px 14px;
             background: var(--bg);
             border-bottom: 1px solid var(--border-soft);
             box-shadow: none;
         }
-        body.embed-mode .page-layout {
+        html.embed-mode .page-layout {
             margin: 12px auto 32px;
         }
-        body.embed-mode .sidebar {
+        html.embed-mode .sidebar {
             top: calc(var(--topbar-h, 46px) + 6px);
             max-height: calc(100vh - var(--topbar-h, 46px) - 14px);
         }
-        body.embed-mode .part-header {
+        html.embed-mode .part-header {
             margin: 0 0 12px;
             padding: 8px 14px;
             box-shadow: none;
         }
-        body.embed-mode .part-header h2 {
+        html.embed-mode .part-header h2 {
             font-size: 0.88em;
         }
-        body.embed-mode .question-card {
+        html.embed-mode .question-card {
             padding: 18px 20px;
             margin-bottom: 12px;
         }
-        body.embed-mode .question-pager {
+        html.embed-mode .question-pager {
             padding: 10px 14px;
             margin: 8px 0 16px;
         }
-        body.embed-mode .bottom-actions {
+        html.embed-mode .bottom-actions {
             margin-top: 14px;
         }
-        body.embed-mode .btn-submit {
+        html.embed-mode .btn-submit {
             padding: 11px 28px;
             font-size: 0.92em;
         }
-        body.embed-mode .nav-legend {
+        html.embed-mode .nav-legend {
             display: none;
         }
 
@@ -1010,14 +1023,14 @@
         /* ===== RESPONSIVE (ĐẶT SAU embed-mode ĐỂ KHÔNG BỊ GHI ĐÈ) ===== */
         @media (max-width: 768px) {
             .page-layout,
-            body.embed-mode .page-layout {
+            html.embed-mode .page-layout {
                 grid-template-columns: 40px minmax(0, 1fr);
                 gap: 6px;
                 padding: 0 6px;
                 margin: 8px auto 24px;
             }
             .sidebar,
-            body.embed-mode .sidebar {
+            html.embed-mode .sidebar {
                 padding: 4px 2px;
                 border-radius: 7px;
                 top: calc(var(--topbar-h, 42px) + 6px);
@@ -1063,7 +1076,7 @@
 
         @media (max-width: 640px) {
             .topbar,
-            body.embed-mode .topbar { padding: 5px 8px; }
+            html.embed-mode .topbar { padding: 5px 8px; }
             .topbar-inner { gap: 4px 8px; }
             .topbar-left, .topbar-right { gap: 5px; }
             .timer-pill { padding: 3px 8px; font-size: 12px; gap: 4px; }
@@ -1071,11 +1084,11 @@
             .progress-wrap { font-size: 11.5px; gap: 4px; }
             .tool-btn { padding: 4px 7px; font-size: 11.5px; border-radius: 6px; }
             .part-header,
-            body.embed-mode .part-header { padding: 7px 10px; margin: 0 0 8px; border-left-width: 3px; }
+            html.embed-mode .part-header { padding: 7px 10px; margin: 0 0 8px; border-left-width: 3px; }
             .part-header h2,
-            body.embed-mode .part-header h2 { font-size: 0.78em; line-height: 1.35; }
+            html.embed-mode .part-header h2 { font-size: 0.78em; line-height: 1.35; }
             .question-card,
-            body.embed-mode .question-card { padding: 12px 11px; margin-bottom: 10px; font-size: 0.92em; border-left-width: 3px; }
+            html.embed-mode .question-card { padding: 12px 11px; margin-bottom: 10px; font-size: 0.92em; border-left-width: 3px; }
             .question-head { gap: 6px; margin-bottom: 8px; }
             .q-badge { font-size: 0.8em; padding: 2px 8px; }
             .flag-btn { padding: 3px 7px; font-size: 0.72em; }
@@ -1087,7 +1100,7 @@
             .action-btns { margin-top: 12px; gap: 8px; }
             .btn { padding: 6px 11px; font-size: 0.8em; }
             .question-pager,
-            body.embed-mode .question-pager { padding: 8px 10px; gap: 6px; margin: 6px 0 12px; }
+            html.embed-mode .question-pager { padding: 8px 10px; gap: 6px; margin: 6px 0 12px; }
             .pager-btn { padding: 7px 10px; font-size: 0.78em; }
             .pager-info { font-size: 0.76em; flex: 1 1 80px; }
             .data-table { min-width: 280px; font-size: 0.78em; }
@@ -1098,16 +1111,16 @@
 
         @media (max-width: 420px) {
             .page-layout,
-            body.embed-mode .page-layout {
+            html.embed-mode .page-layout {
                 grid-template-columns: 34px minmax(0, 1fr);
                 gap: 5px;
                 padding: 0 4px;
             }
             .sidebar,
-            body.embed-mode .sidebar { padding: 3px 2px; }
+            html.embed-mode .sidebar { padding: 3px 2px; }
             .nav-dot { height: 20px; font-size: 10px; }
             .question-card,
-            body.embed-mode .question-card { padding: 10px 9px; font-size: 0.88em; }
+            html.embed-mode .question-card { padding: 10px 9px; font-size: 0.88em; }
         }
 
         @media print {
@@ -2993,11 +3006,16 @@
     window.addEventListener("DOMContentLoaded", () => {
         const isEmbedded = window.self !== window.top || new URLSearchParams(window.location.search).get("embed") === "1";
         if (isEmbedded) {
+            document.documentElement.classList.add("embed-mode");
             document.body.classList.add("embed-mode");
             const portalTheme = localStorage.getItem("toan11_portal_theme_v1");
             if (portalTheme) state.theme = portalTheme;
         }
-        if (!checkStudentAccessGate()) { applyTheme(); return; }
+        if (!checkStudentAccessGate()) {
+            applyTheme();
+            document.documentElement.classList.remove("embed-loading");
+            return;
+        }
         if (!loadState()) {
             state.parts = buildFreshParts();
             applyPortalSettings(true);
@@ -3011,6 +3029,8 @@
         renderQuiz();
         startTimer();
         syncTopbarHeight();
+        document.documentElement.classList.remove("embed-loading");
+        try { if (isEmbedded && window.parent) window.parent.postMessage({ type: "examReady", examId: THIS_EXAM_ID }, "*"); } catch (e) {}
         window.addEventListener("resize", () => {
             syncTopbarHeight();
             const found = findQuestionById(state.activeQuestionId);
