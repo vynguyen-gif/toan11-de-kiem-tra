@@ -1194,9 +1194,12 @@
                 border-radius: 7px;
                 top: calc(var(--topbar-h, 42px) + 6px);
                 max-height: calc(100vh - var(--topbar-h, 42px) - 12px);
+                overflow-x: hidden;
+                scrollbar-width: none;
             }
+            .sidebar::-webkit-scrollbar { display: none; }
             .sidebar-header { margin-bottom: 4px; padding-bottom: 3px; }
-            .sb-title-full, .part-lbl-full, .q-lbl-word, .sb-btn-full, .nav-legend { display: none; }
+            .sb-title-full, .part-lbl-full, .q-lbl-word, .sb-btn-full, .nav-legend, .sidebar-submit-btn { display: none !important; }
             .sb-title-short, .part-lbl-short, .sb-btn-short { display: inline; }
             .sidebar-title { font-size: 8.5px; letter-spacing: 0; }
             .nav-group { margin-bottom: 5px; }
@@ -2180,14 +2183,14 @@
     function scrollToActiveQuestion(targetEl) {
         const topbarH = syncTopbarHeight();
         if (!state.submitted && document.body.classList.contains("embed-mode")) {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo(0, 0);
             return;
         }
         if (targetEl) {
             const y = targetEl.getBoundingClientRect().top + window.scrollY - topbarH - 10;
-            window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+            window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
         } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo(0, 0);
         }
     }
 
