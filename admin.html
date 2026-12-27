@@ -1436,12 +1436,14 @@
             autoSubmitAtEnd: document.getElementById("cfg-sched-autoEnd").checked
         };
 
+        saveConfigLocal(cfg);
         loadSettingsForm();
         await saveConfigEverywhere(cfg);
     }
 
     async function applyModePreset(kind) {
         const cfg = getConfig();
+        let msg = "";
         if (kind === "strict") {
             cfg.examMode = "exam";
             cfg.proctoring = Object.assign({}, cfg.proctoring, {
@@ -1456,7 +1458,7 @@
                 hideAnswersAfterSubmit: true,
                 hideScoreAfterSubmit: false
             });
-            showToast("🛡️ Đã bật Chế độ Thi giám sát chặt (ẩn đáp án sau nộp, tối đa 3 lần rời màn hình, thi 1 lượt)!");
+            msg = "🛡️ Đã bật Chế độ Thi giám sát chặt (ẩn đáp án sau nộp, tối đa 3 lần rời, thi 1 lượt)!";
         } else {
             cfg.examMode = "practice";
             cfg.proctoring = Object.assign({}, cfg.proctoring, {
@@ -1464,10 +1466,12 @@
                 hideAnswersAfterSubmit: false,
                 hideScoreAfterSubmit: false
             });
-            showToast("💡 Đã chuyển về Chế độ Luyện tập tự do!");
+            msg = "💡 Đã chuyển về Chế độ Luyện tập tự do!";
         }
+        saveConfigLocal(cfg);
         loadSettingsForm();
         await saveConfigEverywhere(cfg);
+        if (msg) showToast(msg);
     }
 
     async function quickTogglePublishAnswers() {
@@ -1477,12 +1481,14 @@
         if (currentlyHidden) {
             cfg.proctoring.hideAnswersAfterSubmit = false;
             cfg.proctoring.hideScoreAfterSubmit = false;
+            saveConfigLocal(cfg);
             loadSettingsForm();
             await saveConfigEverywhere(cfg);
             showToast("📢 Đã CÔNG BỐ đáp án & lời giải chi tiết cho cả lớp!");
         } else {
             cfg.proctoring.enabled = true;
             cfg.proctoring.hideAnswersAfterSubmit = true;
+            saveConfigLocal(cfg);
             loadSettingsForm();
             await saveConfigEverywhere(cfg);
             showToast("🔒 Đã ẨN đáp án & lời giải sau khi nộp bài!");
