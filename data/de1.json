@@ -1,0 +1,373 @@
+{
+  "id": "de1",
+  "code": "ĐỀ 1",
+  "pageTitle": "ĐỀ THAM KHẢO KIỂM TRA GIỮA HỌC KỲ I - TOÁN 11 (ĐỀ 1)",
+  "examTitle": "Đề 1 — Toán 11 Giữa HK I",
+  "badge": "Năm học 2026 – 2027 • Mã đề: ĐỀ 1",
+  "heading": "ĐỀ THAM KHẢO KIỂM TRA GIỮA HỌC KỲ I — TOÁN 11",
+  "storageKey": "toan11_gk1_de1_v2",
+  "durationMin": 90,
+  "hasDiagrams": false,
+  "diagramCount": 0,
+  "accent": "blue",
+  "switchExamId": "de2",
+  "switchExamLabel": "📄 Sang Đề 2",
+  "parts": [
+    {
+      "partKey": "p1",
+      "shortTitle": "Phần 1",
+      "title": "PHẦN 1. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm)",
+      "subtitle": "Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng (0,25 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q1",
+          "text": "Đổi số đo góc lượng giác $108^{\\circ}$ sang radian.",
+          "options": [
+            "$\\dfrac{3\\pi}{5}$.",
+            "$\\dfrac{\\pi}{10}$.",
+            "$\\dfrac{3\\pi}{2}$.",
+            "$\\dfrac{\\pi}{4}$."
+          ],
+          "correct": 0,
+          "theory": "Áp dụng công thức chuyển đổi từ độ sang radian: $a^{\\circ} = \\dfrac{a \\cdot \\pi}{180}$ rad.",
+          "solution": "Ta có $108^{\\circ} = \\dfrac{108 \\cdot \\pi}{180} = \\dfrac{3\\pi}{5}$.<br><b>Chọn đáp án $\\dfrac{3\\pi}{5}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q2",
+          "text": "Trong các hệ thức lượng giác sau, hệ thức nào đúng?",
+          "options": [
+            "$\\sin^2\\alpha + \\cos^2\\alpha = 1$.",
+            "$\\sin^2\\alpha + \\cos^2\\alpha = 2$.",
+            "$\\sin^2\\alpha - \\cos^2\\alpha = 1$.",
+            "$\\sin^2\\alpha + \\cos^2\\alpha = -1$."
+          ],
+          "correct": 0,
+          "theory": "Nhắc lại hệ thức lượng giác cơ bản giữa $\\sin\\alpha$ và $\\cos\\alpha$.",
+          "solution": "Theo hệ thức lượng giác cơ bản, ta có $\\sin^2\\alpha + \\cos^2\\alpha = 1$.<br><b>Chọn đáp án $\\sin^2\\alpha + \\cos^2\\alpha = 1$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q3",
+          "text": "Tập xác định của hàm số $y = \\dfrac{2\\sin x}{\\cos x - 1}$ là:",
+          "options": [
+            "$D = \\mathbb{R} \\setminus \\{k2\\pi \\mid k \\in \\mathbb{Z}\\}$.",
+            "$D = \\mathbb{R} \\setminus \\{k\\pi \\mid k \\in \\mathbb{Z}\\}$.",
+            "$D = \\mathbb{R} \\setminus \\left\\{\\dfrac{\\pi}{2} + k\\pi \\,\\middle|\\, k \\in \\mathbb{Z}\\right\\}$.",
+            "$D = \\mathbb{R}$."
+          ],
+          "correct": 0,
+          "theory": "Hàm số phân thức xác định khi mẫu số khác $0$.",
+          "solution": "Hàm số xác định khi $\\cos x - 1 \\neq 0 \\Leftrightarrow \\cos x \\neq 1 \\Leftrightarrow x \\neq k2\\pi$ ($k \\in \\mathbb{Z}$).<br><b>Chọn đáp án $D = \\mathbb{R} \\setminus \\{k2\\pi \\mid k \\in \\mathbb{Z}\\}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q4",
+          "text": "Nghiệm của phương trình $\\cos x = 1$ là:",
+          "options": [
+            "$x = k2\\pi$ ($k \\in \\mathbb{Z}$).",
+            "$x = \\dfrac{\\pi}{2} + k2\\pi$ ($k \\in \\mathbb{Z}$).",
+            "$x = \\pi + k2\\pi$ ($k \\in \\mathbb{Z}$).",
+            "$x = k\\pi$ ($k \\in \\mathbb{Z}$)."
+          ],
+          "correct": 0,
+          "theory": "Công thức nghiệm đặc biệt của phương trình $\\cos x = 1$.",
+          "solution": "Ta có $\\cos x = 1 \\Leftrightarrow x = k2\\pi$ ($k \\in \\mathbb{Z}$).<br><b>Chọn đáp án $x = k2\\pi$ ($k \\in \\mathbb{Z}$).</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q5",
+          "text": "Cho $\\sin \\alpha = \\dfrac{3}{5}$ và $\\dfrac{\\pi}{2} < \\alpha < \\pi$. Tính giá trị của $\\cos \\alpha$.",
+          "options": [
+            "$-\\dfrac{4}{5}$.",
+            "$\\dfrac{4}{5}$.",
+            "$\\dfrac{16}{25}$.",
+            "$-\\dfrac{16}{25}$."
+          ],
+          "correct": 0,
+          "theory": "Sử dụng $\\sin^2\\alpha + \\cos^2\\alpha = 1$ và xét dấu $\\cos\\alpha$ ở góc phần tư thứ II.",
+          "solution": "Vì $\\dfrac{\\pi}{2} < \\alpha < \\pi$ nên $\\cos \\alpha < 0$.<br>Ta có $\\cos^2\\alpha = 1 - \\sin^2\\alpha = 1 - \\dfrac{9}{25} = \\dfrac{16}{25} \\Rightarrow \\cos \\alpha = -\\dfrac{4}{5}$.<br><b>Chọn đáp án $-\\dfrac{4}{5}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q6",
+          "text": "Tập giá trị của hàm số $y = \\sin x$ là:",
+          "options": [
+            "$[-1; 1]$.",
+            "$(-1; 1)$.",
+            "$[0; 1]$.",
+            "$\\mathbb{R}$."
+          ],
+          "correct": 0,
+          "theory": "Tính bị chặn của hàm lượng giác cơ bản.",
+          "solution": "Ta có $-1 \\le \\sin x \\le 1$ với mọi $x \\in \\mathbb{R}$. Tập giá trị là $[-1; 1]$.<br><b>Chọn đáp án $[-1; 1]$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q7",
+          "text": "Cho dãy số $(u_n)$ với $u_n = 2n + 1$. Khẳng định nào sau đây là đúng?",
+          "options": [
+            "$(u_n)$ là dãy số tăng.",
+            "$(u_n)$ là dãy số giảm.",
+            "$(u_n)$ là dãy số không đổi.",
+            "$(u_n)$ không tăng, không giảm."
+          ],
+          "correct": 0,
+          "theory": "Xét hiệu $u_{n+1} - u_n$ với mọi $n \\in \\mathbb{N}^*$.",
+          "solution": "Xét $u_{n+1} - u_n = [2(n+1) + 1] - (2n + 1) = 2 > 0$ với mọi $n \\in \\mathbb{N}^*$. Vậy $(u_n)$ là dãy số tăng.<br><b>Chọn đáp án $(u_n)$ là dãy số tăng.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q8",
+          "text": "Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1 = 3$ và $u_2 = 7$. Công sai $d$ của cấp số cộng này là:",
+          "options": [
+            "$4$.",
+            "$10$.",
+            "$-4$.",
+            "$21$."
+          ],
+          "correct": 0,
+          "theory": "Công sai $d = u_2 - u_1$.",
+          "solution": "Công sai $d = u_2 - u_1 = 7 - 3 = 4$.<br><b>Chọn đáp án $4$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q9",
+          "text": "Cho cấp số cộng $(u_n)$ có $u_1 = 2$ và công sai $d = 3$. Số hạng tổng quát $u_n$ là:",
+          "options": [
+            "$u_n = 3n - 1$.",
+            "$u_n = 2n + 3$.",
+            "$u_n = 3n + 2$.",
+            "$u_n = 2n - 1$."
+          ],
+          "correct": 0,
+          "theory": "Công thức số hạng tổng quát cấp số cộng: $u_n = u_1 + (n-1)d$.",
+          "solution": "Số hạng tổng quát $u_n = 2 + (n-1)\\cdot 3 = 3n - 1$.<br><b>Chọn đáp án $u_n = 3n - 1$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q10",
+          "text": "Cho cấp số nhân $(u_n)$ có số hạng đầu $u_1 = 2$ và công bội $q = 3$. Số hạng thứ ba $u_3$ bằng:",
+          "options": [
+            "$18$.",
+            "$12$.",
+            "$8$.",
+            "$6$."
+          ],
+          "correct": 0,
+          "theory": "Công thức số hạng tổng quát cấp số nhân: $u_n = u_1 \\cdot q^{n-1}$.",
+          "solution": "Ta có $u_3 = u_1 \\cdot q^2 = 2 \\cdot 3^2 = 18$.<br><b>Chọn đáp án $18$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q11",
+          "text": "Khảo sát chiều cao (cm) của 40 học sinh lớp 11A, ta có bảng số liệu ghép nhóm sau:<div class='table-scroll'><table class='data-table'><tr><th>Chiều cao</th><td>$[150;155)$</td><td>$[155;160)$</td><td>$[160;165)$</td><td>$[165;170)$</td><td>$[170;175)$</td></tr><tr><th>Số học sinh</th><td>5</td><td>10</td><td>15</td><td>7</td><td>3</td></tr></table></div>Nhóm chứa trung vị của mẫu số liệu ghép nhóm trên là:",
+          "options": [
+            "$[160; 165)$.",
+            "$[155; 160)$.",
+            "$[165; 170)$.",
+            "$[150; 155)$."
+          ],
+          "correct": 0,
+          "theory": "Tính cỡ mẫu $n$, tìm nhóm đầu tiên có tần số tích lũy lớn hơn hoặc bằng $\\dfrac{n}{2}$.",
+          "solution": "Cỡ mẫu $n = 40 \\Rightarrow \\dfrac{n}{2} = 20$.<br>Tần số tích lũy các nhóm lần lượt là: $5;\\; 15;\\; 30;\\; 37;\\; 40$.<br>Vì $15 < 20 \\le 30$ nên nhóm chứa trung vị là $[160; 165)$.<br><b>Chọn đáp án $[160; 165)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q12",
+          "text": "Khảo sát chiều cao (cm) của 40 học sinh lớp 11B, ta có bảng số liệu ghép nhóm sau:<div class='table-scroll'><table class='data-table'><tr><th>Chiều cao</th><td>$[150;155)$</td><td>$[155;160)$</td><td>$[160;165)$</td><td>$[165;170)$</td><td>$[170;175)$</td></tr><tr><th>Số học sinh</th><td>5</td><td>10</td><td>15</td><td>7</td><td>3</td></tr></table></div>Giá trị đại diện của nhóm $[160; 165)$ là:",
+          "options": [
+            "$162,5$.",
+            "$160$.",
+            "$165$.",
+            "$162$."
+          ],
+          "correct": 0,
+          "theory": "Giá trị đại diện của nhóm $[a; b)$ là trung bình cộng hai đầu mút: $c = \\dfrac{a+b}{2}$.",
+          "solution": "Giá trị đại diện của nhóm $[160; 165)$ là $c = \\dfrac{160 + 165}{2} = 162,5$.<br><b>Chọn đáp án $162,5$.</b>"
+        }
+      ]
+    },
+    {
+      "partKey": "p2",
+      "shortTitle": "Phần 2",
+      "title": "PHẦN 2. Câu trắc nghiệm đúng/sai (2,0 điểm)",
+      "subtitle": "Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai (tối đa 1,0 điểm/câu).",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q1",
+          "text": "Cho hàm số lượng giác $y = \\cos x$.",
+          "statements": [
+            {
+              "id": "s1",
+              "text": "a) Tập xác định của hàm số là $D = \\mathbb{R}$.",
+              "correct": "T"
+            },
+            {
+              "id": "s2",
+              "text": "b) Tập giá trị của hàm số là $[-1; 1]$.",
+              "correct": "T"
+            },
+            {
+              "id": "s3",
+              "text": "c) Hàm số $y = \\cos x$ là hàm số chẵn.",
+              "correct": "T"
+            },
+            {
+              "id": "s4",
+              "text": "d) Đồ thị hàm số đi qua gốc tọa độ $O(0;0)$.",
+              "correct": "F"
+            }
+          ],
+          "theory": "Ôn lại các tính chất cơ bản của hàm số $y = \\cos x$ (tập xác định, tập giá trị, tính chẵn lẻ và giá trị tại $x = 0$).",
+          "solution": "a) <b>Đúng</b>.<br>b) <b>Đúng</b>.<br>c) <b>Đúng</b>, vì $\\cos(-x) = \\cos x$ với mọi $x \\in \\mathbb{R}$.<br>d) <b>Sai</b>, vì $\\cos(0) = 1 \\neq 0$ nên đồ thị đi qua điểm $(0;1)$, không đi qua $O(0;0)$."
+        },
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q2",
+          "text": "Một hội trường được thiết kế các hàng ghế theo cấu trúc: hàng ghế đầu tiên có $20$ ghế, và mỗi hàng ghế phía sau có nhiều hơn hàng liền trước nó $3$ ghế.",
+          "statements": [
+            {
+              "id": "s1",
+              "text": "a) Số lượng ghế ở mỗi hàng theo thứ tự từ trước ra sau lập thành một cấp số cộng với số hạng đầu $u_1 = 20$ và công sai $d = 3$.",
+              "correct": "T"
+            },
+            {
+              "id": "s2",
+              "text": "b) Hàng ghế thứ $10$ của hội trường có $50$ ghế.",
+              "correct": "F"
+            },
+            {
+              "id": "s3",
+              "text": "c) Tổng số ghế của $10$ hàng đầu tiên là $335$ ghế.",
+              "correct": "T"
+            },
+            {
+              "id": "s4",
+              "text": "d) Người ta dự định sắp xếp lại sao cho hàng ghế cuối cùng có đúng $56$ ghế, khi đó hội trường này có tổng cộng $13$ hàng ghế.",
+              "correct": "T"
+            }
+          ],
+          "theory": "Áp dụng công thức cấp số cộng: $u_n = u_1 + (n-1)d$ và $S_n = \\dfrac{n}{2}[2u_1 + (n-1)d]$.",
+          "solution": "a) <b>Đúng</b>.<br>b) <b>Sai</b>, vì $u_{10} = 20 + 9 \\cdot 3 = 47 \\neq 50$.<br>c) <b>Đúng</b>, vì $S_{10} = \\dfrac{10}{2}(2\\cdot 20 + 9\\cdot 3) = 5 \\cdot 67 = 335$.<br>d) <b>Đúng</b>, vì $20 + (n-1)\\cdot 3 = 56 \\Leftrightarrow 3(n-1) = 36 \\Leftrightarrow n = 13$."
+        }
+      ]
+    },
+    {
+      "partKey": "p3",
+      "shortTitle": "Phần 3",
+      "title": "PHẦN 3. Câu trắc nghiệm trả lời ngắn (2,0 điểm)",
+      "subtitle": "Nhập kết quả là số (có thể dùng dấu phẩy hoặc dấu chấm thập phân, không ghi đơn vị) — 0,5 điểm/câu.",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q1",
+          "text": "Tìm nghiệm âm lớn nhất của phương trình lượng giác $\\cos x = \\dfrac{1}{2}$, biết nghiệm có dạng $-\\dfrac{a\\pi}{b}$ với $a, b$ là số nguyên dương và phân số tối giản. Tính $a+b$.",
+          "correct": "4",
+          "placeholder": "Nhập số nguyên (VD: 4)",
+          "theory": "Giải phương trình lượng giác cơ bản $\\cos x = \\cos \\alpha$ rồi tìm nghiệm âm lớn nhất.",
+          "solution": "Ta có $\\cos x = \\dfrac{1}{2} \\Leftrightarrow x = \\pm\\dfrac{\\pi}{3} + k2\\pi$ ($k \\in \\mathbb{Z}$).<br>Nghiệm âm lớn nhất là $x = -\\dfrac{\\pi}{3}$ (ứng với $k=0$).<br>Suy ra $a=1, b=3 \\Rightarrow a+b = 4$."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q2",
+          "text": "Độ sâu $h$ (mét) của mực nước ở một cảng biển vào thời điểm $t$ (giờ) sau khi thủy triều lên lần đầu tiên trong ngày được tính xấp xỉ bởi công thức: $h(t) = 0,8\\cos(0,5t) + 4$. Tìm độ sâu lớn nhất của mực nước biển (đơn vị: mét).",
+          "correct": "4,8",
+          "placeholder": "Nhập số (VD: 4,8)",
+          "theory": "Đánh giá giá trị lớn nhất dựa vào tính bị chặn $-1 \\le \\cos(0,5t) \\le 1$.",
+          "solution": "Vì $\\cos(0,5t) \\le 1$ với mọi $t$, ta có $h(t) \\le 0,8 \\cdot 1 + 4 = 4,8$.<br>Dấu bằng xảy ra khi $\\cos(0,5t) = 1$ (chẳng hạn $t = 0$).<br>Vậy độ sâu lớn nhất là $4,8$ (mét)."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q3",
+          "text": "Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1 = -3$ và công sai $d = 4$. Số $77$ là số hạng thứ bao nhiêu của cấp số cộng này?",
+          "correct": "21",
+          "placeholder": "Nhập số nguyên dương",
+          "theory": "Dùng công thức $u_n = u_1 + (n-1)d$ để tìm $n$.",
+          "solution": "Ta có $u_n = -3 + (n-1)\\cdot 4 = 77 \\Leftrightarrow 4(n-1) = 80 \\Leftrightarrow n - 1 = 20 \\Leftrightarrow n = 21$."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q4",
+          "text": "Khảo sát thời gian tự học (giờ/tuần) của 40 học sinh thu được bảng phân bố tần số ghép nhóm sau:<div class='table-scroll'><table class='data-table'><tr><th>Thời gian (giờ)</th><td>$[0;2)$</td><td>$[2;4)$</td><td>$[4;6)$</td><td>$[6;8)$</td><td>$[8;10)$</td></tr><tr><th>Số học sinh</th><td>4</td><td>8</td><td>12</td><td>10</td><td>6</td></tr></table></div>Tính giá trị Mốt của mẫu số liệu ghép nhóm trên (làm tròn kết quả đến chữ số thập phân thứ hai).",
+          "correct": "5,33",
+          "placeholder": "Làm tròn 2 chữ số thập phân",
+          "theory": "Công thức tính Mốt: $M_o = u_m + \\dfrac{n_m - n_{m-1}}{(n_m - n_{m-1}) + (n_m - n_{m+1})} \\cdot (u_{m+1} - u_m)$.",
+          "solution": "Nhóm có tần số lớn nhất (nhóm chứa mốt) là $[4;6)$ với $n_m = 12, n_{m-1} = 8, n_{m+1} = 10$ và độ dài nhóm $h = 2$.<br>Mốt $M_o = 4 + \\dfrac{12 - 8}{(12 - 8) + (12 - 10)} \\cdot 2 = 4 + \\dfrac{4}{6} \\cdot 2 = \\dfrac{16}{3} \\approx 5,33$."
+        }
+      ]
+    },
+    {
+      "partKey": "p4",
+      "shortTitle": "Phần 4",
+      "title": "PHẦN 4. Câu hỏi tự luận chuyển đổi thành trả lời ngắn (3,0 điểm)",
+      "subtitle": "Giải ra nháp và nhập kết quả cuối cùng vào ô trả lời (0,75 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q1",
+          "text": "Tìm số nghiệm của phương trình lượng giác $\\sin(2x) = \\dfrac{1}{2}$ trên đoạn $[0; 2\\pi]$.",
+          "correct": "4",
+          "placeholder": "Nhập số nghiệm",
+          "theory": "Giải phương trình $\\sin(2x) = \\sin\\dfrac{\\pi}{6}$ rồi chặn $k \\in \\mathbb{Z}$ để $x \\in [0; 2\\pi]$.",
+          "solution": "Ta có $\\sin(2x) = \\dfrac{1}{2} \\Leftrightarrow \\left[\\begin{array}{l} 2x = \\dfrac{\\pi}{6} + k2\\pi \\\\ 2x = \\dfrac{5\\pi}{6} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{12} + k\\pi \\\\ x = \\dfrac{5\\pi}{12} + k\\pi \\end{array}\\right.$ ($k \\in \\mathbb{Z}$).<br>Với $x \\in [0; 2\\pi]$ ta tìm được $k \\in \\{0; 1\\}$ cho mỗi họ nghiệm, gồm $4$ nghiệm: $\\dfrac{\\pi}{12};\\; \\dfrac{5\\pi}{12};\\; \\dfrac{13\\pi}{12};\\; \\dfrac{17\\pi}{12}$.<br>Vậy phương trình có $4$ nghiệm."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q2",
+          "text": "Dân số của một thành phố năm 2020 là 2 triệu người. Giả sử tỷ lệ tăng dân số mỗi năm của thành phố này không đổi và luôn bằng $2\\%$. Tính dự đoán dân số của thành phố này vào năm 2030 (đơn vị: người, làm tròn kết quả đến hàng nghìn).",
+          "correct": "2438000",
+          "placeholder": "VD: 2438000 hoặc 2.438.000",
+          "theory": "Mô hình tăng trưởng theo cấp số nhân: sau $n$ năm, dân số là $P_n = P_0(1 + r)^n$.",
+          "solution": "Dân số mỗi năm lập thành cấp số nhân với $P_0 = 2.000.000$ (năm 2020) và công bội $q = 1 + 0,02 = 1,02$.<br>Từ năm 2020 đến năm 2030 là $10$ năm, do đó:<br>$P_{10} = 2.000.000 \\cdot (1,02)^{10} \\approx 2.437.989$.<br>Làm tròn đến hàng nghìn ta được $2.438.000$ người."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q3",
+          "text": "Cho $\\tan \\alpha = 3$ và $\\pi < \\alpha < \\dfrac{3\\pi}{2}$. Tính giá trị của biểu thức lượng giác $A = \\dfrac{\\sin \\alpha - 2\\cos \\alpha}{\\sin \\alpha + \\cos \\alpha}$.",
+          "correct": "0,25",
+          "placeholder": "Nhập số thập phân (VD: 0,25)",
+          "theory": "Vì $\\cos\\alpha \\neq 0$, hãy chia cả tử và mẫu của biểu thức $A$ cho $\\cos\\alpha$ để đưa về theo $\\tan\\alpha$.",
+          "solution": "Do $\\pi < \\alpha < \\dfrac{3\\pi}{2}$ nên $\\cos \\alpha < 0$ (đặc biệt $\\cos\\alpha \\neq 0$). Chia cả tử và mẫu cho $\\cos \\alpha$, ta được:<br>$A = \\dfrac{\\dfrac{\\sin\\alpha}{\\cos\\alpha} - 2}{\\dfrac{\\sin\\alpha}{\\cos\\alpha} + 1} = \\dfrac{\\tan \\alpha - 2}{\\tan \\alpha + 1}$.<br>Thay $\\tan \\alpha = 3$: $A = \\dfrac{3 - 2}{3 + 1} = \\dfrac{1}{4} = 0,25$."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q4",
+          "text": "Bảng sau đây thống kê điểm khảo sát môn Toán của 40 học sinh (thang điểm 10):<div class='table-scroll'><table class='data-table'><tr><th>Điểm số</th><td>$[0;2)$</td><td>$[2;4)$</td><td>$[4;6)$</td><td>$[6;8)$</td><td>$[8;10]$</td></tr><tr><th>Số học sinh</th><td>2</td><td>4</td><td>10</td><td>16</td><td>8</td></tr></table></div>Tính tứ phân vị thứ nhất $Q_1$ của mẫu số liệu ghép nhóm trên.",
+          "correct": "4,8",
+          "placeholder": "Nhập số (VD: 4,8)",
+          "theory": "Xác định nhóm chứa $Q_1$ (ứng với vị trí $\\dfrac{n}{4}$) và áp dụng công thức $Q_1 = u_m + \\dfrac{\\dfrac{n}{4} - C}{n_m}(u_{m+1} - u_m)$.",
+          "solution": "Cỡ mẫu $n = 40 \\Rightarrow \\dfrac{n}{4} = 10$.<br>Tần số tích lũy của các nhóm: $2;\\; 6;\\; 16;\\; 32;\\; 40$.<br>Vì $6 < 10 \\le 16$ nên nhóm chứa $Q_1$ là $[4;6)$ với $C = 6, n_m = 10, h = 2$.<br>$Q_1 = 4 + \\dfrac{10 - 6}{10} \\cdot 2 = 4 + 0,8 = 4,8$."
+        }
+      ]
+    }
+  ]
+}

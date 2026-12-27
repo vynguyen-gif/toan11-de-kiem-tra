@@ -35,6 +35,38 @@
     let eventsBound = false;
     let warningPendingMsg = "";
 
+    const SERVER_TIME_OFFSET_KEY = "toan11_server_time_offset_ms";
+
+    function syncServerTimeOffset(serverTime) {
+        const st = Number(serverTime);
+        if (Number.isFinite(st) && st > 1577836800000) {
+            try { sessionStorage.setItem(SERVER_TIME_OFFSET_KEY, String(Math.round(st - Date.now()))); } catch (e) {}
+        }
+    }
+
+    function getTrustedNow() {
+        let offset = 0;
+        try { offset = Number(sessionStorage.getItem(SERVER_TIME_OFFSET_KEY) || 0) || 0; } catch (e) {}
+        return Date.now() + offset;
+    }
+
+    async function ensureServerTimeSyncedIfOnline() {
+        try {
+            if (sessionStorage.getItem(SERVER_TIME_OFFSET_KEY) !== null) return;
+        } catch (e) {}
+        const fromFile = (typeof window.PORTAL_ONLINE_API_URL === "string") ? window.PORTAL_ONLINE_API_URL.trim() : "";
+        const apiUrl = fromFile || (localStorage.getItem("toan11_online_api_url_v1") || "").trim();
+        if (!apiUrl) return;
+        try {
+            const resp = await fetch(apiUrl + "?action=getPublicConfig");
+            const data = await resp.json();
+            if (data && data.serverTime) {
+                syncServerTimeOffset(data.serverTime);
+                if (bridge) checkSchedule();
+            }
+        } catch (e) {}
+    }
+
     function getProctorCfg() {
         const cfg = (bridge && bridge.getPortalConfig()) || {};
         return Object.assign({}, DEFAULT_PROCTOR, cfg.proctoring || {});
@@ -567,7 +599,7 @@
             return "open";
         }
 
-        const now = Date.now();
+        const now = getTrustedNow();
         const startMs = sc.startAt ? new Date(sc.startAt).getTime() : 0;
         const endMs = sc.endAt ? new Date(sc.endAt).getTime() : Infinity;
 
@@ -864,6 +896,7 @@
         if (schedStatus === "open") {
             showStartOverlayIfNeeded();
         }
+        ensureServerTimeSyncedIfOnline();
         if (bridge.getState().submitted) {
             applySubmittedVisibility();
         }
@@ -876,6 +909,8 @@
 
     window.ExamProctor = {
         init,
+        getTrustedNow,
+        syncServerTimeOffset,
         renderWatermark,
         updateTimerPauseLock,
         canStudentRetry,

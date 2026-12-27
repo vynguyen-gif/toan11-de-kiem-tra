@@ -1,0 +1,377 @@
+{
+  "id": "de2",
+  "code": "ĐỀ 2",
+  "pageTitle": "ĐỀ THAM KHẢO KIỂM TRA GIỮA HỌC KỲ I - TOÁN 11 (ĐỀ 2)",
+  "examTitle": "Đề 2 — Toán 11 Giữa HK I (JSXGraph)",
+  "badge": "Năm học 2026 – 2027 • Mã đề: ĐỀ 2 (Tích hợp hình vẽ JSXGraph)",
+  "heading": "ĐỀ THAM KHẢO KIỂM TRA GIỮA HỌC KỲ I — TOÁN 11",
+  "storageKey": "toan11_gk1_de2_v1",
+  "durationMin": 90,
+  "hasDiagrams": true,
+  "diagramCount": 4,
+  "accent": "teal",
+  "switchExamId": "de1",
+  "switchExamLabel": "📄 Sang Đề 1",
+  "parts": [
+    {
+      "partKey": "p1",
+      "shortTitle": "Phần 1",
+      "title": "PHẦN 1. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm)",
+      "subtitle": "Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng (0,25 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q1",
+          "text": "Đổi số đo góc lượng giác $\\dfrac{5\\pi}{12}$ rad sang độ.",
+          "options": [
+            "$75^{\\circ}$.",
+            "$60^{\\circ}$.",
+            "$105^{\\circ}$.",
+            "$150^{\\circ}$."
+          ],
+          "correct": 0,
+          "theory": "Áp dụng công thức đổi từ radian sang độ: $\\alpha \\text{ rad} = \\left(\\alpha \\cdot \\dfrac{180}{\\pi}\\right)^{\\circ}$.",
+          "solution": "Ta có $\\dfrac{5\\pi}{12} \\text{ rad} = \\dfrac{5\\pi}{12} \\cdot \\dfrac{180^{\\circ}}{\\pi} = 5 \\cdot 15^{\\circ} = 75^{\\circ}$.<br><b>Chọn đáp án $75^{\\circ}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q2",
+          "diagramId": "unit_circle_120",
+          "text": "Quan sát điểm biểu diễn $M$ của góc lượng giác $\\alpha = 120^{\\circ}$ trên đường tròn lượng giác dưới đây. Giá trị của $\\cos\\alpha$ bằng:",
+          "options": [
+            "$-\\dfrac{1}{2}$.",
+            "$\\dfrac{1}{2}$.",
+            "$\\dfrac{\\sqrt{3}}{2}$.",
+            "$-\\dfrac{\\sqrt{3}}{2}$."
+          ],
+          "correct": 0,
+          "theory": "Trên đường tròn lượng giác, hoành độ của điểm biểu diễn $M$ chính là $\\cos\\alpha$, còn tung độ là $\\sin\\alpha$.",
+          "solution": "Điểm $M$ nằm ở góc phần tư thứ II với góc $\\alpha = 120^{\\circ} = 180^{\\circ} - 60^{\\circ}$.<br>Do đó $\\cos 120^{\\circ} = -\\cos 60^{\\circ} = -\\dfrac{1}{2}$ (trùng với hình chiếu của $M$ trên tia $Ox'$).<br><b>Chọn đáp án $-\\dfrac{1}{2}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q3",
+          "text": "Với mọi góc lượng giác $\\alpha, \\beta$, khẳng định nào sau đây là đúng?",
+          "options": [
+            "$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$.",
+            "$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta + \\sin\\alpha\\sin\\beta$.",
+            "$\\cos(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta - \\cos\\alpha\\sin\\beta$.",
+            "$\\cos(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$."
+          ],
+          "correct": 0,
+          "theory": "Ôn lại công thức cộng lượng giác: $\\cos(a \\pm b) = \\cos a\\cos b \\mp \\sin a\\sin b$.",
+          "solution": "Theo công thức cộng lượng giác, ta có $\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$.<br><b>Chọn đáp án $\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q4",
+          "text": "Tập xác định của hàm số $y = \\tan\\left(x - \\dfrac{\\pi}{6}\\right)$ là:",
+          "options": [
+            "$D = \\mathbb{R} \\setminus \\left\\{\\dfrac{2\\pi}{3} + k\\pi \\,\\middle|\\, k \\in \\mathbb{Z}\\right\\}$.",
+            "$D = \\mathbb{R} \\setminus \\left\\{\\dfrac{\\pi}{3} + k\\pi \\,\\middle|\\, k \\in \\mathbb{Z}\\right\\}$.",
+            "$D = \\mathbb{R} \\setminus \\left\\{\\dfrac{2\\pi}{3} + k2\\pi \\,\\middle|\\, k \\in \\mathbb{Z}\\right\\}$.",
+            "$D = \\mathbb{R} \\setminus \\left\\{\\dfrac{\\pi}{6} + k\\pi \\,\\middle|\\, k \\in \\mathbb{Z}\\right\\}$."
+          ],
+          "correct": 0,
+          "theory": "Hàm số $y = \\tan u$ xác định khi $u \\neq \\dfrac{\\pi}{2} + k\\pi$ ($k \\in \\mathbb{Z}$).",
+          "solution": "Điều kiện xác định: $x - \\dfrac{\\pi}{6} \\neq \\dfrac{\\pi}{2} + k\\pi \\Leftrightarrow x \\neq \\dfrac{2\\pi}{3} + k\\pi$ ($k \\in \\mathbb{Z}$).<br><b>Chọn đáp án $D = \\mathbb{R} \\setminus \\left\\{\\dfrac{2\\pi}{3} + k\\pi \\,\\middle|\\, k \\in \\mathbb{Z}\\right\\}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q5",
+          "text": "Cho $\\cos\\alpha = \\dfrac{3}{5}$. Giá trị của $\\cos 2\\alpha$ bằng:",
+          "options": [
+            "$-\\dfrac{7}{25}$.",
+            "$\\dfrac{7}{25}$.",
+            "$\\dfrac{6}{5}$.",
+            "$-\\dfrac{18}{25}$."
+          ],
+          "correct": 0,
+          "theory": "Sử dụng công thức nhân đôi $\\cos 2\\alpha = 2\\cos^2\\alpha - 1$.",
+          "solution": "Ta có $\\cos 2\\alpha = 2\\cos^2\\alpha - 1 = 2\\cdot\\left(\\dfrac{3}{5}\\right)^2 - 1 = \\dfrac{18}{25} - 1 = -\\dfrac{7}{25}$.<br><b>Chọn đáp án $-\\dfrac{7}{25}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q6",
+          "diagramId": "graph_2sinx",
+          "text": "Đường cong trong hình vẽ dưới đây là đồ thị của hàm số lượng giác nào sau đây?",
+          "options": [
+            "$y = 2\\sin x$.",
+            "$y = 2\\cos x$.",
+            "$y = \\sin 2x$.",
+            "$y = -2\\sin x$."
+          ],
+          "correct": 0,
+          "theory": "Quan sát giá trị tại $x = 0$, $x = \\dfrac{\\pi}{2}$, biên độ lớn nhất và chu kì lặp lại của đồ thị.",
+          "solution": "Đồ thị đi qua gốc tọa độ $O(0;0)$ (loại $y = 2\\cos x$). Tại $x = \\dfrac{\\pi}{2}$ ta có $y = 2$ (loại $y = \\sin 2x$ và $y = -2\\sin x$).<br>Vậy đồ thị là của hàm số $y = 2\\sin x$.<br><b>Chọn đáp án $y = 2\\sin x$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q7",
+          "text": "Nghiệm của phương trình $\\sin x = -1$ là:",
+          "options": [
+            "$x = -\\dfrac{\\pi}{2} + k2\\pi$ ($k \\in \\mathbb{Z}$).",
+            "$x = \\dfrac{\\pi}{2} + k2\\pi$ ($k \\in \\mathbb{Z}$).",
+            "$x = \\pi + k2\\pi$ ($k \\in \\mathbb{Z}$).",
+            "$x = -\\dfrac{\\pi}{2} + k\\pi$ ($k \\in \\mathbb{Z}$)."
+          ],
+          "correct": 0,
+          "theory": "Công thức nghiệm đặc biệt của phương trình $\\sin x = -1$.",
+          "solution": "Ta có $\\sin x = -1 \\Leftrightarrow x = -\\dfrac{\\pi}{2} + k2\\pi$ ($k \\in \\mathbb{Z}$).<br><b>Chọn đáp án $x = -\\dfrac{\\pi}{2} + k2\\pi$ ($k \\in \\mathbb{Z}$).</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q8",
+          "text": "Cho dãy số $(u_n)$ xác định bởi $u_1 = 2$ và $u_{n+1} = 3u_n - 1$ với mọi $n \\ge 1$. Số hạng $u_3$ bằng:",
+          "options": [
+            "$14$.",
+            "$5$.",
+            "$11$.",
+            "$17$."
+          ],
+          "correct": 0,
+          "theory": "Tính lần lượt $u_2$ từ $u_1$, rồi tính $u_3$ từ $u_2$ theo hệ thức truy hồi.",
+          "solution": "Ta có $u_2 = 3u_1 - 1 = 3\\cdot 2 - 1 = 5$.<br>Suy ra $u_3 = 3u_2 - 1 = 3\\cdot 5 - 1 = 14$.<br><b>Chọn đáp án $14$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q9",
+          "text": "Cho cấp số cộng $(u_n)$ có $u_1 = 5$ và công sai $d = -2$. Tổng $6$ số hạng đầu tiên $S_6$ của cấp số cộng này là:",
+          "options": [
+            "$0$.",
+            "$-5$.",
+            "$5$.",
+            "$15$."
+          ],
+          "correct": 0,
+          "theory": "Áp dụng công thức $S_n = \\dfrac{n}{2}[2u_1 + (n-1)d]$.",
+          "solution": "Ta có $S_6 = \\dfrac{6}{2}[2\\cdot 5 + (6-1)(-2)] = 3(10 - 10) = 0$.<br><b>Chọn đáp án $0$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q10",
+          "text": "Cho cấp số nhân $(u_n)$ có $u_1 = 3$ và $u_4 = 24$. Công bội $q$ của cấp số nhân này là:",
+          "options": [
+            "$2$.",
+            "$8$.",
+            "$3$.",
+            "$-2$."
+          ],
+          "correct": 0,
+          "theory": "Áp dụng công thức $u_n = u_1 \\cdot q^{n-1}$ với $n = 4$.",
+          "solution": "Ta có $u_4 = u_1 \\cdot q^3 \\Leftrightarrow 24 = 3q^3 \\Leftrightarrow q^3 = 8 \\Leftrightarrow q = 2$.<br><b>Chọn đáp án $2$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q11",
+          "text": "Khảo sát cân nặng (kg) của $20$ học sinh lớp 11C, ta thu được bảng số liệu ghép nhóm sau:<div class='table-scroll'><table class='data-table'><tr><th>Cân nặng (kg)</th><td>$[45;50)$</td><td>$[50;55)$</td><td>$[55;60)$</td><td>$[60;65)$</td></tr><tr><th>Số học sinh</th><td>4</td><td>6</td><td>6</td><td>4</td></tr></table></div>Số trung bình cộng của mẫu số liệu ghép nhóm trên là:",
+          "options": [
+            "$55$ kg.",
+            "$52,5$ kg.",
+            "$57,5$ kg.",
+            "$54$ kg."
+          ],
+          "correct": 0,
+          "theory": "Tìm giá trị đại diện $c_i$ của mỗi nhóm rồi tính $\\bar{x} = \\dfrac{\\sum n_i c_i}{n}$.",
+          "solution": "Giá trị đại diện các nhóm lần lượt là: $47,5;\\; 52,5;\\; 57,5;\\; 62,5$.<br>Số trung bình cộng: $\\bar{x} = \\dfrac{4\\cdot 47,5 + 6\\cdot 52,5 + 6\\cdot 57,5 + 4\\cdot 62,5}{20} = \\dfrac{1100}{20} = 55$ (kg).<br><b>Chọn đáp án $55$ kg.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q12",
+          "text": "Khảo sát thời gian sử dụng điện thoại mỗi ngày (giờ) của $40$ học sinh, ta có bảng sau:<div class='table-scroll'><table class='data-table'><tr><th>Thời gian (giờ)</th><td>$[0;1)$</td><td>$[1;2)$</td><td>$[2;3)$</td><td>$[3;4)$</td><td>$[4;5)$</td></tr><tr><th>Số học sinh</th><td>4</td><td>9</td><td>15</td><td>8</td><td>4</td></tr></table></div>Nhóm chứa mốt của mẫu số liệu ghép nhóm trên là:",
+          "options": [
+            "$[2; 3)$.",
+            "$[1; 2)$.",
+            "$[3; 4)$.",
+            "$[4; 5)$."
+          ],
+          "correct": 0,
+          "theory": "Nhóm chứa mốt là nhóm có tần số lớn nhất trong bảng phân bố tần số ghép nhóm.",
+          "solution": "Tần số lớn nhất là $15$, thuộc nhóm $[2; 3)$. Vậy nhóm chứa mốt là $[2; 3)$.<br><b>Chọn đáp án $[2; 3)$.</b>"
+        }
+      ]
+    },
+    {
+      "partKey": "p2",
+      "shortTitle": "Phần 2",
+      "title": "PHẦN 2. Câu trắc nghiệm đúng/sai (2,0 điểm)",
+      "subtitle": "Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai (tối đa 1,0 điểm/câu).",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q1",
+          "diagramId": "graph_cos2x",
+          "text": "Cho hàm số $y = \\cos(2x)$ có đồ thị trên đoạn $[-\\pi; \\pi]$ như hình vẽ dưới đây:",
+          "statements": [
+            {
+              "id": "s1",
+              "text": "a) Hàm số tuần hoàn với chu kì $T = \\pi$.",
+              "correct": "T"
+            },
+            {
+              "id": "s2",
+              "text": "b) Hàm số nghịch biến trên khoảng $\\left(0; \\dfrac{\\pi}{2}\\right)$.",
+              "correct": "T"
+            },
+            {
+              "id": "s3",
+              "text": "c) Giá trị nhỏ nhất của hàm số trên $\\mathbb{R}$ bằng $-2$.",
+              "correct": "F"
+            },
+            {
+              "id": "s4",
+              "text": "d) Trên đoạn $[-\\pi; \\pi]$, đường thẳng $y = \\dfrac{1}{2}$ cắt đồ thị hàm số tại đúng $4$ điểm phân biệt.",
+              "correct": "T"
+            }
+          ],
+          "theory": "Kết hợp công thức chu kì $T = \\dfrac{2\\pi}{|a|}$ của $y = \\cos(ax)$ và đọc trực tiếp tính đơn điệu, cực trị, số giao điểm trên đồ thị.",
+          "solution": "a) <b>Đúng</b>, vì $y = \\cos(2x)$ có chu kì $T = \\dfrac{2\\pi}{2} = \\pi$.<br>b) <b>Đúng</b>, quan sát trên $\\left(0; \\dfrac{\\pi}{2}\\right)$ đồ thị đi xuống từ $y = 1$ đến $y = -1$.<br>c) <b>Sai</b>, vì $-1 \\le \\cos(2x) \\le 1$ nên giá trị nhỏ nhất của hàm số là $-1$ (không phải $-2$).<br>d) <b>Đúng</b>, đường thẳng nằm ngang $y = \\dfrac{1}{2}$ cắt đồ thị trên $[-\\pi; \\pi]$ tại đúng $4$ điểm có hoành độ $-\\dfrac{5\\pi}{6};\\; -\\dfrac{\\pi}{6};\\; \\dfrac{\\pi}{6};\\; \\dfrac{5\\pi}{6}$."
+        },
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q2",
+          "text": "Trong một phòng thí nghiệm, ban đầu có $100$ tế bào vi khuẩn. Biết rằng cứ sau mỗi giờ, số lượng tế bào vi khuẩn lại tăng gấp đôi. Đặt $u_1 = 100$ là số tế bào ở thời điểm ban đầu, $u_2$ là số tế bào sau $1$ giờ, ..., $u_{n+1}$ là số tế bào sau $n$ giờ.",
+          "statements": [
+            {
+              "id": "s1",
+              "text": "a) Dãy số $(u_n)$ là một cấp số nhân với số hạng đầu $u_1 = 100$ và công bội $q = 2$.",
+              "correct": "T"
+            },
+            {
+              "id": "s2",
+              "text": "b) Sau $4$ giờ, số lượng tế bào vi khuẩn có được là $1600$ tế bào.",
+              "correct": "T"
+            },
+            {
+              "id": "s3",
+              "text": "c) Số lượng tế bào vi khuẩn sau $n$ giờ được tính theo công thức $100 \\cdot 2^{n-1}$.",
+              "correct": "F"
+            },
+            {
+              "id": "s4",
+              "text": "d) Cần ít nhất $7$ giờ để số lượng tế bào vi khuẩn vượt quá $10\\,000$ tế bào.",
+              "correct": "T"
+            }
+          ],
+          "theory": "Chú ý sự tương ứng giữa số giờ $n$ và chỉ số số hạng $u_{n+1} = u_1 \\cdot q^n$.",
+          "solution": "a) <b>Đúng</b>, mỗi giờ số tế bào nhân đôi nên $(u_n)$ là cấp số nhân với $u_1 = 100, q = 2$.<br>b) <b>Đúng</b>, sau $4$ giờ là số hạng $u_5 = 100 \\cdot 2^4 = 1600$ tế bào.<br>c) <b>Sai</b>, sau $n$ giờ là $u_{n+1} = 100 \\cdot 2^n$ (chẳng hạn sau $1$ giờ là $200 = 100 \\cdot 2^1$).<br>d) <b>Đúng</b>, sau $6$ giờ có $100 \\cdot 2^6 = 6400 \\le 10\\,000$, sau $7$ giờ có $100 \\cdot 2^7 = 12\\,800 > 10\\,000$."
+        }
+      ]
+    },
+    {
+      "partKey": "p3",
+      "shortTitle": "Phần 3",
+      "title": "PHẦN 3. Câu trắc nghiệm trả lời ngắn (2,0 điểm)",
+      "subtitle": "Nhập kết quả là số (có thể dùng dấu phẩy hoặc dấu chấm thập phân, không ghi đơn vị) — 0,5 điểm/câu.",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q1",
+          "text": "Tìm nghiệm dương nhỏ nhất của phương trình $\\tan\\left(x - \\dfrac{\\pi}{4}\\right) = \\sqrt{3}$. Biết nghiệm có dạng $\\dfrac{a\\pi}{b}$ với $a, b$ là các số nguyên dương và $\\dfrac{a}{b}$ tối giản. Tính $a + b$.",
+          "correct": "19",
+          "placeholder": "Nhập số nguyên dương",
+          "theory": "Giải $\\tan\\left(x - \\dfrac{\\pi}{4}\\right) = \\tan\\dfrac{\\pi}{3}$ rồi chọn giá trị $k \\in \\mathbb{Z}$ để $x > 0$ nhỏ nhất.",
+          "solution": "Ta có $\\tan\\left(x - \\dfrac{\\pi}{4}\\right) = \\sqrt{3} \\Leftrightarrow x - \\dfrac{\\pi}{4} = \\dfrac{\\pi}{3} + k\\pi \\Leftrightarrow x = \\dfrac{7\\pi}{12} + k\\pi$ ($k \\in \\mathbb{Z}$).<br>Với $k = -1 \\Rightarrow x = -\\dfrac{5\\pi}{12} < 0$; với $k = 0 \\Rightarrow x = \\dfrac{7\\pi}{12} > 0$.<br>Vậy nghiệm dương nhỏ nhất là $\\dfrac{7\\pi}{12} \\Rightarrow a = 7, b = 12 \\Rightarrow a + b = 19$."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q2",
+          "text": "Một cabin của vòng quay mặt trời có độ cao $h$ (mét) so với mặt đất tại thời điểm $t$ (phút) được tính bởi công thức $h(t) = 25 - 20\\cos\\left(\\dfrac{\\pi}{5}t\\right)$. Tìm độ cao lớn nhất của cabin so với mặt đất (đơn vị: mét).",
+          "correct": "45",
+          "placeholder": "Nhập số (VD: 45)",
+          "theory": "Sử dụng $-1 \\le \\cos\\left(\\dfrac{\\pi}{5}t\\right) \\le 1$; chú ý dấu trừ trước $20\\cos$.",
+          "solution": "Vì $\\cos\\left(\\dfrac{\\pi}{5}t\\right) \\ge -1$ nên $-20\\cos\\left(\\dfrac{\\pi}{5}t\\right) \\le 20$.<br>Suy ra $h(t) \\le 25 + 20 = 45$ (đạt được khi $\\cos\\left(\\dfrac{\\pi}{5}t\\right) = -1$, chẳng hạn $t = 5$ phút).<br>Độ cao lớn nhất là $45$ (mét)."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q3",
+          "text": "Cho cấp số cộng $(u_n)$ có $u_3 = 11$ và $u_7 = 27$. Tính tổng $10$ số hạng đầu tiên $S_{10}$ của cấp số cộng này.",
+          "correct": "210",
+          "placeholder": "Nhập số nguyên",
+          "theory": "Lập hệ phương trình tìm $u_1$ và công sai $d$ từ $u_3, u_7$, sau đó tính $S_{10} = \\dfrac{10}{2}(2u_1 + 9d)$.",
+          "solution": "Ta có $\\begin{cases} u_1 + 2d = 11 \\\\ u_1 + 6d = 27 \\end{cases} \\Leftrightarrow \\begin{cases} 4d = 16 \\\\ u_1 = 11 - 2d \\end{cases} \\Leftrightarrow \\begin{cases} d = 4 \\\\ u_1 = 3. \\end{cases}$<br>Tổng $10$ số hạng đầu: $S_{10} = \\dfrac{10}{2}(2\\cdot 3 + 9\\cdot 4) = 5 \\cdot 42 = 210$."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q4",
+          "text": "Bảng sau thống kê quãng đường chạy bộ mỗi tuần (km) của $40$ học sinh:<div class='table-scroll'><table class='data-table'><tr><th>Quãng đường (km)</th><td>$[0;4)$</td><td>$[4;8)$</td><td>$[8;12)$</td><td>$[12;16)$</td><td>$[16;20)$</td></tr><tr><th>Số học sinh</th><td>4</td><td>10</td><td>12</td><td>10</td><td>4</td></tr></table></div>Tính tứ phân vị thứ ba $Q_3$ của mẫu số liệu ghép nhóm trên.",
+          "correct": "13,6",
+          "placeholder": "Nhập số thập phân (VD: 13,6)",
+          "theory": "Xác định nhóm chứa $Q_3$ ứng với vị trí $\\dfrac{3n}{4}$ rồi dùng công thức $Q_3 = u_m + \\dfrac{\\dfrac{3n}{4} - C}{n_m}(u_{m+1} - u_m)$.",
+          "solution": "Cỡ mẫu $n = 40 \\Rightarrow \\dfrac{3n}{4} = 30$.<br>Tần số tích lũy các nhóm: $4;\\; 14;\\; 26;\\; 36;\\; 40$.<br>Vì $26 < 30 \\le 36$ nên nhóm chứa $Q_3$ là $[12; 16)$ với $C = 26, n_m = 10, h = 4$.<br>$Q_3 = 12 + \\dfrac{30 - 26}{10} \\cdot 4 = 12 + 1,6 = 13,6$."
+        }
+      ]
+    },
+    {
+      "partKey": "p4",
+      "shortTitle": "Phần 4",
+      "title": "PHẦN 4. Câu hỏi tự luận chuyển đổi thành trả lời ngắn (3,0 điểm)",
+      "subtitle": "Giải ra nháp và nhập kết quả cuối cùng vào ô trả lời (0,75 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q1",
+          "text": "Tìm số nghiệm của phương trình lượng giác $\\cos\\left(2x - \\dfrac{\\pi}{3}\\right) = 0$ trên đoạn $[0; 2\\pi]$.",
+          "correct": "4",
+          "placeholder": "Nhập số nghiệm",
+          "theory": "Dùng công thức $\\cos u = 0 \\Leftrightarrow u = \\dfrac{\\pi}{2} + k\\pi$, sau đó giải bất phương trình $0 \\le x \\le 2\\pi$ tìm $k \\in \\mathbb{Z}$.",
+          "solution": "Ta có $\\cos\\left(2x - \\dfrac{\\pi}{3}\\right) = 0 \\Leftrightarrow 2x - \\dfrac{\\pi}{3} = \\dfrac{\\pi}{2} + k\\pi \\Leftrightarrow x = \\dfrac{5\\pi}{12} + k\\dfrac{\\pi}{2}$ ($k \\in \\mathbb{Z}$).<br>Vì $0 \\le x \\le 2\\pi \\Leftrightarrow -\\dfrac{5}{6} \\le k \\le \\dfrac{19}{6} \\approx 3,17$.<br>Do $k \\in \\mathbb{Z}$ nên $k \\in \\{0; 1; 2; 3\\}$, tương ứng $4$ nghiệm: $\\dfrac{5\\pi}{12};\\; \\dfrac{11\\pi}{12};\\; \\dfrac{17\\pi}{12};\\; \\dfrac{23\\pi}{12}$.<br>Vậy phương trình có $4$ nghiệm."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q2",
+          "text": "Cho $\\sin\\alpha = \\dfrac{4}{5}$ và $\\dfrac{\\pi}{2} < \\alpha < \\pi$. Tính giá trị biểu thức $P = \\sin 2\\alpha + \\cos 2\\alpha$ (viết kết quả dưới dạng số thập phân).",
+          "correct": "-1,24",
+          "placeholder": "VD: -1,24",
+          "theory": "Tính $\\cos\\alpha < 0$ (do $\\alpha$ thuộc góc phần tư thứ II), sau đó áp dụng công thức nhân đôi cho $\\sin 2\\alpha$ và $\\cos 2\\alpha$.",
+          "solution": "Vì $\\dfrac{\\pi}{2} < \\alpha < \\pi$ nên $\\cos\\alpha < 0 \\Rightarrow \\cos\\alpha = -\\sqrt{1 - \\sin^2\\alpha} = -\\sqrt{1 - \\dfrac{16}{25}} = -\\dfrac{3}{5}$.<br>Ta có $\\sin 2\\alpha = 2\\sin\\alpha\\cos\\alpha = 2\\cdot\\dfrac{4}{5}\\cdot\\left(-\\dfrac{3}{5}\\right) = -\\dfrac{24}{25}$.<br>$\\cos 2\\alpha = 1 - 2\\sin^2\\alpha = 1 - \\dfrac{32}{25} = -\\dfrac{7}{25}$.<br>Vậy $P = -\\dfrac{24}{25} - \\dfrac{7}{25} = -\\dfrac{31}{25} = -1,24$."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q3",
+          "text": "Một người gửi tiết kiệm $50$ triệu đồng vào ngân hàng theo thể thức lãi kép với lãi suất $6\\%$/năm (tiền lãi cuối mỗi năm được nhập vào gốc để tính lãi năm tiếp theo). Sau đúng $5$ năm, tổng số tiền cả gốc lẫn lãi người đó nhận được là bao nhiêu triệu đồng (làm tròn kết quả đến hàng phần mười)?",
+          "correct": "66,9",
+          "placeholder": "Làm tròn 1 chữ số thập phân",
+          "theory": "Mô hình lãi kép là cấp số nhân với công bội $q = 1 + r$: sau $n$ năm, số tiền là $A_n = A_0(1 + r)^n$.",
+          "solution": "Số tiền sau mỗi năm lập thành cấp số nhân với $A_0 = 50$ (triệu đồng) và công bội $q = 1 + 0,06 = 1,06$.<br>Sau $5$ năm, tổng số tiền nhận được là:<br>$A_5 = 50 \\cdot (1,06)^5 \\approx 66,911$ (triệu đồng).<br>Làm tròn đến hàng phần mười ta được $66,9$ triệu đồng."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q4",
+          "diagramId": "histogram_p4q4",
+          "text": "Biểu đồ cột dưới đây biểu diễn thời gian hoàn thành bài tập (phút) của $40$ học sinh lớp 11D. Tính trung vị $M_e$ của mẫu số liệu ghép nhóm được cho bởi biểu đồ.",
+          "correct": "32,5",
+          "placeholder": "Nhập số (VD: 32,5)",
+          "theory": "Đọc tần số từng nhóm từ biểu đồ cột, tính tần số tích lũy để xác định nhóm chứa $M_e$ ứng với $\\dfrac{n}{2}$ rồi dùng công thức $M_e = u_m + \\dfrac{\\dfrac{n}{2} - C}{n_m}(u_{m+1} - u_m)$.",
+          "solution": "Từ biểu đồ ta có bảng tần số: $[10;20): 5$, $[20;30): 11$, $[30;40): 16$, $[40;50): 5$, $[50;60): 3$.<br>Cỡ mẫu $n = 40 \\Rightarrow \\dfrac{n}{2} = 20$. Tần số tích lũy: $5;\\; 16;\\; 32;\\; 37;\\; 40$.<br>Nhóm chứa trung vị là $[30; 40)$ với $u_m = 30, C = 16, n_m = 16, h = 10$.<br>Vậy $M_e = 30 + \\dfrac{20 - 16}{16} \\cdot 10 = 30 + 2,5 = 32,5$."
+        }
+      ]
+    }
+  ]
+}

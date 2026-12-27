@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Toán 11 — Cô Mộng</title>
     <script src="shared-config.js"></script>
+    <script src="submission-sync.js?v=1"></script>
     <style>
         :root {
             --primary: #1d4ed8;
@@ -226,6 +227,24 @@
         .icon-btn-out { background: var(--danger-bg); border-color: transparent; color: var(--danger-text); }
         .icon-btn-out:hover { background: #dc2626; color: #ffffff; }
 
+        .pending-sync-bar {
+            display: none;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #fef3c7;
+            border-bottom: 1px solid #f59e0b;
+            color: #92400e;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .pending-sync-bar.show { display: flex; }
+        [data-theme="dark"] .pending-sync-bar { background: #3b2a0a; border-color: #b45309; color: #fde68a; }
+
         /* KHUNG NỘI DUNG CHÍNH */
         .workspace {
             flex: 1;
@@ -397,6 +416,10 @@
         </div>
     </header>
 
+    <div class="pending-sync-bar" id="pending-sync-bar" role="button" tabindex="0" onclick="retryPendingSubmissions()">
+        <span id="pending-sync-text">⏳ Có bài nộp chờ đồng bộ — Bấm thử lại</span>
+    </div>
+
     <div class="workspace">
         <div id="exam-frames-host">
             <div class="exam-loading" id="exam-loading">Đang mở đề...</div>
@@ -463,8 +486,8 @@
         defaultViewMode: "single",
         durationMin: 90,
         exams: [
-            { id: "de1", code: "Đề 1", title: "Đề 1", file: "de-tham-khao-toan-11-de-1.html", storageKey: "toan11_gk1_de1_v2", questionsCount: 22, enabled: true },
-            { id: "de2", code: "Đề 2", title: "Đề 2", file: "de-tham-khao-toan-11-de-2.html", storageKey: "toan11_gk1_de2_v1", questionsCount: 22, enabled: true }
+            { id: "de1", code: "Đề 1", title: "Đề 1", file: "exam.html?id=de1", storageKey: "toan11_gk1_de1_v2", questionsCount: 22, enabled: true },
+            { id: "de2", code: "Đề 2", title: "Đề 2", file: "exam.html?id=de2", storageKey: "toan11_gk1_de2_v1", questionsCount: 22, enabled: true }
         ]
     };
 
@@ -512,11 +535,21 @@
         return await resp.json();
     }
 
+    function normalizeExamLinks(cfg) {
+        if (cfg && Array.isArray(cfg.exams)) {
+            cfg.exams.forEach(ex => {
+                if (ex.file === "de-tham-khao-toan-11-de-1.html") ex.file = "exam.html?id=de1";
+                if (ex.file === "de-tham-khao-toan-11-de-2.html") ex.file = "exam.html?id=de2";
+            });
+        }
+        return cfg;
+    }
+
     function getPortalConfig() {
         try {
             const raw = localStorage.getItem(CONFIG_KEY);
             if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-            return Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), JSON.parse(raw));
+            return normalizeExamLinks(Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), JSON.parse(raw)));
         } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_CONFIG)); }
     }
 
@@ -552,12 +585,28 @@
         onlineMySubmissions = null;
     }
 
+    const SERVER_TIME_OFFSET_KEY = "toan11_server_time_offset_ms";
+
+    function syncServerTimeOffset(serverTime) {
+        const st = Number(serverTime);
+        if (Number.isFinite(st) && st > 1577836800000) {
+            try { sessionStorage.setItem(SERVER_TIME_OFFSET_KEY, String(Math.round(st - Date.now()))); } catch (e) {}
+        }
+    }
+
+    function getTrustedNow() {
+        let offset = 0;
+        try { offset = Number(sessionStorage.getItem(SERVER_TIME_OFFSET_KEY) || 0) || 0; } catch (e) {}
+        return Date.now() + offset;
+    }
+
     async function syncPublicConfigIfOnline() {
         const url = getApiUrl();
         if (!url) return;
         try {
             const resp = await fetch(url + "?action=getPublicConfig");
             const data = await resp.json();
+            if (data && data.serverTime) syncServerTimeOffset(data.serverTime);
             if (data && data.ok && data.config) localStorage.setItem(CONFIG_KEY, JSON.stringify(data.config));
         } catch (e) {}
     }
@@ -577,6 +626,7 @@
             btn.disabled = true; btn.textContent = "Đang vào...";
             try {
                 const res = await callGasPost({ action: "studentLogin", username: u, deviceId, deviceInfo });
+                if (res && res.serverTime) syncServerTimeOffset(res.serverTime);
                 if (!res || !res.ok) { errEl.textContent = (res && res.error) || "Đăng nhập thất bại!"; return; }
                 if (res.config) localStorage.setItem(CONFIG_KEY, JSON.stringify(res.config));
                 onlineMySubmissions = Array.isArray(res.mySubmissions) ? res.mySubmissions : [];
@@ -707,6 +757,8 @@
         if (!ev || !ev.data) return;
         if (ev.data.type === "examReady" && ev.data.examId) {
             markExamFrameReady(ev.data.examId);
+        } else if (ev.data.type === "submissionQueueUpdate") {
+            updatePendingSyncUI();
         } else if (ev.data.type === "proctorRequestFullscreen") {
             try {
                 const el = document.documentElement;
@@ -752,7 +804,7 @@
         });
 
         let frame = host.querySelector(`iframe.exam-frame[data-exam-id="${examId}"]`);
-        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=9";
+        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=10";
         if (!frame) {
             frame = document.createElement("iframe");
             frame.className = "exam-frame active";
@@ -833,7 +885,9 @@
         if (!sess || !getApiUrl()) return;
         try {
             const res = await callGasPost({ action: "studentGetHistory", username: sess.username, deviceId: sess.deviceId || getOrCreateDeviceId() });
+            if (res && res.serverTime) syncServerTimeOffset(res.serverTime);
             if (res && res.ok) {
+                if (res.config) localStorage.setItem(CONFIG_KEY, JSON.stringify(res.config));
                 onlineMySubmissions = Array.isArray(res.mySubmissions) ? res.mySubmissions : [];
                 renderHistory();
                 showToast("Đã cập nhật điểm.");
@@ -952,8 +1006,41 @@
         return { toggle, toggleMinimize, zoom, reload };
     })();
 
+    function updatePendingSyncUI() {
+        const bar = document.getElementById("pending-sync-bar");
+        const txt = document.getElementById("pending-sync-text");
+        if (!bar || !txt || !window.SubmissionSync) return;
+        const count = window.SubmissionSync.getPendingCount();
+        bar.classList.toggle("show", count > 0);
+        if (count > 0) {
+            txt.textContent = `⏳ Có ${count} bài chờ đồng bộ lên hệ thống — Bấm thử lại`;
+        }
+    }
+
+    async function retryPendingSubmissions() {
+        if (!window.SubmissionSync) return;
+        const txt = document.getElementById("pending-sync-text");
+        if (txt) txt.textContent = "⏳ Đang đồng bộ bài nộp lên hệ thống...";
+        const res = await window.SubmissionSync.flushSubmissionQueue({ manual: true });
+        updatePendingSyncUI();
+        if (res && res.permanentRejected && res.permanentRejected.length > 0) {
+            showToast("⚠️ " + res.permanentRejected[0].message);
+        } else if (res && res.ok) {
+            showToast("☁️ Đã đồng bộ xong bài nộp lên bảng điểm của cô!");
+            if (getApiUrl()) refreshOnlineHistory();
+        } else if (res && res.offline) {
+            showToast("Thiết bị đang mất mạng — sẽ tự đồng bộ khi có mạng lại.");
+        } else {
+            showToast("Chưa gửi được — hệ thống sẽ tự thử lại sau ít giây.");
+        }
+    }
+
     window.addEventListener("DOMContentLoaded", async () => {
         applyTheme();
+        if (window.SubmissionSync) {
+            window.SubmissionSync.onChange(() => updatePendingSyncUI());
+            updatePendingSyncUI();
+        }
         const myDevId = getOrCreateDeviceId();
         document.getElementById("device-id-preview").textContent = myDevId;
         document.getElementById("demo-hint").style.display = getApiUrl() ? "none" : "block";
@@ -965,6 +1052,9 @@
         const sess = getStudentSession();
         if (sess && sess.username && (!sess.deviceId || sess.deviceId === myDevId)) {
             enterPortal();
+            if (window.SubmissionSync && window.SubmissionSync.getPendingCount() > 0) {
+                window.SubmissionSync.flushSubmissionQueue();
+            }
             if (getApiUrl()) refreshOnlineHistory();
         }
     });

@@ -743,8 +743,8 @@
                         <input type="text" id="new-title" class="form-input" placeholder="VD: Đề tham khảo giữa HK I — Toán 11 (Đề 3)">
                     </div>
                     <div class="field">
-                        <label>Tên file HTML</label>
-                        <input type="text" id="new-file" class="form-input" placeholder="VD: de-tham-khao-toan-11-de-3.html">
+                        <label>Đường dẫn mở đề (hoặc <code>exam.html?id=de3</code>)</label>
+                        <input type="text" id="new-file" class="form-input" placeholder="VD: exam.html?id=de3 (tải từ data/de3.json)">
                     </div>
                     <div class="field">
                         <label>Mô tả ngắn</label>
@@ -1012,14 +1012,14 @@
                 id: "de1", code: "ĐỀ 1",
                 title: "Đề tham khảo kiểm tra giữa học kỳ I — Toán 11 (Đề 1)",
                 description: "Bao phủ trọn vẹn Lượng giác, Dãy số – Cấp số cộng/nhân và Mẫu số liệu ghép nhóm theo cấu trúc 4 phần.",
-                file: "de-tham-khao-toan-11-de-1.html", storageKey: "toan11_gk1_de1_v2",
+                file: "exam.html?id=de1", storageKey: "toan11_gk1_de1_v2",
                 questionsCount: 22, hasDiagrams: false, enabled: true, accent: "blue"
             },
             {
                 id: "de2", code: "ĐỀ 2",
                 title: "Đề tham khảo kiểm tra giữa học kỳ I — Toán 11 (Đề 2)",
                 description: "Đề mới hoàn toàn, tích hợp 4 hình vẽ trực quan JSXGraph (đường tròn lượng giác, đồ thị sin/cos, biểu đồ cột).",
-                file: "de-tham-khao-toan-11-de-2.html", storageKey: "toan11_gk1_de2_v1",
+                file: "exam.html?id=de2", storageKey: "toan11_gk1_de2_v1",
                 questionsCount: 22, hasDiagrams: true, enabled: true, accent: "teal"
             }
         ]
@@ -1157,6 +1157,12 @@
             merged.proctoring = Object.assign({}, DEFAULT_CONFIG.proctoring, parsed.proctoring || {});
             merged.schedule = Object.assign({}, DEFAULT_CONFIG.schedule, parsed.schedule || {});
             merged.retryGrants = Object.assign({}, parsed.retryGrants || {});
+            if (Array.isArray(merged.exams)) {
+                merged.exams.forEach(ex => {
+                    if (ex.file === "de-tham-khao-toan-11-de-1.html") ex.file = "exam.html?id=de1";
+                    if (ex.file === "de-tham-khao-toan-11-de-2.html") ex.file = "exam.html?id=de2";
+                });
+            }
             return merged;
         } catch (e) { return base; }
     }

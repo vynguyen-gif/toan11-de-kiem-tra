@@ -178,7 +178,8 @@ function doGet(e) {
     if (action === "getPublicConfig" || action === "ping") {
       return jsonOut({
         ok: true,
-        service: "toan11-portal-gas-v3-proctor",
+        service: "toan11-portal-gas-v3.1-hardened",
+        serverTime: Date.now(),
         config: parseStoredPortalConfig(cfgMap)
       });
     }
@@ -232,6 +233,7 @@ function doPost(e) {
       const mySubs = readResults(shRes).filter(r => r.studentUsername.toLowerCase() === acc.username.toLowerCase());
       return jsonOut({
         ok: true,
+        serverTime: Date.now(),
         student: {
           username: acc.username,
           name: acc.name,
@@ -251,21 +253,65 @@ function doPost(e) {
       const acc = readAccounts(shAcc).find(a => a.username.toLowerCase() === u && a.active && a.boundDeviceId === devId);
       if (!acc) return jsonOut({ ok: false, error: "Thiết bị hoặc tài khoản không hợp lệ." });
       const mySubs = readResults(shRes).filter(r => r.studentUsername.toLowerCase() === acc.username.toLowerCase());
-      return jsonOut({ ok: true, config: parseStoredPortalConfig(cfgMap), mySubmissions: mySubs });
+      return jsonOut({ ok: true, serverTime: Date.now(), config: parseStoredPortalConfig(cfgMap), mySubmissions: mySubs });
     }
 
-    // 3. Học sinh nộp bài -> Xác thực đúng thiết bị đã gắn rồi ghi vào KetQua
+    // 3. Học sinh nộp bài -> Xác thực thiết bị, chống ghi trùng (Idempotency) & ép cứng maxAttempts ở Backend
     if (action === "submitExam") {
       const u = String(body.username || "").trim().toLowerCase();
       const devId = String(body.deviceId || "").trim();
       const acc = readAccounts(shAcc).find(a => a.username.toLowerCase() === u && a.active && a.boundDeviceId === devId);
-      if (!acc) return jsonOut({ ok: false, error: "Phiên đăng nhập không hợp lệ hoặc thiết bị không khớp." });
+      if (!acc) {
+        return jsonOut({
+          ok: false,
+          code: "DEVICE_MISMATCH",
+          error: "Phiên đăng nhập không hợp lệ hoặc thiết bị không khớp.",
+          message: "Phiên đăng nhập không hợp lệ hoặc thiết bị không khớp."
+        });
+      }
 
       const sub = body.submission || {};
       const ps = sub.partScores || {};
       const pr = sub.proctor || {};
       const ts = Number(sub.submittedAt) || Date.now();
-      const id = String(sub.id || ("sub_" + ts));
+      const id = String(sub.id || ("sub_" + ts)).trim();
+      const examId = String(sub.examId || "").trim();
+
+      const existingRows = shRes.getDataRange().getValues();
+      let existingUserExamCount = 0;
+
+      for (let i = 1; i < existingRows.length; i++) {
+        const rowId = String(existingRows[i][0] || "").trim();
+        if (rowId && rowId === id) {
+          // Idempotency: bài nộp đã được ghi trước đó -> không ghi thêm dòng trùng
+          return jsonOut({ ok: true, id: id, duplicate: true, serverTime: Date.now() });
+        }
+        const rowUser = String(existingRows[i][3] || "").trim().toLowerCase();
+        const rowExam = String(existingRows[i][6] || "").trim();
+        if (rowUser === u && rowExam === examId) {
+          existingUserExamCount++;
+        }
+      }
+
+      // Ép cứng giới hạn số lượt làm (maxAttempts + retryGrants) ở Backend
+      const portalCfg = parseStoredPortalConfig(cfgMap);
+      if (portalCfg && portalCfg.proctoring && portalCfg.proctoring.enabled === true) {
+        const maxAttempts = Number(portalCfg.proctoring.maxAttempts) || 0;
+        if (maxAttempts > 0) {
+          const grants = portalCfg.retryGrants || {};
+          const extra = Number(grants[u + "__" + examId]) || 0;
+          const allowed = maxAttempts + extra;
+          if (existingUserExamCount >= allowed) {
+            return jsonOut({
+              ok: false,
+              code: "MAX_ATTEMPTS_EXCEEDED",
+              error: "Bạn đã hết lượt làm bài cho đề này.",
+              message: "Bạn đã hết lượt làm bài cho đề này."
+            });
+          }
+        }
+      }
+
       const logsJson = JSON.stringify(Array.isArray(pr.logs) ? pr.logs.slice(0, 60) : []);
       const detailsJson = JSON.stringify(Array.isArray(sub.details) ? sub.details : []);
 
@@ -276,7 +322,7 @@ function doPost(e) {
         acc.username,
         acc.name,
         acc.className,
-        String(sub.examId || ""),
+        examId,
         String(sub.examTitle || ""),
         Number(sub.score) || 0,
         Number(ps.p1) || 0,
@@ -296,7 +342,7 @@ function doPost(e) {
         logsJson,
         detailsJson
       ]);
-      return jsonOut({ ok: true, id: id });
+      return jsonOut({ ok: true, id: id, serverTime: Date.now() });
     }
 
     // ===== API DÀNH RIÊNG CHO GIÁO VIÊN (XÁC THỰC adminPass) =====

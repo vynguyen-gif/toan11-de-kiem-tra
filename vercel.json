@@ -8,7 +8,13 @@
       ]
     },
     {
-      "source": "/exam-proctor.js",
+      "source": "/(exam-proctor|submission-sync|diagrams)\\.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    },
+    {
+      "source": "/data/(.*)\\.json",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
       ]
@@ -17,6 +23,12 @@
       "source": "/(.*)\\.html",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    },
+    {
+      "source": "/casio580.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     }
   ]
