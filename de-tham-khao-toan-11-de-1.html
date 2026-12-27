@@ -15,6 +15,7 @@
         }
     </script>
     <script src="shared-config.js"></script>
+    <script src="exam-proctor.js?v=1"></script>
 
     <!-- MathJax v3 Config (safe startup) -->
     <script>
@@ -2104,8 +2105,7 @@
         updateProgressUI();
 
         if (state.submitted) {
-            recordSubmissionToPortal();
-        renderScoreboard();
+            renderScoreboard();
         } else {
             document.getElementById("score-board").style.display = "none";
             document.getElementById("bottom-actions").style.display = "flex";
@@ -2575,9 +2575,11 @@
         }
     }
 
-    function submitExam() {
+    function submitExam(autoReason) {
+        if (state.submitted) return;
         state.submitted = true;
-        state.solutionsVisible = true;
+        const hideAns = !!(window.ExamProctor && window.ExamProctor.shouldHideAnswersNow());
+        state.solutionsVisible = !hideAns;
         state.reviewFilter = "all";
         state.activeQuestionId = state.parts[0]?.questions[0]?.id || null;
         stopTimer();
@@ -2585,17 +2587,26 @@
         getAllQuestions().forEach(({ q }) => {
             const res = evaluateQuestionState(q);
             state.checked[q.id] = res;
-            applyEvaluatedUI(q, res, true);
+            applyEvaluatedUI(q, res, !hideAns);
             updateNavDot(q.id);
         });
 
         renderScoreboard();
         if (state.viewMode === "single") applyQuestionDisplay(false);
         else applyReviewFilter();
-        saveState();
+
+        if (!state.submissionRecorded) {
+            state.submissionRecorded = true;
+            saveState();
+            recordSubmissionToPortal();
+        } else {
+            saveState();
+        }
+
+        if (window.ExamProctor) window.ExamProctor.applySubmittedVisibility();
 
         window.scrollTo({ top: 0, behavior: "smooth" });
-        showToast("Đã nộp bài! Hãy xem thống kê và lời giải bên dưới.");
+        showToast(autoReason ? ("🚨 " + autoReason) : (hideAns ? "✅ Đã nộp bài thành công!" : "Đã nộp bài! Hãy xem thống kê và lời giải bên dưới."));
     }
 
     function recalculateScoresAfterModeChange() {
@@ -2754,19 +2765,29 @@
     }
 
     function confirmRetry() {
+        if (window.ExamProctor && !window.ExamProctor.canStudentRetry()) {
+            showToast("🔒 Cô đã giới hạn số lượt làm bài cho đề này. Liên hệ cô nếu cần cấp quyền làm lại!");
+            return;
+        }
         openModal(
             "Làm lại với đề mới?",
-            "Hệ thống sẽ xóa kết quả hiện tại, đặt lại đồng hồ 90 phút và trộn ngẫu nhiên lại thứ tự câu hỏi cũng như đáp án.",
+            "Hệ thống sẽ xóa kết quả hiện tại, đặt lại đồng hồ và trộn ngẫu nhiên lại thứ tự câu hỏi cũng như đáp án.",
             retryExam
         );
     }
 
     function retryExam() {
+        if (window.ExamProctor && !window.ExamProctor.canStudentRetry()) {
+            showToast("🔒 Đã hết lượt làm bài cho phép!");
+            return;
+        }
         state.parts = buildFreshParts();
         state.answers = {};
         state.checked = {};
         state.flagged = {};
         state.submitted = false;
+        state.submissionRecorded = false;
+        state.proctor = { started: false, leaves: 0, totalLeaveSec: 0, autoSubmitted: false, autoReason: "", logs: [] };
         const pCfg = readPortalConfig();
         state.initialDurationSec = (pCfg && pCfg.durationMin ? Number(pCfg.durationMin) * 60 : EXAM_DURATION_SEC);
         state.remainingSec = state.initialDurationSec;
@@ -2777,9 +2798,14 @@
         state.reviewFilter = "all";
         state.activeQuestionId = state.parts[0]?.questions[0]?.id || null;
 
+        document.body.classList.remove("proctor-hidden-answers");
+        const oldNotice = document.getElementById("proctor-submitted-notice");
+        if (oldNotice) oldNotice.style.display = "none";
+
         saveState();
         renderQuiz();
         startTimer();
+        initExamProctor();
         window.scrollTo({ top: 0, behavior: "smooth" });
         showToast("Đã tạo phiên làm bài mới và trộn lại câu hỏi!");
     }
@@ -2801,20 +2827,21 @@
         document.getElementById("timer-toggle").textContent = state.timerPaused ? "▶" : "⏸";
     }
 
+    let gatePaused = false;
+
     function startTimer() {
         stopTimer();
         renderTimer();
         if (state.submitted) return;
         timerInterval = setInterval(() => {
-            if (state.timerPaused || state.submitted) return;
+            if (state.timerPaused || gatePaused || state.submitted) return;
             if (state.remainingSec > 0) {
                 state.remainingSec--;
                 renderTimer();
                 if (state.remainingSec % 15 === 0) saveState();
             } else {
                 stopTimer();
-                showToast("Hết thời gian 90 phút! Tự động nộp bài.");
-                submitExam();
+                submitExam("Hết thời gian làm bài! Hệ thống tự động thu bài.");
             }
         }, 1000);
     }
@@ -2828,6 +2855,10 @@
 
     function toggleTimer() {
         if (state.submitted) return;
+        if (window.ExamProctor && window.ExamProctor.updateTimerPauseLock()) {
+            showToast("⏱ Chế độ kiểm tra không cho phép tạm dừng đồng hồ!");
+            return;
+        }
         state.timerPaused = !state.timerPaused;
         renderTimer();
         saveState();
@@ -2844,6 +2875,7 @@
     function applyTheme() {
         document.documentElement.setAttribute("data-theme", state.theme);
         document.getElementById("theme-btn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+        if (window.ExamProctor) window.ExamProctor.renderWatermark();
     }
 
     function toggleTheme() {
@@ -3018,6 +3050,7 @@
                 totalEarned += pe;
             });
 
+            const devId = (sess && sess.deviceId) || (localStorage.getItem("toan11_device_id_v1") || "").trim();
             const submission = {
                 id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
                 studentUsername: (sess && sess.username) || "guest",
@@ -3032,6 +3065,9 @@
                 wrongCount,
                 durationSec: elapsedSec,
                 tfMode: state.tfMode,
+                deviceId: devId,
+                proctor: window.ExamProctor ? window.ExamProctor.getProctorSubmissionMeta() : { enabled: false, leaves: 0, totalLeaveSec: 0, status: "clean", autoReason: "", logs: [] },
+                details: window.ExamProctor ? window.ExamProctor.buildSubmissionDetails(EXAM_PARTS, state.parts, state.answers, state.checked) : [],
                 submittedAt: Date.now()
             };
 
@@ -3042,7 +3078,6 @@
 
             // Nếu đã nối Google Sheets -> đồng bộ điểm trực tuyến ngay
             const apiUrl = getPortalApiUrl();
-            const devId = (sess && sess.deviceId) || (localStorage.getItem("toan11_device_id_v1") || "").trim();
             if (apiUrl && sess && sess.username && devId) {
                 try {
                     const resp = await fetch(apiUrl, {
@@ -3064,6 +3099,21 @@
                 }
             }
         } catch (e) { console.warn("Không thể lưu kết quả về cổng:", e); }
+    }
+
+    function initExamProctor() {
+        if (!window.ExamProctor) return;
+        window.ExamProctor.init({
+            getExamId: () => THIS_EXAM_ID,
+            getState: () => state,
+            saveState,
+            showToast,
+            getSession: getStudentSession,
+            isTeacherPreview,
+            getPortalConfig: readPortalConfig,
+            pauseTimerForGate: (paused) => { gatePaused = !!paused; },
+            forceAutoSubmit: (reason) => { submitExam(reason); }
+        });
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -3092,6 +3142,7 @@
         applyTheme();
         renderQuiz();
         startTimer();
+        initExamProctor();
         syncTopbarHeight();
         document.documentElement.classList.remove("embed-loading");
         try { if (isEmbedded && window.parent) window.parent.postMessage({ type: "examReady", examId: THIS_EXAM_ID }, "*"); } catch (e) {}

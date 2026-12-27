@@ -696,10 +696,44 @@
         }
     }
 
-    window.addEventListener("message", (ev) => {
-        if (ev && ev.data && ev.data.type === "examReady" && ev.data.examId) {
-            markExamFrameReady(ev.data.examId);
+    function postToActiveExam(msg) {
+        const frame = document.querySelector("#exam-frames-host iframe.exam-frame.active");
+        if (frame && frame.contentWindow) {
+            try { frame.contentWindow.postMessage(msg, "*"); } catch (e) {}
         }
+    }
+
+    window.addEventListener("message", (ev) => {
+        if (!ev || !ev.data) return;
+        if (ev.data.type === "examReady" && ev.data.examId) {
+            markExamFrameReady(ev.data.examId);
+        } else if (ev.data.type === "proctorRequestFullscreen") {
+            try {
+                const el = document.documentElement;
+                if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            } catch (e) {}
+        }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) postToActiveExam({ type: "proctorLeave", reason: "Chuyển tab hoặc thoát ứng dụng" });
+        else postToActiveExam({ type: "proctorReturn" });
+    });
+    window.addEventListener("blur", () => {
+        setTimeout(() => {
+            const act = document.activeElement;
+            if (act && act.tagName === "IFRAME") return; // Bấm vào đề thi hoặc máy tính Casio -> hợp lệ
+            postToActiveExam({ type: "proctorLeave", reason: "Chuyển sang cửa sổ hoặc ứng dụng khác" });
+        }, 60);
+    });
+    window.addEventListener("focus", () => postToActiveExam({ type: "proctorReturn" }));
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(evt => {
+        document.addEventListener(evt, () => {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                postToActiveExam({ type: "proctorFullscreenExit" });
+            }
+        });
     });
 
     function selectExamTab(examId) {
@@ -718,7 +752,7 @@
         });
 
         let frame = host.querySelector(`iframe.exam-frame[data-exam-id="${examId}"]`);
-        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=8";
+        const targetSrc = ex.file + (ex.file.includes("?") ? "&" : "?") + "embed=1&v=9";
         if (!frame) {
             frame = document.createElement("iframe");
             frame.className = "exam-frame active";
@@ -775,13 +809,18 @@
             box.innerHTML = `<div class="empty-state">Chưa có bài nộp nào.</div>`;
             return;
         }
+        const cfg = getPortalConfig();
+        const hideScore = !!(cfg.proctoring && cfg.proctoring.enabled && cfg.proctoring.hideAnswersAfterSubmit && cfg.proctoring.hideScoreAfterSubmit);
         const rows = subs.map((s, i) => {
             const dt = s.submittedAt ? new Date(s.submittedAt).toLocaleString("vi-VN") : "—";
             const dur = `${Math.floor((s.durationSec || 0) / 60)}p ${String((s.durationSec || 0) % 60).padStart(2, "0")}s`;
+            const scoreCell = hideScore
+                ? `<span class="score-pill">🔒 Chờ công bố</span>`
+                : `<span class="score-pill ${Number(s.score) >= 8 ? "high" : ""}">${formatScore(s.score)} / 10</span>`;
             return `<tr>
                 <td>${i + 1}</td>
                 <td><strong>${escapeHtml(s.examTitle || s.examId)}</strong></td>
-                <td><span class="score-pill ${Number(s.score) >= 8 ? "high" : ""}">${formatScore(s.score)} / 10</span></td>
+                <td>${scoreCell}</td>
                 <td>${dur}</td>
                 <td style="color:var(--text-muted); font-size:12.5px;">${dt}</td>
             </tr>`;
@@ -812,6 +851,9 @@
             try {
                 if (f && f.contentDocument && f.contentDocument.documentElement) {
                     f.contentDocument.documentElement.setAttribute("data-theme", t);
+                }
+                if (f && f.contentWindow && f.contentWindow.ExamProctor) {
+                    f.contentWindow.ExamProctor.renderWatermark();
                 }
             } catch (e) {}
         });

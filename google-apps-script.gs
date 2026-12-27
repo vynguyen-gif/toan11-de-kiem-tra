@@ -33,14 +33,19 @@ function ensureSheets() {
   }
 
   let shRes = ss.getSheetByName(SHEET_RESULTS);
+  const resHeaders = [
+    "id", "submittedAtISO", "submittedAtMs", "username", "studentName", "studentClass",
+    "examId", "examTitle", "score", "p1", "p2", "p3", "p4",
+    "correctCount", "partialCount", "wrongCount", "durationSec", "tfMode", "deviceId",
+    "tabLeaves", "leaveSec", "proctorStatus", "autoReason", "proctorLogsJson", "detailsJson"
+  ];
   if (!shRes) {
     shRes = ss.insertSheet(SHEET_RESULTS);
-    shRes.appendRow([
-      "id", "submittedAtISO", "submittedAtMs", "username", "studentName", "studentClass",
-      "examId", "examTitle", "score", "p1", "p2", "p3", "p4",
-      "correctCount", "partialCount", "wrongCount", "durationSec", "tfMode", "deviceId"
-    ]);
-    shRes.getRange(1, 1, 1, 19).setFontWeight("bold").setBackground("#dcfce7");
+    shRes.appendRow(resHeaders);
+    shRes.getRange(1, 1, 1, resHeaders.length).setFontWeight("bold").setBackground("#dcfce7");
+  } else if (shRes.getLastColumn() < resHeaders.length) {
+    // Tự động nâng cấp cột mới cho bảng KetQua cũ (tương thích ngược)
+    shRes.getRange(1, 1, 1, resHeaders.length).setValues([resHeaders]).setFontWeight("bold").setBackground("#dcfce7");
   }
 
   let shCfg = ss.getSheetByName(SHEET_CONFIG);
@@ -109,12 +114,23 @@ function sanitizeAccountForAdmin(a) {
   };
 }
 
+function safeJsonParse(raw, fallback) {
+  if (!raw) return fallback;
+  try { return JSON.parse(String(raw)); } catch (e) { return fallback; }
+}
+
 function readResults(shRes) {
   const rows = shRes.getDataRange().getValues();
   const list = [];
   for (let i = 1; i < rows.length; i++) {
     const id = String(rows[i][0] || "").trim();
     if (!id) continue;
+    const leaves = Number(rows[i][19]) || 0;
+    const leaveSec = Number(rows[i][20]) || 0;
+    const proctorStatus = String(rows[i][21] || (leaves > 0 ? "warn" : "clean")).trim();
+    const autoReason = String(rows[i][22] || "").trim();
+    const logs = safeJsonParse(rows[i][23], []);
+    const details = safeJsonParse(rows[i][24], []);
     list.push({
       id: id,
       submittedAt: Number(rows[i][2]) || Date.now(),
@@ -134,7 +150,16 @@ function readResults(shRes) {
       partialCount: Number(rows[i][14]) || 0,
       wrongCount: Number(rows[i][15]) || 0,
       durationSec: Number(rows[i][16]) || 0,
-      tfMode: String(rows[i][17] || "moet")
+      tfMode: String(rows[i][17] || "moet"),
+      deviceId: String(rows[i][18] || "").trim(),
+      proctor: {
+        leaves: leaves,
+        totalLeaveSec: leaveSec,
+        status: proctorStatus,
+        autoReason: autoReason,
+        logs: Array.isArray(logs) ? logs : []
+      },
+      details: Array.isArray(details) ? details : []
     });
   }
   return list;
@@ -153,7 +178,7 @@ function doGet(e) {
     if (action === "getPublicConfig" || action === "ping") {
       return jsonOut({
         ok: true,
-        service: "toan11-portal-gas-v2-devicelock",
+        service: "toan11-portal-gas-v3-proctor",
         config: parseStoredPortalConfig(cfgMap)
       });
     }
@@ -238,8 +263,11 @@ function doPost(e) {
 
       const sub = body.submission || {};
       const ps = sub.partScores || {};
+      const pr = sub.proctor || {};
       const ts = Number(sub.submittedAt) || Date.now();
       const id = String(sub.id || ("sub_" + ts));
+      const logsJson = JSON.stringify(Array.isArray(pr.logs) ? pr.logs.slice(0, 60) : []);
+      const detailsJson = JSON.stringify(Array.isArray(sub.details) ? sub.details : []);
 
       shRes.appendRow([
         id,
@@ -260,7 +288,13 @@ function doPost(e) {
         Number(sub.wrongCount) || 0,
         Number(sub.durationSec) || 0,
         String(sub.tfMode || "moet"),
-        devId
+        devId,
+        Number(pr.leaves) || 0,
+        Number(pr.totalLeaveSec) || 0,
+        String(pr.status || "clean"),
+        String(pr.autoReason || ""),
+        logsJson,
+        detailsJson
       ]);
       return jsonOut({ ok: true, id: id });
     }

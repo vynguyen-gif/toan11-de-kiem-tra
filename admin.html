@@ -257,11 +257,149 @@
         th, td { padding: 9px 11px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: middle; }
         th { background: var(--surface-soft); font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); font-weight: 800; }
 
-        .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+        .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
         .pill-on { background: var(--success-bg); color: var(--success-text); }
         .pill-off { background: var(--danger-bg); color: var(--danger-text); }
+        .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
         .pill-score { background: var(--primary-light); color: var(--primary-dark); font-size: 13px; font-weight: 800; }
         [data-theme="dark"] .pill-score { color: #bfdbfe; }
+
+        .preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border-soft);
+            border-left: 4px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .preset-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+        .proctor-subgrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+            transition: opacity 0.2s;
+        }
+        .proctor-subgrid.disabled-area { opacity: 0.52; }
+
+        /* ITEM ANALYSIS */
+        .top-wrong-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .wrong-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            border-left: 4px solid var(--danger);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+        .wrong-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .wrong-card-topic {
+            font-size: 12.5px;
+            color: var(--text);
+            line-height: 1.45;
+            margin-bottom: 8px;
+        }
+        .rate-bar {
+            height: 8px;
+            background: var(--border-soft);
+            border-radius: 999px;
+            overflow: hidden;
+            min-width: 72px;
+        }
+        .rate-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+        .rate-fill-good { background: var(--success); }
+        .rate-fill-mid { background: var(--warn); }
+        .rate-fill-bad { background: var(--danger); }
+
+        /* DETAIL MODAL */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 920px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-soft);
+            background: var(--surface-soft);
+        }
+        .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+        .modal-body {
+            padding: 18px 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .log-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 11px;
+            border-radius: 8px;
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .log-item.severe { background: var(--danger-bg); color: var(--danger-text); }
+        .stu-link-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: var(--primary);
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: inherit;
+            text-align: left;
+            text-decoration: underline dotted;
+        }
+        .stu-link-btn:hover { color: var(--primary-dark); }
 
         .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
         .filter-group { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 240px; }
@@ -329,7 +467,7 @@
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         @media (max-width: 900px) {
-            .grid-2 { grid-template-columns: 1fr; }
+            .grid-2, .proctor-subgrid { grid-template-columns: 1fr; }
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
@@ -392,6 +530,19 @@
 
         <!-- ===== TAB 1: CÀI ĐẶT & ĐỀ THI ===== -->
         <section id="tab-settings" class="tab-panel active">
+            <div class="preset-bar">
+                <div>
+                    <strong style="font-size:14px;">⚡ Chuyển nhanh chế độ phòng thi:</strong>
+                    <span id="live-mode-badge" class="pill pill-on" style="margin-left:6px;">💡 Luyện tập</span>
+                    <span id="live-sched-badge" class="pill" style="margin-left:4px; background:var(--surface-soft); color:var(--text-muted);">⏰ Mở tự do</span>
+                </div>
+                <div class="preset-actions">
+                    <button type="button" class="btn btn-sm" onclick="applyModePreset('practice')">💡 Luyện tập</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="applyModePreset('strict')">🛡️ Thi giám sát chặt (1-click)</button>
+                    <button type="button" class="btn btn-sm" id="btn-quick-publish-ans" onclick="quickTogglePublishAnswers()">🔓 Đáp án: Đang hiện</button>
+                </div>
+            </div>
+
             <div class="grid-2">
                 <div class="card">
                     <h2>🎛 Cấu hình phòng thi & Giao diện</h2>
@@ -450,7 +601,126 @@
                         </div>
                         <input type="checkbox" id="cfg-allowCasio">
                     </div>
-                    <button type="button" class="btn btn-primary" onclick="saveSettings()" style="width:100%; padding:10px;">💾 Lưu cấu hình & Đồng bộ</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSettings()" style="width:100%; padding:10px;">💾 Lưu toàn bộ cấu hình & Đồng bộ</button>
+                </div>
+
+                <div>
+                    <div class="card" style="border-top: 3px solid var(--danger);">
+                        <h2>🛡️ Chế độ Giám sát chặt chẽ (Chống gian lận)</h2>
+                        <div class="switch-row" style="background:var(--danger-bg); border-color:transparent;">
+                            <div>
+                                <strong style="color:var(--danger-text);">🛡️ Bật Chế độ Giám sát chặt chẽ</strong>
+                                <span style="color:var(--danger-text); opacity:0.88;">Kích hoạt các quy tắc chống chuyển tab, chống copy, watermark và giới hạn lượt thi bên dưới</span>
+                            </div>
+                            <input type="checkbox" id="cfg-proctor-enabled" onchange="updateProctorSubUI()">
+                        </div>
+
+                        <div id="proctor-sub-area">
+                            <div class="switch-row">
+                                <div>
+                                    <strong>👁 Phát hiện chuyển tab / rời màn hình / mở ứng dụng khác</strong>
+                                    <span>Cảnh báo ngay, đếm số lần & tổng giây rời, ghi nhật ký về bảng điểm</span>
+                                </div>
+                                <input type="checkbox" id="cfg-proctor-tab">
+                            </div>
+                            <div class="proctor-subgrid">
+                                <div class="field">
+                                    <label>Tự thu bài khi rời quá (lần)</label>
+                                    <input type="number" id="cfg-proctor-maxLeaves" class="form-input" min="0" max="20" value="3">
+                                    <div class="field-help">Nhập <code>0</code> nếu chỉ ghi nhận, không tự thu</div>
+                                </div>
+                                <div class="field">
+                                    <label>Giới hạn số lượt làm mỗi đề</label>
+                                    <input type="number" id="cfg-proctor-maxAttempts" class="form-input" min="0" max="10" value="1">
+                                    <div class="field-help"><code>1</code> = thi 1 lần (<code>0</code> = làm tự do)</div>
+                                </div>
+                            </div>
+                            <div class="switch-row">
+                                <div>
+                                    <strong>🖥️ Bắt buộc Toàn màn hình (Fullscreen)</strong>
+                                    <span>Áp dụng máy tính & Android; tự động bỏ qua iPhone Safari</span>
+                                </div>
+                                <input type="checkbox" id="cfg-proctor-fullscreen">
+                            </div>
+                            <div class="switch-row">
+                                <div>
+                                    <strong>🚫 Chặn copy đề, chuột phải & phím tắt (Ctrl+C, F12)</strong>
+                                    <span>Vẫn cho phép gõ đáp án bình thường vào ô Trả lời ngắn</span>
+                                </div>
+                                <input type="checkbox" id="cfg-proctor-copy">
+                            </div>
+                            <div class="switch-row">
+                                <div>
+                                    <strong>🔖 Phủ Watermark mờ chống chụp ảnh đề</strong>
+                                    <span>In mờ Tên + Mã HS + Mã thiết bị chéo trên nền bài làm</span>
+                                </div>
+                                <input type="checkbox" id="cfg-proctor-watermark">
+                            </div>
+                            <div class="switch-row">
+                                <div>
+                                    <strong>⏱ Khóa nút Tạm dừng đồng hồ (⏸)</strong>
+                                    <span>Đồng hồ chạy liên tục không cho học sinh dừng giờ</span>
+                                </div>
+                                <input type="checkbox" id="cfg-proctor-lockPause">
+                            </div>
+                            <div class="switch-row">
+                                <div>
+                                    <strong>🙈 Ẩn đáp án & lời giải sau khi nộp bài</strong>
+                                    <span>Tránh lộ đề cho bạn chưa nộp — cô mở lại bằng nút Công bố đáp án</span>
+                                </div>
+                                <input type="checkbox" id="cfg-proctor-hideAns">
+                            </div>
+                            <div class="switch-row">
+                                <div>
+                                    <strong>🔒 Ẩn luôn điểm số sau khi nộp</strong>
+                                    <span>Học sinh chỉ thấy thông báo "Đã nộp bài thành công"</span>
+                                </div>
+                                <input type="checkbox" id="cfg-proctor-hideScore">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="saveSettings()" style="width:100%; padding:10px; margin-top:4px;">💾 Lưu cấu hình Giám sát</button>
+                    </div>
+
+                    <div class="card" style="border-top: 3px solid var(--accent);">
+                        <h2>⏰ Hẹn giờ Mở đề & Đóng đề tự động</h2>
+                        <div class="switch-row">
+                            <div>
+                                <strong>📅 Bật khung giờ thi theo lịch</strong>
+                                <span>Ngoài khung giờ, học sinh vào sẽ thấy đồng hồ đếm ngược chờ mở đề hoặc báo đã đóng</span>
+                            </div>
+                            <input type="checkbox" id="cfg-sched-enabled" onchange="updateSchedulePreview()">
+                        </div>
+                        <div class="grid-2" style="gap:10px;">
+                            <div class="field">
+                                <label>Thời điểm mở đề</label>
+                                <input type="datetime-local" id="cfg-sched-start" class="form-input" onchange="updateSchedulePreview()">
+                            </div>
+                            <div class="field">
+                                <label>Thời điểm đóng đề</label>
+                                <input type="datetime-local" id="cfg-sched-end" class="form-input" onchange="updateSchedulePreview()">
+                            </div>
+                        </div>
+                        <div class="switch-row">
+                            <div>
+                                <strong>⚡ Tự động thu bài khi đến giờ đóng đề</strong>
+                                <span>Học sinh đang làm dở sẽ tự nộp ngay khi chạm giờ đóng</span>
+                            </div>
+                            <input type="checkbox" id="cfg-sched-autoEnd">
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                            <button type="button" class="btn btn-sm" onclick="setQuickSchedule(45)">⏱ Mở ngay 45 phút</button>
+                            <button type="button" class="btn btn-sm" onclick="setQuickSchedule(90)">⏱ Mở ngay 90 phút</button>
+                            <button type="button" class="btn btn-sm" onclick="clearSchedule()">✕ Tắt lịch</button>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="saveSettings()" style="width:100%; padding:9px;">💾 Lưu lịch mở/đóng đề</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h2>📚 Danh sách đề thi trên cổng Học sinh</h2>
+                    <div class="table-wrap" id="exam-list-table"></div>
                 </div>
 
                 <div class="card">
@@ -489,11 +759,6 @@
                     </div>
                     <button type="button" class="btn btn-success" onclick="addExamItem()" style="width:100%; padding:10px;">➕ Thêm đề vào cổng học sinh</button>
                 </div>
-            </div>
-
-            <div class="card">
-                <h2>📚 Danh sách đề thi trên cổng Học sinh</h2>
-                <div class="table-wrap" id="exam-list-table"></div>
             </div>
         </section>
 
@@ -558,16 +823,22 @@
             </div>
         </section>
 
-        <!-- ===== TAB 3: KẾT QUẢ HỌC SINH ===== -->
+        <!-- ===== TAB 3: KẾT QUẢ HỌC SINH & PHÂN TÍCH ===== -->
         <section id="tab-results" class="tab-panel">
             <div class="kpi-grid" id="kpi-grid"></div>
 
             <div class="card">
                 <div class="toolbar-row">
                     <div class="filter-group">
-                        <input type="text" id="search-student" class="form-input" style="max-width:250px;" placeholder="🔍 Tìm mã HS, tên hoặc lớp..." oninput="renderResults()">
-                        <select id="filter-exam" class="form-select" style="max-width:220px;" onchange="renderResults()">
+                        <input type="text" id="search-student" class="form-input" style="max-width:220px;" placeholder="🔍 Tìm mã HS, tên hoặc lớp..." oninput="renderResults()">
+                        <select id="filter-exam" class="form-select" style="max-width:200px;" onchange="renderResults()">
                             <option value="all">Tất cả các đề</option>
+                        </select>
+                        <select id="filter-proctor" class="form-select" style="max-width:190px;" onchange="renderResults()">
+                            <option value="all">Mọi trạng thái giám sát</option>
+                            <option value="clean">✅ Hợp lệ (0 vi phạm)</option>
+                            <option value="warn">⚠️ Có rời màn hình</option>
+                            <option value="auto_submitted">🚨 Tự thu bài</option>
                         </select>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -582,6 +853,20 @@
                     </div>
                 </div>
                 <div class="table-wrap" id="results-table"></div>
+            </div>
+
+            <div class="card" id="item-analysis-card">
+                <div class="toolbar-row">
+                    <h2 style="margin:0;">📈 Phân tích tỉ lệ đúng/sai theo từng câu (Chữa bài nhanh)</h2>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <strong style="font-size:13px;">Chọn đề phân tích:</strong>
+                        <select id="analysis-exam-select" class="form-select" style="width:auto; min-width:170px;" onchange="renderItemAnalysis()">
+                            <option value="de1">Đề 1 (22 câu)</option>
+                            <option value="de2">Đề 2 (22 câu + JSXGraph)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="item-analysis-body"></div>
             </div>
         </section>
 
@@ -663,6 +948,19 @@
     </main>
 </div>
 
+<!-- ===== MODAL XEM CHI TIẾT BÀI LÀM HỌC SINH ===== -->
+<div class="modal-backdrop" id="detail-modal" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-box" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h3 id="detail-modal-title">Chi tiết bài làm</h3>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-sm" onclick="closeDetailModal()">✕ Đóng</button>
+            </div>
+        </div>
+        <div class="modal-body" id="detail-modal-body"></div>
+    </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -690,6 +988,25 @@
         defaultTfMode: "moet",
         defaultViewMode: "single",
         durationMin: 90,
+        proctoring: {
+            enabled: false,
+            detectTabSwitch: true,
+            maxTabLeaves: 3,
+            requireFullscreen: false,
+            blockCopyAndShortcuts: true,
+            watermark: true,
+            lockTimerPause: true,
+            maxAttempts: 1,
+            hideAnswersAfterSubmit: false,
+            hideScoreAfterSubmit: false
+        },
+        schedule: {
+            enabled: false,
+            startAt: "",
+            endAt: "",
+            autoSubmitAtEnd: true
+        },
+        retryGrants: {},
         exams: [
             {
                 id: "de1", code: "ĐỀ 1",
@@ -831,11 +1148,17 @@
     function getLocalAdminPass() { return localStorage.getItem(PASS_KEY) || "admin123"; }
 
     function getConfig() {
+        const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         try {
             const raw = localStorage.getItem(CONFIG_KEY);
-            if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-            return Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), JSON.parse(raw));
-        } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_CONFIG)); }
+            if (!raw) return base;
+            const parsed = JSON.parse(raw);
+            const merged = Object.assign(base, parsed);
+            merged.proctoring = Object.assign({}, DEFAULT_CONFIG.proctoring, parsed.proctoring || {});
+            merged.schedule = Object.assign({}, DEFAULT_CONFIG.schedule, parsed.schedule || {});
+            merged.retryGrants = Object.assign({}, parsed.retryGrants || {});
+            return merged;
+        } catch (e) { return base; }
     }
     function saveConfigLocal(cfg) { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); }
 
@@ -959,9 +1282,77 @@
         if (tabId === "students") renderStudentsTable();
     }
 
-    /* ===== TAB 1: SETTINGS & EXAMS ===== */
+    /* ===== TAB 1: SETTINGS, PROCTORING & SCHEDULE ===== */
+    function toLocalDatetimeInput(ms) {
+        const d = new Date(ms);
+        const pad = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function updateProctorSubUI() {
+        const on = document.getElementById("cfg-proctor-enabled").checked;
+        const area = document.getElementById("proctor-sub-area");
+        if (area) area.classList.toggle("disabled-area", !on);
+    }
+
+    function updateSchedulePreview() {
+        const badge = document.getElementById("live-sched-badge");
+        if (!badge) return;
+        const on = document.getElementById("cfg-sched-enabled").checked;
+        const sVal = document.getElementById("cfg-sched-start").value;
+        const eVal = document.getElementById("cfg-sched-end").value;
+        if (!on || (!sVal && !eVal)) {
+            badge.className = "pill";
+            badge.style.background = "var(--surface-soft)";
+            badge.style.color = "var(--text-muted)";
+            badge.textContent = "⏰ Mở tự do";
+            return;
+        }
+        const now = Date.now();
+        const sMs = sVal ? new Date(sVal).getTime() : 0;
+        const eMs = eVal ? new Date(eVal).getTime() : Infinity;
+        badge.style.background = "";
+        badge.style.color = "";
+        if (sMs && now < sMs) {
+            badge.className = "pill pill-warn";
+            badge.textContent = "⏳ Chưa tới giờ mở đề";
+        } else if (eMs < Infinity && now > eMs) {
+            badge.className = "pill pill-off";
+            badge.textContent = "🔒 Đã quá giờ đóng đề";
+        } else {
+            badge.className = "pill pill-on";
+            badge.textContent = "🟢 Đang trong khung giờ thi";
+        }
+    }
+
+    function updatePresetBarBadges(cfg) {
+        const p = cfg.proctoring || DEFAULT_CONFIG.proctoring;
+        const modeBadge = document.getElementById("live-mode-badge");
+        if (modeBadge) {
+            if (p.enabled) {
+                modeBadge.className = "pill pill-off";
+                modeBadge.textContent = `🛡️ Giám sát chặt (tối đa ${p.maxTabLeaves || "∞"} lần rời)`;
+            } else if (cfg.examMode === "exam") {
+                modeBadge.className = "pill pill-warn";
+                modeBadge.textContent = "🔒 Kiểm tra (không gợi ý)";
+            } else {
+                modeBadge.className = "pill pill-on";
+                modeBadge.textContent = "💡 Luyện tập";
+            }
+        }
+        const pubBtn = document.getElementById("btn-quick-publish-ans");
+        if (pubBtn) {
+            const hidden = !!(p.enabled && p.hideAnswersAfterSubmit);
+            pubBtn.className = "btn btn-sm " + (hidden ? "btn-danger" : "btn-success");
+            pubBtn.textContent = hidden ? "🔒 Đáp án: Đang ẩn (Bấm để công bố)" : "🔓 Đáp án: Đang công bố";
+        }
+    }
+
     function loadSettingsForm() {
         const cfg = getConfig();
+        const p = cfg.proctoring || DEFAULT_CONFIG.proctoring;
+        const sc = cfg.schedule || DEFAULT_CONFIG.schedule;
+
         document.getElementById("admin-header-title").textContent = "Quản Trị Toán 11 — " + (cfg.teacherName || "Cô Mộng");
         document.getElementById("cfg-portalTitle").value = cfg.portalTitle || "";
         document.getElementById("cfg-teacherName").value = cfg.teacherName || "";
@@ -972,6 +1363,26 @@
         document.getElementById("cfg-defaultViewMode").value = cfg.defaultViewMode || "single";
         document.getElementById("cfg-requireStudentLogin").checked = cfg.requireStudentLogin !== false;
         document.getElementById("cfg-allowCasio").checked = cfg.allowCasio !== false;
+
+        document.getElementById("cfg-proctor-enabled").checked = !!p.enabled;
+        document.getElementById("cfg-proctor-tab").checked = p.detectTabSwitch !== false;
+        document.getElementById("cfg-proctor-maxLeaves").value = p.maxTabLeaves != null ? p.maxTabLeaves : 3;
+        document.getElementById("cfg-proctor-maxAttempts").value = p.maxAttempts != null ? p.maxAttempts : 1;
+        document.getElementById("cfg-proctor-fullscreen").checked = !!p.requireFullscreen;
+        document.getElementById("cfg-proctor-copy").checked = p.blockCopyAndShortcuts !== false;
+        document.getElementById("cfg-proctor-watermark").checked = p.watermark !== false;
+        document.getElementById("cfg-proctor-lockPause").checked = p.lockTimerPause !== false;
+        document.getElementById("cfg-proctor-hideAns").checked = !!p.hideAnswersAfterSubmit;
+        document.getElementById("cfg-proctor-hideScore").checked = !!p.hideScoreAfterSubmit;
+
+        document.getElementById("cfg-sched-enabled").checked = !!sc.enabled;
+        document.getElementById("cfg-sched-start").value = sc.startAt || "";
+        document.getElementById("cfg-sched-end").value = sc.endAt || "";
+        document.getElementById("cfg-sched-autoEnd").checked = sc.autoSubmitAtEnd !== false;
+
+        updateProctorSubUI();
+        updateSchedulePreview();
+        updatePresetBarBadges(cfg);
     }
 
     async function saveConfigEverywhere(cfg) {
@@ -998,8 +1409,104 @@
         cfg.defaultViewMode = document.getElementById("cfg-defaultViewMode").value;
         cfg.requireStudentLogin = document.getElementById("cfg-requireStudentLogin").checked;
         cfg.allowCasio = document.getElementById("cfg-allowCasio").checked;
+
+        cfg.proctoring = {
+            enabled: document.getElementById("cfg-proctor-enabled").checked,
+            detectTabSwitch: document.getElementById("cfg-proctor-tab").checked,
+            maxTabLeaves: Math.max(0, Math.min(20, parseInt(document.getElementById("cfg-proctor-maxLeaves").value, 10) || 0)),
+            maxAttempts: Math.max(0, Math.min(10, parseInt(document.getElementById("cfg-proctor-maxAttempts").value, 10) || 0)),
+            requireFullscreen: document.getElementById("cfg-proctor-fullscreen").checked,
+            blockCopyAndShortcuts: document.getElementById("cfg-proctor-copy").checked,
+            watermark: document.getElementById("cfg-proctor-watermark").checked,
+            lockTimerPause: document.getElementById("cfg-proctor-lockPause").checked,
+            hideAnswersAfterSubmit: document.getElementById("cfg-proctor-hideAns").checked,
+            hideScoreAfterSubmit: document.getElementById("cfg-proctor-hideScore").checked
+        };
+
+        const sVal = document.getElementById("cfg-sched-start").value;
+        const eVal = document.getElementById("cfg-sched-end").value;
+        if (document.getElementById("cfg-sched-enabled").checked && sVal && eVal && new Date(eVal).getTime() <= new Date(sVal).getTime()) {
+            showToast("⚠️ Thời điểm đóng đề phải sau thời điểm mở đề!");
+            return;
+        }
+        cfg.schedule = {
+            enabled: document.getElementById("cfg-sched-enabled").checked,
+            startAt: sVal,
+            endAt: eVal,
+            autoSubmitAtEnd: document.getElementById("cfg-sched-autoEnd").checked
+        };
+
         loadSettingsForm();
         await saveConfigEverywhere(cfg);
+    }
+
+    async function applyModePreset(kind) {
+        const cfg = getConfig();
+        if (kind === "strict") {
+            cfg.examMode = "exam";
+            cfg.proctoring = Object.assign({}, cfg.proctoring, {
+                enabled: true,
+                detectTabSwitch: true,
+                maxTabLeaves: 3,
+                requireFullscreen: false,
+                blockCopyAndShortcuts: true,
+                watermark: true,
+                lockTimerPause: true,
+                maxAttempts: 1,
+                hideAnswersAfterSubmit: true,
+                hideScoreAfterSubmit: false
+            });
+            showToast("🛡️ Đã bật Chế độ Thi giám sát chặt (ẩn đáp án sau nộp, tối đa 3 lần rời màn hình, thi 1 lượt)!");
+        } else {
+            cfg.examMode = "practice";
+            cfg.proctoring = Object.assign({}, cfg.proctoring, {
+                enabled: false,
+                hideAnswersAfterSubmit: false,
+                hideScoreAfterSubmit: false
+            });
+            showToast("💡 Đã chuyển về Chế độ Luyện tập tự do!");
+        }
+        loadSettingsForm();
+        await saveConfigEverywhere(cfg);
+    }
+
+    async function quickTogglePublishAnswers() {
+        const cfg = getConfig();
+        if (!cfg.proctoring) cfg.proctoring = Object.assign({}, DEFAULT_CONFIG.proctoring);
+        const currentlyHidden = !!(cfg.proctoring.enabled && cfg.proctoring.hideAnswersAfterSubmit);
+        if (currentlyHidden) {
+            cfg.proctoring.hideAnswersAfterSubmit = false;
+            cfg.proctoring.hideScoreAfterSubmit = false;
+            loadSettingsForm();
+            await saveConfigEverywhere(cfg);
+            showToast("📢 Đã CÔNG BỐ đáp án & lời giải chi tiết cho cả lớp!");
+        } else {
+            cfg.proctoring.enabled = true;
+            cfg.proctoring.hideAnswersAfterSubmit = true;
+            loadSettingsForm();
+            await saveConfigEverywhere(cfg);
+            showToast("🔒 Đã ẨN đáp án & lời giải sau khi nộp bài!");
+        }
+    }
+
+    async function setQuickSchedule(minutes) {
+        const now = Date.now();
+        document.getElementById("cfg-sched-enabled").checked = true;
+        document.getElementById("cfg-sched-start").value = toLocalDatetimeInput(now);
+        document.getElementById("cfg-sched-end").value = toLocalDatetimeInput(now + minutes * 60 * 1000);
+        document.getElementById("cfg-sched-autoEnd").checked = true;
+        updateSchedulePreview();
+        await saveSettings();
+        showToast(`⏰ Đã đặt lịch mở đề ngay trong ${minutes} phút!`);
+    }
+
+    async function clearSchedule() {
+        document.getElementById("cfg-sched-enabled").checked = false;
+        document.getElementById("cfg-sched-start").value = "";
+        document.getElementById("cfg-sched-end").value = "";
+        updateSchedulePreview();
+        await saveSettings();
+        showToast("Đã tắt lịch hẹn giờ mở/đóng đề.");
     }
 
     function renderExamList() {
@@ -1273,15 +1780,51 @@
         } catch (e) { showToast("Không kết nối được Google Sheets!"); }
     }
 
+    function getProctorStatusInfo(sub) {
+        const pr = sub.proctor || {};
+        const leaves = Number(pr.leaves) || 0;
+        const sec = Number(pr.totalLeaveSec) || 0;
+        const status = pr.status || (pr.autoSubmitted ? "auto_submitted" : (leaves > 0 ? "warn" : "clean"));
+        if (status === "auto_submitted") {
+            return { key: "auto_submitted", cls: "pill-off", text: `🚨 Tự thu (${leaves} lần • ${sec}s)` };
+        }
+        if (status === "warn" || leaves > 0) {
+            return { key: "warn", cls: "pill-warn", text: `⚠️ ${leaves} lần (${sec}s)` };
+        }
+        return { key: "clean", cls: "pill-on", text: "✅ Sạch" };
+    }
+
+    function getCanonicalSummaryMap(examId) {
+        const map = {};
+        const keyData = ANSWER_KEYS[examId];
+        if (!keyData || !Array.isArray(keyData.parts)) return map;
+        keyData.parts.forEach((part, pIdx) => {
+            const pKey = "p" + (pIdx + 1);
+            (part.items || []).forEach((item, qIdx) => {
+                const qid = `${pKey}q${qIdx + 1}`;
+                map[qid] = {
+                    qid,
+                    label: `P${pIdx + 1} - ${item[0]}`,
+                    summary: item[1] || "",
+                    answerKey: item[2] || ""
+                };
+            });
+        });
+        return map;
+    }
+
     function renderResults() {
         const subs = getSubmissions();
         document.getElementById("sub-count-badge").textContent = subs.length;
 
         const q = (document.getElementById("search-student").value || "").trim().toLowerCase();
         const exFilter = document.getElementById("filter-exam").value;
+        const prFilterEl = document.getElementById("filter-proctor");
+        const prFilter = prFilterEl ? prFilterEl.value : "all";
 
         const filtered = subs.filter(s => {
             if (exFilter !== "all" && s.examId !== exFilter) return false;
+            if (prFilter !== "all" && getProctorStatusInfo(s).key !== prFilter) return false;
             if (q) {
                 const hay = `${s.studentUsername || ""} ${s.studentName || ""} ${s.studentClass || ""} ${s.examTitle || ""}`.toLowerCase();
                 if (!hay.includes(q)) return false;
@@ -1291,49 +1834,265 @@
 
         const total = filtered.length;
         const avg = total ? filtered.reduce((sum, s) => sum + Number(s.score || 0), 0) / total : 0;
-        const maxScore = total ? Math.max(...filtered.map(s => Number(s.score || 0))) : 0;
         const passPct = total ? Math.round((filtered.filter(s => Number(s.score || 0) >= 5).length / total) * 100) : 0;
         const goodPct = total ? Math.round((filtered.filter(s => Number(s.score || 0) >= 8).length / total) * 100) : 0;
+        const warnCount = filtered.filter(s => getProctorStatusInfo(s).key === "warn").length;
+        const autoCount = filtered.filter(s => getProctorStatusInfo(s).key === "auto_submitted").length;
 
         document.getElementById("kpi-grid").innerHTML = `
             <div class="kpi-card"><div class="kpi-label">Tổng lượt nộp</div><div class="kpi-value">${total}</div></div>
             <div class="kpi-card" style="border-left-color:#0f766e;"><div class="kpi-label">Điểm trung bình</div><div class="kpi-value">${formatScore(avg)}</div></div>
-            <div class="kpi-card" style="border-left-color:#16a34a;"><div class="kpi-label">Điểm cao nhất</div><div class="kpi-value">${formatScore(maxScore)}</div></div>
-            <div class="kpi-card" style="border-left-color:#d97706;"><div class="kpi-label">Đạt ≥5 / Khá giỏi ≥8</div><div class="kpi-value">${passPct}% / ${goodPct}%</div></div>
+            <div class="kpi-card" style="border-left-color:#16a34a;"><div class="kpi-label">Đạt ≥5 / Khá giỏi ≥8</div><div class="kpi-value">${passPct}% / ${goodPct}%</div></div>
+            <div class="kpi-card" style="border-left-color:${(warnCount + autoCount) > 0 ? '#dc2626' : '#0f766e'};"><div class="kpi-label">Cảnh báo / Tự thu bài</div><div class="kpi-value">${warnCount} / ${autoCount}</div></div>
         `;
 
         const box = document.getElementById("results-table");
         if (filtered.length === 0) {
-            box.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);">Chưa có bài nộp nào. Khi học sinh đăng nhập làm bài và bấm <b>Nộp Bài</b>, kết quả sẽ tự động hiện tại đây.</div>`;
+            box.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);">Chưa có bài nộp nào khớp bộ lọc. Khi học sinh làm bài và bấm <b>Nộp Bài</b>, kết quả & nhật ký giám sát sẽ hiện ngay tại đây.</div>`;
+        } else {
+            const rows = filtered.map((s, idx) => {
+                const ps = s.partScores || {};
+                const pInfo = getProctorStatusInfo(s);
+                const dt = s.submittedAt ? new Date(s.submittedAt).toLocaleString("vi-VN") : "—";
+                const dur = `${Math.floor((s.durationSec || 0) / 60)}p ${String((s.durationSec || 0) % 60).padStart(2, "0")}s`;
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><code>${escapeHtml(s.studentUsername || "—")}</code></td>
+                        <td><button type="button" class="stu-link-btn" onclick="openSubmissionDetail('${escapeHtml(s.id)}')" title="Bấm để xem chi tiết từng câu & nhật ký giám sát">${escapeHtml(s.studentName || "Chưa nhập tên")}</button></td>
+                        <td>${escapeHtml(s.studentClass || "—")}</td>
+                        <td style="font-size:12.5px;">${escapeHtml(s.examTitle || s.examId)}</td>
+                        <td><span class="pill pill-score">${formatScore(s.score)}</span></td>
+                        <td style="font-size:12px; color:var(--text-muted);">P1:${formatScore(ps.p1)} • P2:${formatScore(ps.p2)} • P3:${formatScore(ps.p3)} • P4:${formatScore(ps.p4)}</td>
+                        <td><span class="pill ${pInfo.cls}">${pInfo.text}</span></td>
+                        <td>${dur}</td>
+                        <td style="font-size:12px; color:var(--text-muted);">${dt}</td>
+                        <td>
+                            <div style="display:flex; gap:5px; flex-wrap:nowrap;">
+                                <button type="button" class="btn btn-sm" onclick="openSubmissionDetail('${escapeHtml(s.id)}')" title="Xem chi tiết từng câu & nhật ký">🔍 Xem bài</button>
+                                <button type="button" class="btn btn-sm" onclick="grantRetryForStudent('${escapeHtml(s.studentUsername || "")}', '${escapeHtml(s.examId || "")}')" title="Cấp thêm 1 lượt làm lại cho học sinh này">🔄 Làm lại</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSubmission('${escapeHtml(s.id)}')" title="Xóa bản ghi">✕</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            box.innerHTML = `
+                <table>
+                    <thead><tr><th>#</th><th>Mã HS</th><th>Họ và tên</th><th>Lớp</th><th>Đề thi</th><th>Điểm</th><th>Chi tiết phần</th><th>Giám sát</th><th>Thời gian</th><th>Nộp lúc</th><th>Thao tác</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        renderItemAnalysis();
+    }
+
+    async function grantRetryForStudent(username, examId) {
+        if (!username || !examId) { showToast("Thiếu thông tin học sinh hoặc mã đề!"); return; }
+        if (!confirm(`Cấp thêm 1 lượt làm lại đề "${examId.toUpperCase()}" cho học sinh "${username}"?`)) return;
+        const cfg = getConfig();
+        if (!cfg.retryGrants) cfg.retryGrants = {};
+        const key = `${String(username).toLowerCase()}__${examId}`;
+        cfg.retryGrants[key] = (Number(cfg.retryGrants[key]) || 0) + 1;
+
+        // Xóa trạng thái lưu cũ trên cùng máy nếu đang dùng chế độ Offline
+        const ex = (cfg.exams || []).find(e => e.id === examId);
+        if (ex && ex.storageKey) {
+            try { localStorage.removeItem(ex.storageKey + "__" + String(username).toLowerCase()); } catch (e) {}
+        }
+
+        await saveConfigEverywhere(cfg);
+        showToast(`🔄 Đã cấp thêm 1 lượt làm lại (${examId.toUpperCase()}) cho ${username}!`);
+    }
+
+    function openSubmissionDetail(subId) {
+        const sub = getSubmissions().find(s => s.id === subId);
+        if (!sub) { showToast("Không tìm thấy bài nộp này!"); return; }
+        const ps = sub.partScores || {};
+        const pr = sub.proctor || {};
+        const pInfo = getProctorStatusInfo(sub);
+        const dt = sub.submittedAt ? new Date(sub.submittedAt).toLocaleString("vi-VN") : "—";
+        const dur = `${Math.floor((sub.durationSec || 0) / 60)} phút ${String((sub.durationSec || 0) % 60).padStart(2, "0")} giây`;
+        const summaryMap = getCanonicalSummaryMap(sub.examId);
+
+        document.getElementById("detail-modal-title").textContent =
+            `Chi tiết bài làm: ${sub.studentName || sub.studentUsername} (${sub.studentUsername || "—"})`;
+
+        const logs = Array.isArray(pr.logs) ? pr.logs : [];
+        let logsHtml = "";
+        if (logs.length === 0 && (Number(pr.leaves) || 0) === 0) {
+            logsHtml = `<div style="padding:10px 12px; border-radius:8px; background:var(--success-bg); color:var(--success-text); font-size:13px; font-weight:600;">✅ Không phát hiện vi phạm hay lần rời màn hình nào trong suốt quá trình làm bài.</div>`;
+        } else {
+            logsHtml = `
+                <div style="margin-bottom:6px; font-size:13px;">
+                    <span class="pill ${pInfo.cls}">${pInfo.text}</span>
+                    ${pr.autoReason ? `<span style="margin-left:8px; color:var(--danger); font-weight:700;">Lý do: ${escapeHtml(pr.autoReason)}</span>` : ""}
+                </div>
+                <div class="log-list">
+                    ${logs.map(l => `
+                        <div class="log-item ${l.type === 'auto_submit' ? 'severe' : ''}">
+                            <code>${escapeHtml(l.at || "")}</code>
+                            <span>${escapeHtml(l.detail || l.type || "")}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            `;
+        }
+
+        const details = Array.isArray(sub.details) ? sub.details : [];
+        let detailsHtml = "";
+        if (details.length === 0) {
+            detailsHtml = `<div style="padding:14px; text-align:center; color:var(--text-muted); font-size:13px;">Bài nộp này được lưu từ phiên bản cũ trước khi bật ghi chi tiết từng câu. Các bài nộp mới từ bây giờ sẽ hiện đầy đủ 22 câu tại đây.</div>`;
+        } else {
+            const dRows = details.map(d => {
+                const meta = summaryMap[d.qid] || {};
+                const stBadge = d.status === "correct"
+                    ? `<span class="pill pill-on">✓ Đúng</span>`
+                    : (d.status === "partial" ? `<span class="pill pill-warn">◐ 1 phần</span>` : `<span class="pill pill-off">✕ Sai</span>`);
+                return `
+                    <tr>
+                        <td style="white-space:nowrap;"><strong>${escapeHtml(d.label || meta.label || d.qid)}</strong></td>
+                        <td style="font-size:12.5px;">${meta.summary || "—"}</td>
+                        <td style="font-size:12.5px; font-weight:700;">${escapeHtml(d.ans || "(Bỏ trống)")}</td>
+                        <td style="font-size:12.5px; color:var(--accent);">${escapeHtml(d.correctAns || "")}</td>
+                        <td style="white-space:nowrap;">${stBadge}</td>
+                        <td style="white-space:nowrap; font-weight:700;">${formatScore(d.earned)} / ${formatScore(d.max)}</td>
+                    </tr>
+                `;
+            }).join("");
+            detailsHtml = `
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Câu</th><th>Nội dung</th><th>HS chọn / nhập</th><th>Đáp án đúng</th><th>Kết quả</th><th>Điểm</th></tr></thead>
+                        <tbody>${dRows}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        const body = document.getElementById("detail-modal-body");
+        body.innerHTML = `
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:14px;">
+                <div class="kpi-card" style="padding:11px 14px;"><div class="kpi-label">Điểm tổng</div><div class="kpi-value" style="font-size:22px;">${formatScore(sub.score)} / 10</div></div>
+                <div class="kpi-card" style="padding:11px 14px; border-left-color:var(--accent);"><div class="kpi-label">Điểm từng phần</div><div style="font-size:13px; font-weight:700; margin-top:6px;">P1: ${formatScore(ps.p1)} • P2: ${formatScore(ps.p2)}<br>P3: ${formatScore(ps.p3)} • P4: ${formatScore(ps.p4)}</div></div>
+                <div class="kpi-card" style="padding:11px 14px; border-left-color:#16a34a;"><div class="kpi-label">Thời gian & Nộp lúc</div><div style="font-size:12.5px; font-weight:600; margin-top:6px;">${dur}<br><span style="color:var(--text-muted);">${dt}</span></div></div>
+                <div class="kpi-card" style="padding:11px 14px; border-left-color:#d97706;"><div class="kpi-label">Đề & Thiết bị</div><div style="font-size:12.5px; font-weight:600; margin-top:6px;">${escapeHtml(sub.examTitle || sub.examId)}<br><code>${escapeHtml(sub.deviceId || "—")}</code></div></div>
+            </div>
+
+            <h4 style="margin:12px 0 6px; font-size:14px;">🛡️ Nhật ký giám sát</h4>
+            ${logsHtml}
+
+            <h4 style="margin:18px 0 8px; font-size:14px;">📝 Bài làm chi tiết từng câu (${details.length} câu)</h4>
+            ${detailsHtml}
+        `;
+        document.getElementById("detail-modal").classList.add("open");
+        if (window.MathJax && typeof MathJax.typesetPromise === "function") MathJax.typesetPromise([body]).catch(() => {});
+    }
+
+    function closeDetailModal() {
+        document.getElementById("detail-modal").classList.remove("open");
+    }
+
+    function renderItemAnalysis() {
+        const body = document.getElementById("item-analysis-body");
+        const sel = document.getElementById("analysis-exam-select");
+        if (!body || !sel) return;
+        const examId = sel.value || "de1";
+        const subs = getSubmissions().filter(s => s.examId === examId && Array.isArray(s.details) && s.details.length > 0);
+
+        if (subs.length === 0) {
+            body.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13.5px;">Chưa có bài nộp chi tiết nào cho <strong>${examId === "de1" ? "Đề 1" : "Đề 2"}</strong> để phân tích tỉ lệ đúng/sai từng câu.</div>`;
             return;
         }
 
-        const rows = filtered.map((s, idx) => {
-            const ps = s.partScores || {};
-            const dt = s.submittedAt ? new Date(s.submittedAt).toLocaleString("vi-VN") : "—";
-            const dur = `${Math.floor((s.durationSec || 0) / 60)}p ${String((s.durationSec || 0) % 60).padStart(2, "0")}s`;
+        const summaryMap = getCanonicalSummaryMap(examId);
+        const agg = {};
+        subs.forEach(s => {
+            s.details.forEach(d => {
+                if (!agg[d.qid]) {
+                    const meta = summaryMap[d.qid] || {};
+                    agg[d.qid] = {
+                        qid: d.qid,
+                        label: d.label || meta.label || d.qid,
+                        summary: meta.summary || "",
+                        answerKey: meta.answerKey || d.correctAns || "",
+                        total: 0, correct: 0, partial: 0, wrong: 0
+                    };
+                }
+                agg[d.qid].total++;
+                if (d.status === "correct") agg[d.qid].correct++;
+                else if (d.status === "partial") agg[d.qid].partial++;
+                else agg[d.qid].wrong++;
+            });
+        });
+
+        const orderKeys = Object.keys(summaryMap);
+        const items = Object.values(agg).sort((a, b) => {
+            const ia = orderKeys.indexOf(a.qid);
+            const ib = orderKeys.indexOf(b.qid);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            return a.qid.localeCompare(b.qid);
+        });
+
+        const topWrong = [...items]
+            .map(it => Object.assign({}, it, { missCount: it.wrong + it.partial, missRate: Math.round(((it.wrong + it.partial) / it.total) * 100) }))
+            .filter(it => it.missCount > 0)
+            .sort((a, b) => b.missRate - a.missRate || b.missCount - a.missCount)
+            .slice(0, 5);
+
+        let topHtml = "";
+        if (topWrong.length > 0) {
+            topHtml = `
+                <div style="font-size:13px; font-weight:800; color:var(--danger); margin-bottom:8px;">🔥 Top ${topWrong.length} câu cả lớp hay sai / mất điểm nhiều nhất (trên ${subs.length} bài nộp):</div>
+                <div class="top-wrong-grid">
+                    ${topWrong.map(it => `
+                        <div class="wrong-card">
+                            <div class="wrong-card-head">
+                                <strong>${escapeHtml(it.label)}</strong>
+                                <span class="pill pill-off">Sai ${it.missRate}% (${it.missCount}/${it.total})</span>
+                            </div>
+                            <div class="wrong-card-topic">${it.summary || "—"}</div>
+                            <div class="rate-bar"><div class="rate-fill rate-fill-bad" style="width:${it.missRate}%;"></div></div>
+                        </div>
+                    `).join("")}
+                </div>
+            `;
+        } else {
+            topHtml = `<div style="padding:10px 14px; border-radius:9px; background:var(--success-bg); color:var(--success-text); font-weight:700; font-size:13px; margin-bottom:14px;">🎉 Tuyệt vời! Trên ${subs.length} bài nộp đã ghi nhận, chưa có câu nào bị sai!</div>`;
+        }
+
+        const rows = items.map(it => {
+            const pct = Math.round((it.correct / it.total) * 100);
+            const fillCls = pct >= 75 ? "rate-fill-good" : (pct >= 45 ? "rate-fill-mid" : "rate-fill-bad");
             return `
                 <tr>
-                    <td>${idx + 1}</td>
-                    <td><code>${escapeHtml(s.studentUsername || "—")}</code></td>
-                    <td><strong>${escapeHtml(s.studentName || "Chưa nhập tên")}</strong></td>
-                    <td>${escapeHtml(s.studentClass || "—")}</td>
-                    <td>${escapeHtml(s.examTitle || s.examId)}</td>
-                    <td><span class="pill pill-score">${formatScore(s.score)}</span></td>
-                    <td style="font-size:12px; color:var(--text-muted);">P1:${formatScore(ps.p1)} • P2:${formatScore(ps.p2)} • P3:${formatScore(ps.p3)} • P4:${formatScore(ps.p4)}</td>
-                    <td>${dur}</td>
-                    <td style="font-size:12px; color:var(--text-muted);">${dt}</td>
-                    <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteSubmission('${escapeHtml(s.id)}')">✕</button></td>
+                    <td style="white-space:nowrap;"><strong>${escapeHtml(it.label)}</strong></td>
+                    <td style="font-size:12.5px;">${it.summary || "—"}</td>
+                    <td><span class="pill pill-on">${it.correct}</span></td>
+                    <td>${it.partial > 0 ? `<span class="pill pill-warn">${it.partial}</span>` : "0"}</td>
+                    <td>${it.wrong > 0 ? `<span class="pill pill-off">${it.wrong}</span>` : "0"}</td>
+                    <td style="min-width:130px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div class="rate-bar" style="flex:1;"><div class="rate-fill ${fillCls}" style="width:${pct}%;"></div></div>
+                            <strong style="font-size:12px; min-width:34px;">${pct}%</strong>
+                        </div>
+                    </td>
                 </tr>
             `;
         }).join("");
 
-        box.innerHTML = `
-            <table>
-                <thead><tr><th>#</th><th>Mã HS</th><th>Họ và tên</th><th>Lớp</th><th>Đề thi</th><th>Điểm</th><th>Chi tiết phần</th><th>Thời gian</th><th>Nộp lúc</th><th></th></tr></thead>
-                <tbody>${rows}</tbody>
-            </table>
+        body.innerHTML = `
+            ${topHtml}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Câu</th><th>Nội dung câu hỏi</th><th>Đúng</th><th>1 phần</th><th>Sai / Trống</th><th>Tỉ lệ đúng</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
         `;
+        if (window.MathJax && typeof MathJax.typesetPromise === "function") MathJax.typesetPromise([body]).catch(() => {});
     }
 
     async function deleteSubmission(id) {
@@ -1359,19 +2118,24 @@
     function exportCsv() {
         const subs = getSubmissions();
         if (!subs.length) { showToast("Chưa có dữ liệu để xuất!"); return; }
-        const header = ["STT", "Mã HS", "Họ và tên", "Lớp", "Đề thi", "Điểm tổng", "Phần 1", "Phần 2", "Phần 3", "Phần 4", "Thời gian (giây)", "Thời điểm nộp"];
+        const header = ["STT", "Mã HS", "Họ và tên", "Lớp", "Đề thi", "Điểm tổng", "Phần 1", "Phần 2", "Phần 3", "Phần 4", "Số lần rời màn hình", "Tổng giây rời", "Trạng thái giám sát", "Lý do tự thu", "Thời gian (giây)", "Thời điểm nộp"];
         const lines = [header.join(",")];
         subs.forEach((s, i) => {
             const ps = s.partScores || {};
+            const pr = s.proctor || {};
+            const pInfo = getProctorStatusInfo(s);
             lines.push([
                 i + 1, `"${s.studentUsername || ""}"`, `"${(s.studentName || "").replace(/"/g, '""')}"`,
                 `"${(s.studentClass || "").replace(/"/g, '""')}"`, `"${(s.examTitle || s.examId || "").replace(/"/g, '""')}"`,
-                s.score ?? 0, ps.p1 ?? 0, ps.p2 ?? 0, ps.p3 ?? 0, ps.p4 ?? 0, s.durationSec ?? 0,
+                s.score ?? 0, ps.p1 ?? 0, ps.p2 ?? 0, ps.p3 ?? 0, ps.p4 ?? 0,
+                Number(pr.leaves) || 0, Number(pr.totalLeaveSec) || 0,
+                `"${pInfo.text.replace(/"/g, '""')}"`, `"${(pr.autoReason || "").replace(/"/g, '""')}"`,
+                s.durationSec ?? 0,
                 `"${s.submittedAt ? new Date(s.submittedAt).toLocaleString("vi-VN") : ""}"`
             ].join(","));
         });
         downloadFile("\uFEFF" + lines.join("\n"), "ket-qua-toan-11.csv", "text/csv;charset=utf-8;");
-        showToast("Đã xuất file Excel CSV!");
+        showToast("Đã xuất file Excel CSV (kèm dữ liệu giám sát)!");
     }
 
     function exportSubmissionsJson() { downloadFile(JSON.stringify(getSubmissions(), null, 2), "ket-qua-toan-11.json", "application/json"); }
