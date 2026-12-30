@@ -1,0 +1,342 @@
+{
+  "id": "k10-test02",
+  "grade": "10",
+  "code": "Đề Test 02",
+  "pageTitle": "ĐỀ ÔN TẬP CUỐI HỌC KÌ I — TOÁN 10 (ĐỀ TEST SỐ 02)",
+  "examTitle": "Đề Test số 02 — Ôn tập Cuối HK I Toán 10",
+  "badge": "Năm học 2026 – 2027 • Toán 10 • Đề Test số 02",
+  "heading": "ĐỀ ÔN TẬP CUỐI HỌC KÌ I — TOÁN 10 (ĐỀ TEST SỐ 02)",
+  "storageKey": "toan10_chk1_test02_v1",
+  "durationMin": 90,
+  "hasDiagrams": false,
+  "diagramCount": 0,
+  "accent": "emerald",
+  "switchExamId": "k10-test01",
+  "switchExamLabel": "📄 Sang Đề Test 01",
+  "parts": [
+    {
+      "partKey": "p1",
+      "shortTitle": "Phần 1",
+      "title": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm)",
+      "subtitle": "Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án (0,25 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q1",
+          "text": "Trong các phát biểu sau, phát biểu nào là mệnh đề chứa biến?",
+          "options": [
+            "Số $11$ là số nguyên tố.",
+            "Tổng ba góc trong một tam giác bằng $180^{\\circ}$.",
+            "$3x - 2 > 4$ với $x \\in \\mathbb{R}$.",
+            "Phong cảnh ở đây thật hùng vĩ!"
+          ],
+          "correct": 2,
+          "theory": "Mệnh đề chứa biến là một câu khẳng định có chứa biến số, chưa xác định được tính đúng sai nhưng khi thay giá trị cụ thể của biến sẽ trở thành một mệnh đề.",
+          "solution": "Câu \"$3x - 2 > 4$ với $x \\in \\mathbb{R}$\" chứa biến $x$ và tính đúng sai phụ thuộc vào giá trị của $x$, nên là mệnh đề chứa biến.<br><b>Chọn đáp án $3x - 2 > 4$ với $x \\in \\mathbb{R}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q2",
+          "text": "Cho hai tập hợp $A = \\{0; 2; 4; 6; 8\\}$ và $B = \\{2; 3; 4; 5; 6\\}$. Tập hợp $A \\cap B$ bằng:",
+          "options": [
+            "$\\{0; 2; 3; 4; 5; 6; 8\\}$.",
+            "$\\{3; 5\\}$.",
+            "$\\{2; 4; 6\\}$.",
+            "$\\{0; 8\\}$."
+          ],
+          "correct": 2,
+          "theory": "Giao $A \\cap B$ gồm các phần tử thuộc đồng thời cả $A$ và $B$.",
+          "solution": "Các phần tử chung của $A$ và $B$ là $2, 4, 6$. Vậy $A \\cap B = \\{2; 4; 6\\}$.<br><b>Chọn đáp án $\\{2; 4; 6\\}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q3",
+          "text": "Cho tam giác $ABC$ có $BC = a$, $AC = b$, $AB = c$. Công thức nào sau đây tính đúng diện tích $S$ của tam giác $ABC$?",
+          "options": [
+            "$S = bc\\sin A$.",
+            "$S = \\dfrac{1}{2}ab\\sin C$.",
+            "$S = \\dfrac{1}{2}ac\\cos B$.",
+            "$S = \\dfrac{1}{2}bc\\sin B$."
+          ],
+          "correct": 1,
+          "theory": "Diện tích tam giác bằng nửa tích hai cạnh nhân với sin của góc xen giữa hai cạnh đó.",
+          "solution": "Công thức đúng là $S = \\dfrac{1}{2}ab\\sin C$ (góc $C$ xen giữa hai cạnh $a$ và $b$).<br><b>Chọn đáp án $S = \\dfrac{1}{2}ab\\sin C$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q4",
+          "text": "Cho tam giác $ABC$ có $a = 3$, $b = 5$ và $c = 7$. Số đo của góc $C$ bằng:",
+          "options": [
+            "$60^{\\circ}$.",
+            "$120^{\\circ}$.",
+            "$30^{\\circ}$.",
+            "$150^{\\circ}$."
+          ],
+          "correct": 1,
+          "theory": "Áp dụng hệ quả định lý côsin: $\\cos C = \\dfrac{a^2 + b^2 - c^2}{2ab}$.",
+          "solution": "Ta có $\\cos C = \\dfrac{3^2 + 5^2 - 7^2}{2\\cdot 3\\cdot 5} = \\dfrac{9 + 25 - 49}{30} = -\\dfrac{1}{2} \\Rightarrow \\widehat{C} = 120^{\\circ}$.<br><b>Chọn đáp án $120^{\\circ}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q5",
+          "text": "Cho năm điểm phân biệt $A, B, C, D, E$. Số các vectơ khác vectơ-không có điểm đầu và điểm cuối lấy từ năm điểm đã cho là:",
+          "options": [
+            "$10$.",
+            "$20$.",
+            "$25$.",
+            "$15$."
+          ],
+          "correct": 1,
+          "theory": "Mỗi vectơ khác vectơ-không ứng với một cặp điểm có thứ tự gồm điểm đầu và điểm cuối khác nhau ($n(n - 1)$ vectơ).",
+          "solution": "Có $5$ cách chọn điểm đầu và $4$ cách chọn điểm cuối khác điểm đầu, nên số vectơ khác $\\vec{0}$ là $5 \\cdot 4 = 20$.<br><b>Chọn đáp án $20$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q6",
+          "text": "Cho hình bình hành $ABCD$ có tâm $O$. Khẳng định nào sau đây <strong>sai</strong>?",
+          "options": [
+            "$\\overrightarrow{AB} + \\overrightarrow{AD} = \\overrightarrow{AC}$.",
+            "$\\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC} + \\overrightarrow{OD} = \\vec{0}$.",
+            "$\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{BD}$.",
+            "$\\overrightarrow{AB} + \\overrightarrow{CD} = \\vec{0}$."
+          ],
+          "correct": 2,
+          "theory": "Chú ý quy tắc hiệu hai vectơ chung gốc: $\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{DB}$ (từ cuối vectơ trừ đến cuối vectơ bị trừ).",
+          "solution": "Theo quy tắc hiệu, $\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{DB} \\neq \\overrightarrow{BD}$. Do đó khẳng định $\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{BD}$ là sai.<br><b>Chọn đáp án $\\overrightarrow{AB} - \\overrightarrow{AD} = \\overrightarrow{BD}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q7",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho vectơ $\\vec{u} = 3\\vec{i} - 7\\vec{j}$ (với $\\vec{i}, \\vec{j}$ lần lượt là các vectơ đơn vị trên các trục $Ox$ và $Oy$). Tọa độ của vectơ $\\vec{u}$ là:",
+          "options": [
+            "$(3; -7)$.",
+            "$(-7; 3)$.",
+            "$(-3; 7)$.",
+            "$(3; 7)$."
+          ],
+          "correct": 0,
+          "theory": "Vectơ $\\vec{u} = x\\vec{i} + y\\vec{j}$ có tọa độ là $(x; y)$.",
+          "solution": "Từ $\\vec{u} = 3\\vec{i} + (-7)\\vec{j}$ suy ra tọa độ $\\vec{u} = (3; -7)$.<br><b>Chọn đáp án $(3; -7)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q8",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho hai điểm $A(-2; 5)$ và $B(6; -1)$. Tọa độ trung điểm $M$ của đoạn thẳng $AB$ là:",
+          "options": [
+            "$(4; 4)$.",
+            "$(2; 2)$.",
+            "$(4; -3)$.",
+            "$(-4; 3)$."
+          ],
+          "correct": 1,
+          "theory": "Tọa độ trung điểm $M$ là trung bình cộng tọa độ hai đầu mút $A, B$.",
+          "solution": "Ta có $x_M = \\dfrac{-2 + 6}{2} = 2$ và $y_M = \\dfrac{5 + (-1)}{2} = 2$. Vậy $M(2; 2)$.<br><b>Chọn đáp án $(2; 2)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q9",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho hai vectơ $\\vec{a} = (2; -3)$ và $\\vec{b} = (-1; 4)$. Tọa độ của vectơ $\\vec{w} = 2\\vec{a} - \\vec{b}$ là:",
+          "options": [
+            "$(3; 1)$.",
+            "$(5; -2)$.",
+            "$(5; -10)$.",
+            "$(3; -10)$."
+          ],
+          "correct": 2,
+          "theory": "Tính $2\\vec{a} = (2x_a;\\ 2y_a)$, sau đó trừ từng tọa độ tương ứng với $\\vec{b}$.",
+          "solution": "Ta có $2\\vec{a} = (4; -6) \\Rightarrow \\vec{w} = 2\\vec{a} - \\vec{b} = (4 - (-1);\\ -6 - 4) = (5; -10)$.<br><b>Chọn đáp án $(5; -10)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q10",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho hai vectơ $\\vec{a} = (3; -2)$ và $\\vec{b} = (m + 1;\\ 6)$. Giá trị của tham số $m$ để $\\vec{a} \\perp \\vec{b}$ là:",
+          "options": [
+            "$m = 4$.",
+            "$m = 3$.",
+            "$m = -5$.",
+            "$m = 5$."
+          ],
+          "correct": 1,
+          "theory": "Hai vectơ vuông góc khi và chỉ khi tích vô hướng của chúng bằng $0$: $\\vec{a} \\cdot \\vec{b} = 0$.",
+          "solution": "Ta có $\\vec{a} \\perp \\vec{b} \\Leftrightarrow 3(m + 1) + (-2)\\cdot 6 = 0 \\Leftrightarrow 3m + 3 - 12 = 0 \\Leftrightarrow m = 3$.<br><b>Chọn đáp án $m = 3$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q11",
+          "text": "Cho số gần đúng $a = 274628$ với độ chính xác $d = 400$. Số quy tròn của số gần đúng $a$ là:",
+          "options": [
+            "$274600$.",
+            "$274000$.",
+            "$275000$.",
+            "$270000$."
+          ],
+          "correct": 2,
+          "theory": "Độ chính xác $d = 400$ thuộc hàng trăm, nên cần quy tròn số $a$ đến hàng lớn hơn một bậc là hàng nghìn.",
+          "solution": "Vì hàng lớn nhất của độ chính xác $d = 400$ là hàng trăm nên ta quy tròn $a = 274628$ đến hàng nghìn (chữ số hàng trăm là $6 \\ge 5$ nên làm tròn lên), được $275000$.<br><b>Chọn đáp án $275000$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q12",
+          "text": "Mẫu số liệu sau đây cho biết chiều cao (đơn vị: cm) của $8$ học sinh trong tổ 2: $156;\\ 160;\\ 162;\\ 165;\\ 165;\\ 168;\\ 171;\\ 174$. Khoảng biến thiên của mẫu số liệu trên là:",
+          "options": [
+            "$16$.",
+            "$18$.",
+            "$15$.",
+            "$165$."
+          ],
+          "correct": 1,
+          "theory": "Khoảng biến thiên $R = x_{\\max} - x_{\\min}$.",
+          "solution": "Giá trị lớn nhất là $174$, giá trị nhỏ nhất là $156$. Khoảng biến thiên $R = 174 - 156 = 18$.<br><b>Chọn đáp án $18$.</b>"
+        }
+      ]
+    },
+    {
+      "partKey": "p2",
+      "shortTitle": "Phần 2",
+      "title": "PHẦN II. Câu trắc nghiệm đúng sai (2,0 điểm)",
+      "subtitle": "Thí sinh trả lời từ câu 1 đến câu 2. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai.",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q1",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho ba điểm $A(1; -2)$, $B(4; 2)$, $C(-2; 6)$. Xét tính đúng sai của các khẳng định sau:",
+          "statements": [
+            { "id": "a", "text": "a) Tọa độ của vectơ $\\overrightarrow{AB}$ là $(3; 4)$ và độ dài cạnh $AB$ bằng $5$.", "correct": "T" },
+            { "id": "b", "text": "b) Ba điểm $A, B, C$ không thẳng hàng và trọng tâm của tam giác $ABC$ là $G(1; 2)$.", "correct": "T" },
+            { "id": "c", "text": "c) Tích vô hướng $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 41$.", "correct": "F" },
+            { "id": "d", "text": "d) Điểm $D$ để $ABCD$ là hình bình hành có tổng $x_D + y_D = -3$.", "correct": "T" }
+          ],
+          "theory": "Tính tọa độ $\\overrightarrow{AB}, \\overrightarrow{AC}$, kiểm tra điều kiện không cùng phương, công thức trọng tâm và điều kiện hình bình hành $\\overrightarrow{AB} = \\overrightarrow{DC}$.",
+          "solution": "• a) <b>Đúng:</b> $\\overrightarrow{AB} = (4 - 1;\\ 2 - (-2)) = (3; 4) \\Rightarrow AB = \\sqrt{3^2 + 4^2} = 5$.<br>• b) <b>Đúng:</b> $\\overrightarrow{AC} = (-3; 8)$ không cùng phương với $\\overrightarrow{AB} = (3; 4)$ nên $A, B, C$ không thẳng hàng. Trọng tâm $G\\left(\\dfrac{1+4-2}{3};\\ \\dfrac{-2+2+6}{3}\\right) = (1; 2)$.<br>• c) <b>Sai:</b> Tích vô hướng $\\overrightarrow{AB}\\cdot\\overrightarrow{AC} = 3\\cdot(-3) + 4\\cdot 8 = -9 + 32 = 23 \\neq 41$.<br>• d) <b>Đúng:</b> Để $ABCD$ là hình bình hành thì $\\overrightarrow{AB} = \\overrightarrow{DC} \\Leftrightarrow (3; 4) = (-2 - x_D;\\ 6 - y_D) \\Leftrightarrow x_D = -5, y_D = 2 \\Rightarrow D(-5; 2)$. Tổng $x_D + y_D = -5 + 2 = -3$."
+        },
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q2",
+          "text": "Thời gian hoàn thành bài tập trắc nghiệm (đơn vị: phút) của $10$ học sinh được thống kê như sau: $4;\\ 6;\\ 7;\\ 7;\\ 8;\\ 10;\\ 11;\\ 12;\\ 13;\\ 32$. Xét tính đúng sai của các khẳng định sau:",
+          "statements": [
+            { "id": "a", "text": "a) Khoảng biến thiên của mẫu số liệu trên là $28$.", "correct": "T" },
+            { "id": "b", "text": "b) Tứ phân vị thứ nhất của mẫu số liệu là $Q_1 = 7$, tứ phân vị thứ ba là $Q_3 = 12$.", "correct": "T" },
+            { "id": "c", "text": "c) Số trung bình của mẫu số liệu trên bằng $11$ phút và số trung vị bằng $9$ phút.", "correct": "T" },
+            { "id": "d", "text": "d) Mẫu số liệu trên không có giá trị bất thường nào.", "correct": "F" }
+          ],
+          "theory": "Mẫu đã sắp xếp không giảm ($n = 10$). Kiểm tra giá trị bất thường bằng ngưỡng $Q_1 - 1,5\\Delta_Q$ và $Q_3 + 1,5\\Delta_Q$.",
+          "solution": "Mẫu số liệu đã sắp xếp không giảm gồm $n = 10$ giá trị.<br>• a) <b>Đúng:</b> Khoảng biến thiên $R = 32 - 4 = 28$.<br>• b) <b>Đúng:</b> Nửa dưới ($5$ số đầu): $4; 6; 7; 7; 8 \\Rightarrow Q_1 = 7$. Nửa trên ($5$ số cuối): $10; 11; 12; 13; 32 \\Rightarrow Q_3 = 12$.<br>• c) <b>Đúng:</b> Số trung bình $\\bar{x} = \\dfrac{4+6+7+7+8+10+11+12+13+32}{10} = \\dfrac{110}{10} = 11$ (phút); trung vị $M_e = \\dfrac{8 + 10}{2} = 9$ (phút).<br>• d) <b>Sai:</b> $\\Delta_Q = 12 - 7 = 5$. Ngưỡng trên $Q_3 + 1,5\\Delta_Q = 12 + 7,5 = 19,5$, suy ra giá trị $32 > 19,5$ là giá trị bất thường."
+        }
+      ]
+    },
+    {
+      "partKey": "p3",
+      "shortTitle": "Phần 3",
+      "title": "PHẦN III. Câu trắc nghiệm trả lời ngắn (2,0 điểm)",
+      "subtitle": "Thí sinh trả lời từ câu 1 đến câu 4. Mỗi câu trả lời đúng được 0,5 điểm.",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q1",
+          "text": "Hai tàu đánh cá cùng xuất phát từ bến $A$ và đi thẳng đều về hai vùng biển khác nhau theo hai hướng tạo với nhau một góc $60^{\\circ}$. Tàu thứ nhất đi với tốc độ $15$ hải lí/giờ và tàu thứ hai đi với tốc độ $20$ hải lí/giờ. Hỏi sau bao nhiêu giờ thì khoảng cách giữa hai tàu là $60$ hải lí (làm tròn kết quả đến hàng phần mười)?",
+          "correct": "3,3",
+          "placeholder": "VD: 3,3",
+          "theory": "Gọi $t > 0$ (giờ) là thời gian di chuyển, quãng đường hai tàu đi được là $15t$ và $20t$. Áp dụng định lý côsin cho tam giác tạo bởi bến $A$ và vị trí hai tàu.",
+          "solution": "Sau $t$ giờ ($t > 0$), quãng đường hai tàu đi được là $15t$ và $20t$.<br>Theo định lý côsin: $(15t)^2 + (20t)^2 - 2\\cdot 15t\\cdot 20t\\cdot\\cos 60^{\\circ} = 60^2 \\Leftrightarrow 325t^2 = 3600 \\Rightarrow t = \\dfrac{12}{\\sqrt{13}} \\approx$ <b>3,3</b> (giờ)."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q2",
+          "text": "Cho tam giác $ABC$. Gọi $M$ là trung điểm của cạnh $AB$ và $N$ là điểm trên cạnh $BC$ sao cho $NB = 2NC$. Khi đó $\\overrightarrow{MN} = x\\overrightarrow{AB} + y\\overrightarrow{AC}$. Tính $y - x$ (làm tròn kết quả đến hàng phần trăm).",
+          "correct": "0,83",
+          "placeholder": "VD: 0,83",
+          "theory": "Chèn điểm $B$: $\\overrightarrow{MN} = \\overrightarrow{MB} + \\overrightarrow{BN}$, sau đó đưa $\\overrightarrow{MB}$ và $\\overrightarrow{BN}$ về hai vectơ $\\overrightarrow{AB}, \\overrightarrow{AC}$.",
+          "solution": "Ta có $\\overrightarrow{MN} = \\overrightarrow{MB} + \\overrightarrow{BN} = \\dfrac{1}{2}\\overrightarrow{AB} + \\dfrac{2}{3}\\overrightarrow{BC} = \\dfrac{1}{2}\\overrightarrow{AB} + \\dfrac{2}{3}(\\overrightarrow{AC} - \\overrightarrow{AB}) = -\\dfrac{1}{6}\\overrightarrow{AB} + \\dfrac{2}{3}\\overrightarrow{AC}$.<br>Suy ra $x = -\\dfrac{1}{6},\\ y = \\dfrac{2}{3} \\Rightarrow y - x = \\dfrac{5}{6} \\approx$ <b>0,83</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q3",
+          "text": "Một người dùng một lực $\\vec{F}$ có độ lớn $140\\text{ N}$ kéo một thùng hàng di chuyển trên mặt sàn nằm ngang một quãng đường dài $25\\text{ m}$. Biết phương của lực $\\vec{F}$ hợp với hướng dịch chuyển của thùng hàng một góc $30^{\\circ}$. Tính công sinh bởi lực $\\vec{F}$ (đơn vị: Jun, làm tròn kết quả đến hàng đơn vị).",
+          "correct": "3031",
+          "placeholder": "Nhập số Jun...",
+          "theory": "Áp dụng công thức tính công $A = F \\cdot d \\cdot \\cos\\alpha$.",
+          "solution": "Công sinh bởi lực $\\vec{F}$: $A = F\\cdot d\\cdot\\cos 30^{\\circ} = 140\\cdot 25\\cdot \\dfrac{\\sqrt{3}}{2} = 1750\\sqrt{3} \\approx$ <b>3031</b> (J)."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q4",
+          "text": "Kết quả khảo sát điểm kiểm tra môn Toán của $40$ học sinh lớp 10C được thống kê trong bảng tần số sau:<div class=\"table-scroll\"><table class=\"data-table\"><thead><tr><th>Điểm</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><th>Số học sinh</th><td>2</td><td>6</td><td>11</td><td>12</td><td>6</td><td>3</td></tr></tbody></table></div>Tính điểm trung bình của $40$ học sinh lớp 10C (kết quả viết dưới dạng số thập phân).",
+          "correct": "7,575",
+          "placeholder": "VD: 7,575",
+          "theory": "Sử dụng công thức số trung bình cộng $\\bar{x} = \\dfrac{\\sum n_i x_i}{N}$ với $N = 40$.",
+          "solution": "Điểm trung bình của $40$ học sinh lớp 10C là:<br>$\\bar{x} = \\dfrac{5\\cdot 2 + 6\\cdot 6 + 7\\cdot 11 + 8\\cdot 12 + 9\\cdot 6 + 10\\cdot 3}{40} = \\dfrac{303}{40} =$ <b>7,575</b>."
+        }
+      ]
+    },
+    {
+      "partKey": "p4",
+      "shortTitle": "Phần 4",
+      "title": "PHẦN IV. Tự luận quy đổi trả lời ngắn (3,0 điểm)",
+      "subtitle": "Trình bày lời giải ra giấy nháp rồi điền kết quả số cuối cùng vào ô đáp án để hệ thống chấm tự động (0,75 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q1",
+          "text": "Cho ngũ giác $ABCDE$. Rút gọn biểu thức vectơ $\\vec{u} = \\overrightarrow{AB} - \\overrightarrow{DC} + \\overrightarrow{BC} - \\overrightarrow{ED} - \\overrightarrow{AE}$ ngoài giấy nháp rồi điền độ dài $|\\vec{u}|$ vào ô đáp án.",
+          "correct": "0",
+          "placeholder": "Nhập giá trị |u|...",
+          "theory": "Đổi các dấu trừ thành cộng vectơ đối (VD: $-\\overrightarrow{DC} = \\overrightarrow{CD}$) rồi ghép nhóm theo quy tắc ba điểm.",
+          "solution": "• Biến đổi các hiệu thành tổng vectơ đối: $\\vec{u} = \\overrightarrow{AB} - \\overrightarrow{DC} + \\overrightarrow{BC} - \\overrightarrow{ED} - \\overrightarrow{AE} = (\\overrightarrow{AB} + \\overrightarrow{BC}) + (\\overrightarrow{CD} + \\overrightarrow{DE}) + \\overrightarrow{EA}$.<br>• Áp dụng quy tắc ba điểm: $\\vec{u} = \\overrightarrow{AC} + \\overrightarrow{CE} + \\overrightarrow{EA} = \\overrightarrow{AE} + \\overrightarrow{EA} = \\overrightarrow{AA} = \\vec{0}$.<br>• Do đó $|\\vec{u}| =$ <b>0</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q2",
+          "text": "Cho hai lực $\\vec{F_1}$ và $\\vec{F_2}$ có chung điểm đặt $O$ và tạo với nhau một góc $60^{\\circ}$. Biết cường độ của lực $\\vec{F_1}$ bằng $50\\text{ N}$ và cường độ của lực $\\vec{F_2}$ bằng $70\\text{ N}$. Tính cường độ hợp lực của hai lực trên (làm tròn kết quả đến hàng đơn vị theo đơn vị Niutơn).",
+          "correct": "104",
+          "placeholder": "Nhập cường độ F (N)...",
+          "theory": "Dùng bình phương vô hướng $F^2 = |\\vec{F_1} + \\vec{F_2}|^2 = F_1^2 + F_2^2 + 2F_1F_2\\cos 60^{\\circ}$.",
+          "solution": "• Hợp lực của hai lực $\\vec{F_1}$ và $\\vec{F_2}$ là $\\vec{F} = \\vec{F_1} + \\vec{F_2}$. Dựng hình bình hành $OACB$ với $\\overrightarrow{OA} = \\vec{F_1},\\ \\overrightarrow{OB} = \\vec{F_2} \\Rightarrow \\overrightarrow{OC} = \\vec{F}$.<br>• Ta có $F^2 = F_1^2 + F_2^2 + 2F_1F_2\\cos 60^{\\circ} = 50^2 + 70^2 + 2\\cdot 50\\cdot 70\\cdot \\dfrac{1}{2} = 10900$.<br>• Vậy cường độ hợp lực là $F = \\sqrt{10900} = 10\\sqrt{109} \\approx$ <b>104</b> (N)."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q3",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho hai điểm $A(1; 1)$ và $B(4; 6)$. Tìm tất cả các điểm $C_1(0; y_1)$ và $C_2(0; y_2)$ nằm trên trục $Oy$ để tam giác $ABC$ vuông tại $C$, rồi điền tổng tung độ $y_1 + y_2$ vào ô đáp án.",
+          "correct": "7",
+          "placeholder": "Nhập tổng y1 + y2...",
+          "theory": "Gọi $C(0; y) \\in Oy$, tính $\\overrightarrow{CA}, \\overrightarrow{CB}$ rồi giải phương trình $\\overrightarrow{CA} \\cdot \\overrightarrow{CB} = 0$.",
+          "solution": "• Vì $C \\in Oy$ nên $C(0; y)$. Ta có $\\overrightarrow{CA} = (1;\\ 1 - y)$ và $\\overrightarrow{CB} = (4;\\ 6 - y)$.<br>• $\\triangle ABC$ vuông tại $C \\Leftrightarrow \\overrightarrow{CA} \\cdot \\overrightarrow{CB} = 0 \\Leftrightarrow 1\\cdot 4 + (1 - y)(6 - y) = 0 \\Leftrightarrow y^2 - 7y + 10 = 0$.<br>• Giải phương trình được $y = 2$ hoặc $y = 5$. Vậy $C(0; 2)$ hoặc $C(0; 5)$, tổng tung độ $y_1 + y_2 = 2 + 5 =$ <b>7</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q4",
+          "text": "Cho hình thang vuông $ABCD$ vuông tại $A$ và $D$ có đáy lớn $AB = 3a$, đáy nhỏ $CD = 2a$ và đường cao $AD = 2a$. Gọi $M$ là trung điểm của cạnh $BC$. Biết tích vô hướng $\\overrightarrow{AC} \\cdot \\overrightarrow{DM} = k \\cdot a^2$. Hãy tìm giá trị của $k$.",
+          "correct": "3",
+          "placeholder": "Nhập giá trị k...",
+          "theory": "Phân tích cả hai vectơ $\\overrightarrow{AC}$ và $\\overrightarrow{DM}$ theo hai vectơ vuông góc $\\overrightarrow{AB}, \\overrightarrow{AD}$ (với $\\overrightarrow{DC} = \\dfrac{2}{3}\\overrightarrow{AB}$ và $\\overrightarrow{AB} \\cdot \\overrightarrow{AD} = 0$).",
+          "solution": "• Phân tích vectơ: $\\overrightarrow{AC} = \\overrightarrow{AD} + \\overrightarrow{DC}$; vì $M$ là trung điểm $BC$ nên $\\overrightarrow{DM} = \\dfrac{1}{2}(\\overrightarrow{DB} + \\overrightarrow{DC}) = \\dfrac{1}{2}(\\overrightarrow{AB} - \\overrightarrow{AD} + \\overrightarrow{DC})$.<br>• Do hình thang vuông tại $A, D$ có $AB = 3a, CD = 2a, AD = 2a$ nên $\\overrightarrow{DC} = \\dfrac{2}{3}\\overrightarrow{AB}$, $\\overrightarrow{AB}\\cdot\\overrightarrow{AD} = 0$, $AB^2 = 9a^2$, $AD^2 = 4a^2$.<br>• Suy ra $\\overrightarrow{AC} = \\dfrac{2}{3}\\overrightarrow{AB} + \\overrightarrow{AD}$ và $\\overrightarrow{DM} = \\dfrac{5}{6}\\overrightarrow{AB} - \\dfrac{1}{2}\\overrightarrow{AD}$.<br>• Khi đó $\\overrightarrow{AC}\\cdot\\overrightarrow{DM} = \\left(\\dfrac{2}{3}\\overrightarrow{AB} + \\overrightarrow{AD}\\right)\\cdot\\left(\\dfrac{5}{6}\\overrightarrow{AB} - \\dfrac{1}{2}\\overrightarrow{AD}\\right) = \\dfrac{5}{9}AB^2 - \\dfrac{1}{2}AD^2 = \\dfrac{5}{9}\\cdot 9a^2 - \\dfrac{1}{2}\\cdot 4a^2 = 5a^2 - 2a^2 = 3a^2 \\Rightarrow k =$ <b>3</b>."
+        }
+      ]
+    }
+  ]
+}
