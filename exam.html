@@ -1344,10 +1344,11 @@
         cloned.forEach(part => {
             part.questions.forEach(q => {
                 if (q.type === "mcq") {
-                    const tagged = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+                    const tagged = q.options.map((text, idx) => ({ text, origIdx: idx, isCorrect: typeof q.correct === "number" ? idx === q.correct : undefined }));
                     shuffleArray(tagged);
                     q.options = tagged.map(o => o.text);
-                    q.correct = tagged.findIndex(o => o.isCorrect);
+                    q.optionOrigIndices = tagged.map(o => o.origIdx);
+                    if (typeof q.correct === "number") q.correct = tagged.findIndex(o => o.isCorrect);
                 }
             });
             shuffleArray(part.questions);
@@ -1362,6 +1363,57 @@
         });
         return list;
     }
+
+    function isServerSecuredExam() {
+        return !!(EXAM_META && EXAM_META._secured && !isTeacherPreview() && getPortalApiUrl().startsWith("/api/"));
+    }
+
+    function getCanonicalAnswerForQuestion(q) {
+        const ans = state.answers[q.id];
+        if (q.type === "mcq") {
+            if (typeof ans !== "number") return undefined;
+            if (Array.isArray(q.optionOrigIndices) && typeof q.optionOrigIndices[ans] === "number") {
+                return q.optionOrigIndices[ans];
+            }
+            return ans;
+        }
+        return ans;
+    }
+
+    function buildCanonicalAnswersForServer() {
+        const out = {};
+        getAllQuestions().forEach(({ q }) => {
+            const val = getCanonicalAnswerForQuestion(q);
+            if (val !== undefined) out[q.id] = val;
+        });
+        return out;
+    }
+
+    function applySolutionsPack(pack) {
+        if (!pack || typeof pack !== "object") return;
+        getAllQuestions().forEach(({ q }) => {
+            const info = pack[q.id];
+            if (!info) return;
+            if (info.solution !== undefined) q.solution = info.solution;
+            if (info.theory !== undefined) q.theory = info.theory;
+            if (q.type === "mcq" && typeof info.correct === "number") {
+                if (Array.isArray(q.optionOrigIndices)) {
+                    const dispIdx = q.optionOrigIndices.indexOf(info.correct);
+                    q.correct = dispIdx >= 0 ? dispIdx : info.correct;
+                } else {
+                    q.correct = info.correct;
+                }
+            } else if (q.type === "tf" && info.statements && Array.isArray(q.statements)) {
+                q.statements.forEach(st => {
+                    if (info.statements[st.id]) st.correct = info.statements[st.id];
+                });
+            } else if (q.type === "short" && info.correct !== undefined) {
+                q.correct = info.correct;
+                if (Array.isArray(info.acceptedAnswers)) q.acceptedAnswers = info.acceptedAnswers;
+            }
+        });
+    }
+
 
     function findQuestionById(qId) {
         for (const part of state.parts) {
@@ -1918,8 +1970,12 @@
                 const lbl = document.getElementById(`label-${q.id}-${idx}`);
                 if (!lbl) return;
                 lbl.classList.remove("selected-opt", "correct-opt", "wrong-opt");
-                if (idx === q.correct) lbl.classList.add("correct-opt");
-                else if (idx === chosen) lbl.classList.add("wrong-opt");
+                if (typeof q.correct === "number") {
+                    if (idx === q.correct) lbl.classList.add("correct-opt");
+                    else if (idx === chosen) lbl.classList.add("wrong-opt");
+                } else if (idx === chosen) {
+                    lbl.classList.add(result.status === "correct" ? "correct-opt" : "wrong-opt");
+                }
             });
         } else if (q.type === "tf") {
             const tfAns = state.answers[q.id] || {};
@@ -1931,13 +1987,18 @@
                 document.getElementsByName(`q-${q.id}-${stmt.id}`).forEach(r => { r.disabled = true; });
                 [lblT, lblF].forEach(l => l && l.classList.remove("selected-opt", "correct-choice", "wrong-choice"));
                 if (row) row.classList.remove("correct-row", "wrong-row");
-                if (stmt.correct === "T" && lblT) lblT.classList.add("correct-choice");
-                if (stmt.correct === "F" && lblF) lblF.classList.add("correct-choice");
-                if (val === stmt.correct) { if (row) row.classList.add("correct-row"); }
-                else {
-                    if (row) row.classList.add("wrong-row");
-                    if (val === "T" && lblT) lblT.classList.add("wrong-choice");
-                    if (val === "F" && lblF) lblF.classList.add("wrong-choice");
+                if (stmt.correct === "T" || stmt.correct === "F") {
+                    if (stmt.correct === "T" && lblT) lblT.classList.add("correct-choice");
+                    if (stmt.correct === "F" && lblF) lblF.classList.add("correct-choice");
+                    if (val === stmt.correct) { if (row) row.classList.add("correct-row"); }
+                    else {
+                        if (row) row.classList.add("wrong-row");
+                        if (val === "T" && lblT) lblT.classList.add("wrong-choice");
+                        if (val === "F" && lblF) lblF.classList.add("wrong-choice");
+                    }
+                } else {
+                    if (val === "T" && lblT) lblT.classList.add("selected-opt");
+                    if (val === "F" && lblF) lblF.classList.add("selected-opt");
                 }
             });
         } else if (q.type === "short") {
@@ -1951,8 +2012,11 @@
             if (fb) {
                 fb.className = "short-feedback show " + (result.status === "correct" ? "ok" : "bad");
                 if (result.status === "correct") fb.textContent = "✓ Chính xác";
-                else if (result.isEmpty) fb.textContent = `Bỏ trống • Đáp án đúng: ${q.correct}`;
-                else fb.textContent = `✕ Chưa đúng • Đáp án đúng: ${q.correct}`;
+                else if (q.correct !== undefined) {
+                    fb.textContent = result.isEmpty ? `Bỏ trống • Đáp án đúng: ${q.correct}` : `✕ Chưa đúng • Đáp án đúng: ${q.correct}`;
+                } else {
+                    fb.textContent = result.isEmpty ? "Bỏ trống (đáp án đang tạm ẩn)" : "✕ Chưa đúng (đáp án đang tạm ẩn)";
+                }
             }
         }
 
@@ -1963,15 +2027,16 @@
 
         const solBox = document.getElementById(`solution-${q.id}`);
         if (solBox) {
-            if (showSolution && !solBox.innerHTML) {
+            const hasSol = !!q.solution;
+            if (showSolution && hasSol && !solBox.innerHTML) {
                 solBox.innerHTML = `<strong>Lời giải chi tiết:</strong><br>${q.solution}`;
             }
-            solBox.style.display = showSolution ? "block" : "none";
-            if (showSolution) typesetMath([solBox]);
+            solBox.style.display = (showSolution && hasSol) ? "block" : "none";
+            if (showSolution && hasSol) typesetMath([solBox]);
         }
     }
 
-    function checkQuestion(qId) {
+    async function checkQuestion(qId) {
         if (!isHintsAndCheckAllowed()) return;
         if (state.checked[qId]) return;
         const found = findQuestionById(qId);
@@ -1980,7 +2045,37 @@
             showToast("Vui lòng hoàn thành câu trả lời trước khi kiểm tra!");
             return;
         }
-        const result = evaluateQuestionState(found.q);
+        let result;
+        if (isServerSecuredExam() && found.q.correct === undefined && !(found.q.type === "tf" && found.q.statements && found.q.statements[0] && found.q.statements[0].correct)) {
+            try {
+                const btn = document.getElementById(`btn-check-${qId}`);
+                if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang chấm..."; }
+                const resp = await fetch("/api/portal", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "checkQuestion",
+                        examId: THIS_EXAM_ID,
+                        qid: qId,
+                        answer: getCanonicalAnswerForQuestion(found.q),
+                        tfMode: state.tfMode
+                    })
+                });
+                const data = await resp.json();
+                if (!data || !data.ok) {
+                    if (btn) { btn.disabled = false; btn.textContent = "✅ Kiểm tra"; }
+                    showToast((data && data.error) || "Không kiểm tra được câu hỏi trên máy chủ!");
+                    return;
+                }
+                applySolutionsPack({ [qId]: data.keyInfo });
+                result = data.result;
+            } catch (e) {
+                showToast("Mất mạng — không thể kiểm tra câu hỏi lúc này!");
+                return;
+            }
+        } else {
+            result = evaluateQuestionState(found.q);
+        }
         state.checked[qId] = result;
         applyEvaluatedUI(found.q, result, true);
         updateNavDot(qId);
@@ -1997,14 +2092,133 @@
         }
     }
 
-    function submitExam(autoReason) {
-        if (state.submitted) return;
-        state.submitted = true;
+    let _submittingLock = false;
+    async function submitExam(autoReason) {
+        if (state.submitted || _submittingLock) return;
+        _submittingLock = true;
         const hideAns = !!(window.ExamProctor && window.ExamProctor.shouldHideAnswersNow());
+        stopTimer();
+
+        if (isServerSecuredExam()) {
+            const sbBtn = document.getElementById("sidebar-submit-btn");
+            if (sbBtn) { sbBtn.disabled = true; sbBtn.textContent = "⏳ Đang chấm..."; }
+            const sess = getStudentSession();
+            const devId = (sess && sess.deviceId) || (localStorage.getItem("toan11_device_id_v1") || "").trim();
+            const totalDur = state.initialDurationSec || EXAM_DURATION_SEC;
+            const elapsedSec = Math.max(0, totalDur - state.remainingSec);
+            const subId = "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            const canonicalAnswers = buildCanonicalAnswersForServer();
+            const proctorMeta = window.ExamProctor ? window.ExamProctor.getProctorSubmissionMeta() : { enabled: false, leaves: 0, totalLeaveSec: 0, status: "clean", autoReason: "", logs: [] };
+            const payload = {
+                action: "submitExam",
+                username: (sess && sess.username) || "guest",
+                deviceId: devId,
+                examId: THIS_EXAM_ID,
+                tfMode: state.tfMode,
+                answers: canonicalAnswers,
+                submission: {
+                    id: subId,
+                    studentUsername: (sess && sess.username) || "guest",
+                    studentName: (sess && sess.name) || "Học sinh",
+                    studentClass: (sess && sess.className) || "",
+                    examId: THIS_EXAM_ID,
+                    examTitle: THIS_EXAM_TITLE,
+                    durationSec: elapsedSec,
+                    tfMode: state.tfMode,
+                    deviceId: devId,
+                    proctor: proctorMeta,
+                    submittedAt: Date.now()
+                }
+            };
+
+            try {
+                const resp = await fetch("/api/portal", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const res = await resp.json();
+                if (!res || !res.ok) {
+                    _submittingLock = false;
+                    if (sbBtn) { sbBtn.disabled = false; sbBtn.innerHTML = '<span class="sb-btn-full">Nộp bài</span><span class="sb-btn-short">Nộp</span>'; }
+                    const errText = (res && (res.error || res.message)) || "Không thể chấm bài trên máy chủ!";
+                    setSyncStatusBanner("⚠️ " + errText, "error");
+                    showToast("⚠️ " + errText);
+                    if (res && (res.code === "MAX_ATTEMPTS_EXCEEDED" || res.code === "DEVICE_MISMATCH")) {
+                        return;
+                    }
+                    // Lỗi tạm thời -> đưa vào hàng đợi ngoại tuyến giữ nguyên bài làm
+                    if (window.SubmissionSync) window.SubmissionSync.enqueueSubmission(payload);
+                    return;
+                }
+
+                state.submitted = true;
+                state.submissionRecorded = true;
+                const serverHideAns = !!res.hideAnswers;
+                state.solutionsVisible = !serverHideAns;
+                state.reviewFilter = "all";
+                state.activeQuestionId = state.parts[0]?.questions[0]?.id || null;
+                if (res.solutionsPack) applySolutionsPack(res.solutionsPack);
+
+                getAllQuestions().forEach(({ q }) => {
+                    const r = (res.checked && res.checked[q.id]) || { earned: 0, maxPoints: q.points, status: "wrong" };
+                    state.checked[q.id] = r;
+                    applyEvaluatedUI(q, r, !serverHideAns);
+                    updateNavDot(q.id);
+                });
+
+                // Lưu bản sao lịch sử cục bộ với điểm chuẩn từ máy chủ
+                try {
+                    const subs = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || "[]");
+                    const arr = Array.isArray(subs) ? subs : [];
+                    arr.push(Object.assign({}, payload.submission, {
+                        score: res.score != null ? res.score : 0,
+                        partScores: res.partScores || { p1: 0, p2: 0, p3: 0, p4: 0 },
+                        correctCount: res.correctCount || 0,
+                        partialCount: res.partialCount || 0,
+                        wrongCount: res.wrongCount || 0,
+                        gradedOnServer: true
+                    }));
+                    localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(arr));
+                } catch (e) {}
+
+                renderScoreboard();
+                if (state.viewMode === "single") applyQuestionDisplay(false);
+                else applyReviewFilter();
+                saveState();
+                setSyncStatusBanner("⚡ Đã chấm điểm bảo mật trên máy chủ & lưu Neon Postgres!", "ok");
+                if (window.ExamProctor) {
+                    window.ExamProctor.applySubmittedVisibility();
+                    if (window.ExamProctor.sendLiveHeartbeat) {
+                        window.ExamProctor.sendLiveHeartbeat({ urgent: true, status: "submitted", submittedScore: res.score });
+                    }
+                }
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                showToast(autoReason ? ("🚨 " + autoReason) : (serverHideAns ? "✅ Đã nộp bài & chấm điểm bảo mật!" : "⚡ Đã chấm điểm trên máy chủ! Xem chi tiết bên dưới."));
+                _submittingLock = false;
+                return;
+            } catch (netErr) {
+                // Mất mạng đúng lúc nộp bài -> xếp hàng đợi gửi lại khi có mạng
+                if (window.SubmissionSync) window.SubmissionSync.enqueueSubmission(payload);
+                state.submitted = true;
+                state.submissionRecorded = true;
+                state.solutionsVisible = false;
+                saveState();
+                document.getElementById("score-board").style.display = "block";
+                document.getElementById("final-score").textContent = "⏳ Chờ đồng bộ";
+                document.getElementById("score-remark").textContent = "Thiết bị tạm mất mạng khi nộp bài. Đáp án của em đã lưu an toàn trên máy và sẽ tự động gửi chấm điểm ngay khi có mạng lại!";
+                setSyncStatusBanner("⏳ Mất mạng tạm thời — Bài làm đã lưu an toàn, sẽ tự gửi chấm ngay khi có mạng!", "warn");
+                if (window.ExamProctor) window.ExamProctor.applySubmittedVisibility();
+                _submittingLock = false;
+                return;
+            }
+        }
+
+        // Luồng cục bộ / xem thử giáo viên
+        state.submitted = true;
         state.solutionsVisible = !hideAns;
         state.reviewFilter = "all";
         state.activeQuestionId = state.parts[0]?.questions[0]?.id || null;
-        stopTimer();
 
         getAllQuestions().forEach(({ q }) => {
             const res = evaluateQuestionState(q);
@@ -2026,9 +2240,9 @@
         }
 
         if (window.ExamProctor) window.ExamProctor.applySubmittedVisibility();
-
         window.scrollTo({ top: 0, behavior: "smooth" });
         showToast(autoReason ? ("🚨 " + autoReason) : (hideAns ? "✅ Đã nộp bài thành công!" : "Đã nộp bài! Hãy xem thống kê và lời giải bên dưới."));
+        _submittingLock = false;
     }
 
     function changeTfScoringMode(mode) {
@@ -2597,14 +2811,40 @@
             onConfigRefreshed: () => {
                 applyPortalSettings(false);
             },
-            onAnswersPublished: () => {
+            getLiveTelemetry: () => {
+                const all = getAllQuestions();
+                const idx = all.findIndex(item => item.q.id === state.activeQuestionId);
+                const answeredCount = all.filter(item => isQuestionAnswered(item.q)).length;
+                return {
+                    grade: THIS_EXAM_GRADE,
+                    examTitle: THIS_EXAM_TITLE,
+                    currentQIdx: idx >= 0 ? (idx + 1) : 1,
+                    currentQLabel: idx >= 0 ? `Câu ${idx + 1} / ${all.length}` : `Câu 1 / ${all.length}`,
+                    answeredCount,
+                    totalQuestions: all.length
+                };
+            },
+            onAnswersPublished: async () => {
                 if (!state.submitted) return;
+                if (isServerSecuredExam()) {
+                    try {
+                        const sess = getStudentSession();
+                        const u = encodeURIComponent((sess && sess.username) || "");
+                        const d = encodeURIComponent((sess && sess.deviceId) || "");
+                        const r = await fetch(`/api/exam?id=${encodeURIComponent(THIS_EXAM_ID)}&username=${u}&deviceId=${d}&includeSolutions=1&_t=${Date.now()}`, { cache: "no-store" });
+                        const j = await r.json();
+                        if (j && j.ok && j.solutionsPack) {
+                            applySolutionsPack(j.solutionsPack);
+                        }
+                    } catch (e) {}
+                }
                 state.solutionsVisible = true;
                 renderScoreboard();
                 getAllQuestions().forEach(({ q }) => {
+                    if (state.checked[q.id]) applyEvaluatedUI(q, state.checked[q.id], true);
                     const sol = document.getElementById("solution-" + q.id);
-                    if (sol) {
-                        if (!sol.innerHTML) sol.innerHTML = "<strong>Lời giải chi tiết:</strong><br>" + q.solution;
+                    if (sol && q.solution) {
+                        sol.innerHTML = "<strong>Lời giải chi tiết:</strong><br>" + q.solution;
                         sol.style.display = "block";
                     }
                 });
@@ -2715,10 +2955,16 @@
         }
 
         try {
-            const resp = await fetch("data/" + examId + ".json?v=1");
-            if (!resp.ok) throw new Error("HTTP " + resp.status + " khi tải data/" + examId + ".json");
-            const examData = await resp.json();
-            if (!examData || !Array.isArray(examData.parts)) throw new Error("Cấu trúc file JSON đề thi không hợp lệ.");
+            const reqHeaders = {};
+            if (isTeacherPreview()) {
+                const aPass = sessionStorage.getItem("toan11_admin_auth_pass") || localStorage.getItem("toan11_admin_pass_v1") || "admin123";
+                reqHeaders["x-admin-pass"] = aPass;
+            }
+            const resp = await fetch("/api/exam?id=" + encodeURIComponent(examId) + "&_t=" + Date.now(), { headers: reqHeaders, cache: "no-store" });
+            if (!resp.ok) throw new Error("HTTP " + resp.status + " khi tải đề thi " + examId + " từ máy chủ bảo mật");
+            const payloadExam = await resp.json();
+            const examData = (payloadExam && payloadExam.exam) ? payloadExam.exam : payloadExam;
+            if (!examData || !Array.isArray(examData.parts)) throw new Error("Cấu trúc đề thi từ máy chủ không hợp lệ.");
 
             if (examData.hasDiagrams) {
                 await loadScriptOnce("diagrams.js?v=1");

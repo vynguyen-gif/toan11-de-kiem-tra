@@ -525,6 +525,34 @@
             .grid-2, .proctor-subgrid { grid-template-columns: 1fr; }
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
         }
+
+        /* ===== PHÒNG THI TRỰC TIẾP (LIVE PROCTORING MONITOR) ===== */
+        @keyframes pulseRed { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); } 50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); } }
+        .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #16a34a; margin-right: 4px; animation: pulseRed 1.6s infinite; }
+        .live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 12px; margin-top: 12px; }
+        .live-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-left: 5px solid #16a34a;
+            border-radius: 11px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s;
+        }
+        .live-card.state-alert {
+            border-color: #ef4444;
+            border-left-color: #dc2626;
+            background: #fef2f2;
+            animation: pulseRed 1.2s infinite;
+        }
+        .live-card.state-warn { border-left-color: #f59e0b; }
+        .live-card.state-submitted { border-left-color: #6366f1; opacity: 0.92; }
+        .live-card.state-offline { border-left-color: #94a3b8; opacity: 0.72; }
+        .live-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+        .live-prog-bar { height: 7px; border-radius: 999px; background: var(--border-soft); overflow: hidden; margin: 6px 0; }
+        .live-prog-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s; }
+        .live-alert-strip { margin-top: 6px; padding: 6px 8px; border-radius: 7px; background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 700; line-height: 1.4; }
+    
     </style>
 </head>
 <body>
@@ -577,6 +605,7 @@
     <main class="container">
         <nav class="tabs">
             <button type="button" class="tab-btn active" onclick="switchTab('settings', this)">⚙️ Cài đặt & Đề thi</button>
+            <button type="button" class="tab-btn" id="tab-btn-live" onclick="switchTab('live', this)">📡 Phòng thi trực tiếp (<span id="live-count-badge">0</span>)</button>
             <button type="button" class="tab-btn" onclick="switchTab('students', this)">👥 Tài khoản Học sinh (<span id="stu-count-badge">0</span>)</button>
             <button type="button" class="tab-btn" onclick="switchTab('results', this)">📊 Kết quả học sinh (<span id="sub-count-badge">0</span>)</button>
             <button type="button" class="tab-btn" onclick="switchTab('answers', this)">🔑 Bảng Đáp án nhanh</button>
@@ -852,6 +881,58 @@
                         <input type="checkbox" id="new-diagrams">
                     </div>
                     <button type="button" class="btn btn-success" onclick="addExamItem()" style="width:100%; padding:10px;">➕ Thêm đề vào cổng học sinh</button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ===== TAB LIVE: PHÒNG THI GIÁM SÁT TRỰC TIẾP ===== -->
+        <section id="tab-live" class="tab-panel">
+            <div class="kpi-grid">
+                <div class="kpi-card" style="border-left-color:#16a34a;">
+                    <div class="kpi-label">🟢 Đang làm bài trực tuyến</div>
+                    <div class="kpi-value" id="live-kpi-active">0</div>
+                </div>
+                <div class="kpi-card" style="border-left-color:#dc2626;">
+                    <div class="kpi-label">🚨 Đang mất tiêu điểm / Có vi phạm</div>
+                    <div class="kpi-value" id="live-kpi-alert" style="color:#dc2626;">0</div>
+                </div>
+                <div class="kpi-card" style="border-left-color:#6366f1;">
+                    <div class="kpi-label">✅ Đã nộp bài trong ca</div>
+                    <div class="kpi-value" id="live-kpi-submitted">0</div>
+                </div>
+                <div class="kpi-card" style="border-left-color:#64748b;">
+                    <div class="kpi-label">⚪ Mất kết nối / Tạm rời (&gt;28s)</div>
+                    <div class="kpi-value" id="live-kpi-offline">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="toolbar-row" style="margin-bottom:10px;">
+                    <div>
+                        <h2 style="margin:0;">📡 Giám sát phòng thi theo thời gian thực</h2>
+                        <div id="live-last-update" style="font-size:12px; color:var(--text-muted); margin-top:2px;">Tự động làm mới mỗi 3 giây từ Neon Postgres (Singapore)</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <select id="live-filter-grade" class="form-select" style="width:auto; min-width:110px; padding:6px 9px; font-size:12.5px;" onchange="refreshLiveMonitor(true)">
+                            <option value="all">Tất cả 3 khối</option>
+                            <option value="10">Khối 10</option>
+                            <option value="11">Khối 11</option>
+                            <option value="12">Khối 12</option>
+                        </select>
+                        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; cursor:pointer; padding:5px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-soft);">
+                            <input type="checkbox" id="live-sound-alert" checked> 🔊 Báo âm vi phạm
+                        </label>
+                        <button type="button" class="btn btn-sm" id="btn-live-pause" onclick="toggleLiveAutoPoll()">⏸ Tạm dừng</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="refreshLiveMonitor(true)">🔄 Làm mới</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="clearLiveSessions('all')" title="Xóa sạch danh sách ca thi cũ trước khi mở ca kiểm tra mới">🧹 Dọn ca cũ</button>
+                    </div>
+                </div>
+                <div id="live-sessions-container">
+                    <div style="text-align:center; padding:34px 16px; color:var(--text-muted);">
+                        Chưa có học sinh nào đang mở bài thi trong 4 giờ gần đây.<br>
+                        Ngay khi học sinh vào đề thi, tiến độ từng câu và cảnh báo chuyển tab / gọi Gemini sẽ hiện trực tiếp tại đây!
+                    </div>
                 </div>
             </div>
         </section>
@@ -1445,9 +1526,10 @@
         const p1 = document.getElementById("login-conn-pill");
         const p2 = document.getElementById("top-conn-pill");
         const txt = document.getElementById("admin-conn-text");
-        if (p1) { p1.className = "conn-pill " + (isOnline ? "conn-online" : "conn-offline"); p1.textContent = isOnline ? "🟢 Trực tuyến (Google Sheets)" : "🟡 Chế độ nội bộ (Offline)"; }
-        if (p2) { p2.className = "conn-pill " + (isOnline ? "conn-online" : "conn-offline"); p2.textContent = isOnline ? "🟢 Google Sheets" : "🟡 Nội bộ"; }
-        if (txt) txt.textContent = isOnline ? "Đang đồng bộ trực tuyến qua Google Sheets" : "Đang chạy chế độ Nội bộ (Offline — chưa nối Google Sheets)";
+        const isPg = url.startsWith("/api/");
+        if (p1) { p1.className = "conn-pill " + (isOnline ? "conn-online" : "conn-offline"); p1.textContent = isPg ? "⚡ Neon Postgres + Chấm máy chủ" : (isOnline ? "🟢 Trực tuyến (Google Sheets)" : "🟡 Chế độ nội bộ (Offline)"); }
+        if (p2) { p2.className = "conn-pill " + (isOnline ? "conn-online" : "conn-offline"); p2.textContent = isPg ? "⚡ Neon Postgres" : (isOnline ? "🟢 Google Sheets" : "🟡 Nội bộ"); }
+        if (txt) txt.textContent = isPg ? "⚡ Máy chủ Vercel + Neon Postgres (Singapore) • Chấm điểm bảo mật & Phòng thi trực tiếp" : (isOnline ? "Đang đồng bộ trực tuyến qua Google Sheets" : "Đang chạy chế độ Nội bộ (Offline)");
 
         const b1 = document.getElementById("btn-sync-stu-cloud");
         const b2 = document.getElementById("btn-refresh-cloud-res");
@@ -1479,6 +1561,7 @@
                 else localStorage.removeItem(CONFIG_KEY);
                 if (Array.isArray(res.students)) saveStudentsLocal(res.students);
                 if (Array.isArray(res.submissions)) localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(res.submissions));
+        if (typeof res.activeLiveCount === "number") { const lb = document.getElementById("live-count-badge"); if (lb) lb.textContent = String(res.activeLiveCount); }
                 sessionStorage.setItem(SESSION_KEY, "1");
                 sessionStorage.setItem(SESSION_PASS_KEY, pass);
                 enterAdmin();
@@ -1520,6 +1603,7 @@
     }
 
     function logout() {
+        stopLivePolling();
         sessionStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(SESSION_PASS_KEY);
         document.getElementById("admin-app").style.display = "none";
@@ -1534,6 +1618,8 @@
         if (btn) btn.classList.add("active");
         if (tabId === "results") renderResults();
         if (tabId === "students") renderStudentsTable();
+        if (tabId === "live") { startLivePolling(); refreshLiveMonitor(true); }
+        else { stopLivePolling(); }
     }
 
     /* ===== TAB 1: SETTINGS, PROCTORING & SCHEDULE ===== */
@@ -2416,6 +2502,7 @@
                 else localStorage.removeItem(CONFIG_KEY);
                 if (Array.isArray(res.students)) saveStudentsLocal(res.students);
                 if (Array.isArray(res.submissions)) localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(res.submissions));
+        if (typeof res.activeLiveCount === "number") { const lb = document.getElementById("live-count-badge"); if (lb) lb.textContent = String(res.activeLiveCount); }
                 loadSettingsForm(); renderExamList(); renderStudentsTable(); renderResults();
                 showToast("Đã tải dữ liệu mới nhất từ Google Sheets!");
             }
@@ -2440,9 +2527,13 @@
         if (!examId) return null;
         if (EXAM_JSON_CACHE[examId]) return EXAM_JSON_CACHE[examId];
         try {
-            const resp = await fetch("data/" + encodeURIComponent(examId) + ".json?v=1");
+            const resp = await fetch("/api/exam?id=" + encodeURIComponent(examId) + "&_t=" + Date.now(), {
+                headers: { "x-admin-pass": getSessionAdminPass() },
+                cache: "no-store"
+            });
             if (!resp.ok) return null;
-            const data = await resp.json();
+            const payload = await resp.json();
+            const data = (payload && payload.exam) ? payload.exam : payload;
             if (data && Array.isArray(data.parts)) {
                 EXAM_JSON_CACHE[examId] = data;
                 return data;
@@ -2930,6 +3021,7 @@
             if (res.config) saveConfigLocal(res.config);
             if (Array.isArray(res.students) && res.students.length) saveStudentsLocal(res.students);
             if (Array.isArray(res.submissions)) localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(res.submissions));
+        if (typeof res.activeLiveCount === "number") { const lb = document.getElementById("live-count-badge"); if (lb) lb.textContent = String(res.activeLiveCount); }
             loadSettingsForm(); renderExamList(); renderStudentsTable(); renderResults();
             showToast("🟢 Kết nối Google Sheets thành công!");
         } catch (e) {
@@ -3027,6 +3119,170 @@
         applyTheme();
     }
 
+
+    /* ===== LIVE PROCTORING MONITOR ENGINE ===== */
+    let livePollTimer = null;
+    let livePollPaused = false;
+    let livePrevAlertCount = 0;
+
+    function playLiveAlertBeep() {
+        try {
+            const cb = document.getElementById("live-sound-alert");
+            if (!cb || !cb.checked) return;
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = 880;
+            gain.gain.value = 0.08;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.16);
+        } catch (e) {}
+    }
+
+    function startLivePolling() {
+        stopLivePolling();
+        if (livePollPaused) return;
+        livePollTimer = setInterval(() => {
+            if (!document.hidden && !livePollPaused) refreshLiveMonitor(false);
+        }, 3000);
+    }
+
+    function stopLivePolling() {
+        if (livePollTimer) { clearInterval(livePollTimer); livePollTimer = null; }
+    }
+
+    function toggleLiveAutoPoll() {
+        livePollPaused = !livePollPaused;
+        const btn = document.getElementById("btn-live-pause");
+        if (btn) btn.textContent = livePollPaused ? "▶ Tiếp tục tự cập nhật" : "⏸ Tạm dừng";
+        if (livePollPaused) stopLivePolling();
+        else { refreshLiveMonitor(true); startLivePolling(); }
+    }
+
+    function fmtRem(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    async function refreshLiveMonitor(manual) {
+        if (!getApiUrl().startsWith("/api/")) return;
+        try {
+            const gSel = document.getElementById("live-filter-grade");
+            const grade = gSel ? gSel.value : "all";
+            const resp = await fetch(`/api/live?grade=${encodeURIComponent(grade)}&_t=${Date.now()}`, {
+                headers: { "x-admin-pass": getSessionAdminPass() },
+                cache: "no-store"
+            });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (!data || !data.ok) return;
+            const list = Array.isArray(data.sessions) ? data.sessions : [];
+
+            let activeCnt = 0, alertCnt = 0, subCnt = 0, offCnt = 0, totalViolations = 0;
+            list.forEach(x => {
+                if (x.liveState === "submitted") subCnt++;
+                else if (x.liveState === "offline") offCnt++;
+                else {
+                    activeCnt++;
+                    if (x.liveState === "alert" || x.tabLeaves > 0) alertCnt++;
+                }
+                totalViolations += (x.tabLeaves || 0) + (x.blurActive ? 1 : 0);
+            });
+
+            if (totalViolations > livePrevAlertCount && livePrevAlertCount > 0) {
+                playLiveAlertBeep();
+            }
+            livePrevAlertCount = totalViolations;
+
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setText("live-count-badge", activeCnt);
+            setText("live-kpi-active", activeCnt);
+            setText("live-kpi-alert", alertCnt);
+            setText("live-kpi-submitted", subCnt);
+            setText("live-kpi-offline", offCnt);
+            setText("live-last-update", `Cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")} • ${list.length} phiên gần đây (tự làm mới mỗi 3 giây)`);
+
+            const box = document.getElementById("live-sessions-container");
+            if (!box) return;
+            if (list.length === 0) {
+                box.innerHTML = `<div style="text-align:center; padding:34px 16px; color:var(--text-muted);">Chưa có học sinh nào đang làm bài trong 4 giờ gần đây.</div>`;
+                return;
+            }
+
+            box.innerHTML = `<div class="live-grid">${list.map(x => {
+                const pct = Math.min(100, Math.round(((x.answeredCount || 0) / Math.max(1, x.totalQuestions || 22)) * 100));
+                let cardCls = "live-card";
+                let statusPill = `<span class="pill pill-on">🟢 Đang tập trung</span>`;
+                if (x.liveState === "alert") {
+                    cardCls += " state-alert";
+                    statusPill = `<span class="pill pill-off">🚨 ĐANG MẤT TIÊU ĐIỂM</span>`;
+                } else if (x.liveState === "submitted") {
+                    cardCls += " state-submitted";
+                    const sc = x.submittedScore != null ? ` (${formatScore(x.submittedScore)}đ)` : "";
+                    statusPill = `<span class="pill pill-k12">✅ Đã nộp${sc}</span>`;
+                } else if (x.liveState === "offline") {
+                    cardCls += " state-offline";
+                    statusPill = `<span class="pill">⚪ Mất tín hiệu (${x.ageSec}s)</span>`;
+                } else if (x.tabLeaves > 0) {
+                    cardCls += " state-warn";
+                    statusPill = `<span class="pill pill-warn">⚠️ Đang thi (${x.tabLeaves} lần rời)</span>`;
+                }
+
+                const alertBlock = (x.blurActive || x.tabLeaves > 0)
+                    ? `<div class="live-alert-strip">
+                        ${x.blurActive ? "🚨 Màn hình đang bị che mờ (lớp phủ AI / chuyển app / chia đôi)!<br>" : ""}
+                        ⚠️ Rời màn hình: <strong>${x.tabLeaves} lần</strong> (${x.leaveSec}s)${x.lastViolation ? " • " + escapeHtml(x.lastViolation) : ""}
+                       </div>`
+                    : "";
+
+                return `
+                    <div class="${cardCls}">
+                        <div class="live-card-head">
+                            <div>
+                                <span class="pill pill-k${escapeHtml(x.grade || '11')}">K${escapeHtml(x.grade || '11')}</span>
+                                <strong style="margin-left:4px; font-size:14px;">${escapeHtml(x.studentName)}</strong>
+                                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(x.studentClass || x.username)} • <code>${escapeHtml(x.deviceId || "—")}</code></div>
+                            </div>
+                            ${statusPill}
+                        </div>
+                        <div style="font-size:12.5px; display:flex; justify-content:space-between; margin-top:6px;">
+                            <span><strong>${escapeHtml(x.currentQLabel || "Đang mở đề")}</strong> (${x.answeredCount}/${x.totalQuestions} câu)</span>
+                            <span style="font-weight:700; color:var(--primary);">⏱ ${fmtRem(x.remainingSec)}</span>
+                        </div>
+                        <div class="live-prog-bar"><div class="live-prog-fill" style="width:${pct}%;"></div></div>
+                        <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(x.examTitle || x.examId)}</div>
+                        ${alertBlock}
+                    </div>
+                `;
+            }).join("")}</div>`;
+        } catch (e) {
+            if (manual) showToast("Chưa tải được dữ liệu phòng thi trực tiếp.");
+        }
+    }
+
+    async function clearLiveSessions(mode) {
+        if (!confirm("Dọn sạch danh sách phiên phòng thi trực tiếp cũ trước khi bắt đầu ca kiểm tra mới?")) return;
+        try {
+            const resp = await fetch("/api/live?mode=" + encodeURIComponent(mode || "all"), {
+                method: "DELETE",
+                headers: { "x-admin-pass": getSessionAdminPass() }
+            });
+            const data = await resp.json();
+            if (data && data.ok) {
+                livePrevAlertCount = 0;
+                showToast("🧹 Đã dọn sạch phiên phòng thi cũ!");
+                refreshLiveMonitor(true);
+            }
+        } catch (e) {
+            showToast("Không dọn được phiên cũ.");
+        }
+    }
+
     let toastTimer = null;
     function showToast(msg) {
         const el = document.getElementById("toast");
@@ -3048,6 +3304,7 @@
                         else localStorage.removeItem(CONFIG_KEY);
                         if (Array.isArray(res.students)) saveStudentsLocal(res.students);
                         if (Array.isArray(res.submissions)) localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(res.submissions));
+        if (typeof res.activeLiveCount === "number") { const lb = document.getElementById("live-count-badge"); if (lb) lb.textContent = String(res.activeLiveCount); }
                         loadSettingsForm();
                         renderExamList();
                         renderStudentsTable();

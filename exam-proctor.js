@@ -35,6 +35,9 @@
     let lastSplitWarnTs = 0;
     let scheduleTicker = null;
     let focusWatchdog = null;
+    let liveHeartbeatTimer = null;
+    let liveStartedAtMs = Date.now();
+    let lastLiveSentAt = 0;
     let unfocusedStreak = 0;
     let baselineArea = 0;
     let splitResizeTimer = null;
@@ -589,6 +592,7 @@
         if (pr.logs.length > 60) pr.logs = pr.logs.slice(-60);
         updateProctorPill();
         bridge.saveState();
+        sendLiveHeartbeat({ urgent: true, lastViolation: detail });
 
         const max = Number(p.maxTabLeaves) || 0;
         if (max > 0 && pr.leaves >= max) {
@@ -623,6 +627,53 @@
         return !!pr.started;
     }
 
+
+    function sendLiveHeartbeat(extra) {
+        try {
+            if (!bridge || bridge.isTeacherPreview()) return;
+            const sess = bridge.getSession && bridge.getSession();
+            if (!sess || !sess.username) return;
+            const apiUrl = getPortalApiUrl();
+            if (!apiUrl || !apiUrl.startsWith("/api/")) return;
+            const now = Date.now();
+            const isUrgent = !!(extra && extra.urgent);
+            if (!isUrgent && now - lastLiveSentAt < 2500) return;
+            lastLiveSentAt = now;
+
+            const st = bridge.getState ? bridge.getState() : {};
+            const pr = ensureProctorState();
+            const tel = (typeof bridge.getLiveTelemetry === "function") ? bridge.getLiveTelemetry() : {};
+            const payload = {
+                username: sess.username,
+                studentName: sess.name || sess.username,
+                studentClass: sess.className || "",
+                grade: tel.grade || "11",
+                examId: bridge.getExamId ? bridge.getExamId() : "",
+                examTitle: tel.examTitle || "",
+                deviceId: sess.deviceId || "",
+                status: (extra && extra.status) || (st.submitted ? "submitted" : "active"),
+                currentQIdx: tel.currentQIdx || 0,
+                currentQLabel: tel.currentQLabel || "",
+                answeredCount: tel.answeredCount || 0,
+                totalQuestions: tel.totalQuestions || 22,
+                remainingSec: Math.max(0, Number(st.remainingSec) || 0),
+                tabLeaves: Number(pr.leaves) || 0,
+                leaveSec: Number(pr.totalLeaveSec) || 0,
+                lastViolation: (extra && extra.lastViolation) || "",
+                lastViolationAt: (extra && extra.lastViolation) ? now : 0,
+                blurActive: document.body.classList.contains("proctor-blur-shield") && !st.submitted,
+                startedAtMs: liveStartedAtMs,
+                submittedScore: (extra && extra.submittedScore != null) ? extra.submittedScore : null
+            };
+            fetch("/api/live", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+                keepalive: true
+            }).catch(() => {});
+        } catch (e) {}
+    }
+
     function setBlurShield(on, mode) {
         if (!on || !isMonitoringActive()) {
             document.body.classList.remove("proctor-blur-shield");
@@ -636,7 +687,9 @@
                 desc.textContent = "Hệ thống phát hiện màn hình mất tiêu điểm (lớp phủ AI / cửa sổ nổi / chuyển ứng dụng). Hãy quay lại màn hình làm bài ngay!";
             }
         }
+        const wasOn = document.body.classList.contains("proctor-blur-shield");
         document.body.classList.add("proctor-blur-shield");
+        if (!wasOn) sendLiveHeartbeat({ urgent: true });
     }
 
     function isPortalFocused() {
@@ -731,6 +784,7 @@
         }
         updateProctorPill();
         bridge.saveState();
+        sendLiveHeartbeat({ urgent: true });
     }
 
     function handleFullscreenExited() {
@@ -1137,6 +1191,12 @@
         scheduleTicker = setInterval(() => {
             if (bridge) checkSchedule();
         }, 1000);
+        liveStartedAtMs = Date.now();
+        if (liveHeartbeatTimer) clearInterval(liveHeartbeatTimer);
+        sendLiveHeartbeat({ urgent: true });
+        liveHeartbeatTimer = setInterval(() => {
+            if (bridge && !bridge.getState().submitted) sendLiveHeartbeat();
+        }, 6000);
     }
 
     window.ExamProctor = {
@@ -1150,6 +1210,7 @@
         applySubmittedVisibility,
         buildSubmissionDetails,
         getProctorSubmissionMeta,
+        sendLiveHeartbeat,
         shouldHideAnswersNow() {
             if (!bridge) return false;
             const p = getProctorCfg();

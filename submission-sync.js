@@ -202,7 +202,8 @@
         sessionAttemptCount = 0;
 
         const isAuto = !!options.isAutoSubmit;
-        const jitterMs = isAuto ? Math.floor(500 + Math.random() * 9500) : 0;
+        const isFastPostgres = getApiUrl().startsWith('/api/');
+        const jitterMs = isAuto ? (isFastPostgres ? Math.floor(Math.random() * 250) : Math.floor(500 + Math.random() * 9500)) : 0;
 
         if (typeof options.onStatus === "function") {
             options.onStatus(
