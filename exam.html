@@ -2325,11 +2325,15 @@
         return (localStorage.getItem(ONLINE_URL_KEY) || "").trim();
     }
 
-    function inferGradeFromClass(className) {
+    function inferGradeFromClass(className, username) {
         const s = String(className || "").trim();
-        if (/^10(?:\b|[^0-9])/i.test(s)) return "10";
-        if (/^12(?:\b|[^0-9])/i.test(s)) return "12";
-        if (/^11(?:\b|[^0-9])/i.test(s)) return "11";
+        if (/(?:^|\D)10(?:\D|$)/.test(s)) return "10";
+        if (/(?:^|\D)12(?:\D|$)/.test(s)) return "12";
+        if (/(?:^|\D)11(?:\D|$)/.test(s)) return "11";
+        const u = String(username || "").trim();
+        if (/^(?:hs|k)?10(?:\D|$)/i.test(u)) return "10";
+        if (/^(?:hs|k)?12(?:\D|$)/i.test(u)) return "12";
+        if (/^(?:hs|k)?11(?:\D|$)/i.test(u)) return "11";
         return "11";
     }
 
@@ -2367,7 +2371,7 @@
     function checkStudentGradeAccess() {
         const sess = getStudentSession();
         if (!sess || !sess.username || isTeacherPreview()) return true;
-        const stuGrade = inferGradeFromClass(sess.className);
+        const stuGrade = inferGradeFromClass(sess.className, sess.username);
         if (stuGrade !== THIS_EXAM_GRADE) {
             const gate = document.getElementById("auth-gate");
             if (gate) {
@@ -2550,7 +2554,11 @@
                     await window.SubmissionSync.submitWithQueue(payload, {
                         isAutoSubmit: !!isAutoSubmit,
                         onStatus: (msg, kind) => {
-                            setSyncStatusBanner(msg, kind || "warn");
+                            let finalMsg = msg;
+                            if (kind === "error" && /thiết bị|đăng nhập/i.test(msg || "")) {
+                                finalMsg = msg + " — Hãy bấm nút 'Thoát' góc trên rồi đăng nhập lại (nếu đổi máy/trình duyệt, báo cô bấm 'Gỡ thiết bị' trong trang Quản trị).";
+                            }
+                            setSyncStatusBanner(finalMsg, kind || "warn");
                             if (kind === "ok" || kind === "error") showToast(msg);
                         }
                     });

@@ -872,8 +872,8 @@
                             <input type="text" id="stu-name" class="form-input" placeholder="VD: Lê Hoàng Nam">
                         </div>
                         <div class="field">
-                            <label>Lớp (tự phân Khối 10 / 11 / 12)</label>
-                            <input type="text" id="stu-class" class="form-input" placeholder="VD: 10A1, 11A1, 12A2">
+                            <label>Lớp (tự phân Khối 10 / 11 / 12) <span id="stu-grade-preview" class="pill pill-k11" style="margin-left:4px; display:none;"></span></label>
+                            <input type="text" id="stu-class" class="form-input" placeholder="VD: 10A1, 11A1, 12A2" oninput="updateStuClassGradePreview()">
                         </div>
                     </div>
                     <button type="button" class="btn btn-primary" onclick="addSingleStudent()" style="width:100%;">➕ Thêm tên đăng nhập học sinh</button>
@@ -1087,11 +1087,15 @@
     let activeSettingsGrade = "11";
     const EXAM_JSON_CACHE = {};
 
-    function inferGradeFromClass(className) {
+    function inferGradeFromClass(className, username) {
         const s = String(className || "").trim();
-        if (/^10(?:\b|[^0-9])/i.test(s)) return "10";
-        if (/^12(?:\b|[^0-9])/i.test(s)) return "12";
-        if (/^11(?:\b|[^0-9])/i.test(s)) return "11";
+        if (/(?:^|\D)10(?:\D|$)/.test(s)) return "10";
+        if (/(?:^|\D)12(?:\D|$)/.test(s)) return "12";
+        if (/(?:^|\D)11(?:\D|$)/.test(s)) return "11";
+        const u = String(username || "").trim();
+        if (/^(?:hs|k)?10(?:\D|$)/i.test(u)) return "10";
+        if (/^(?:hs|k)?12(?:\D|$)/i.test(u)) return "12";
+        if (/^(?:hs|k)?11(?:\D|$)/i.test(u)) return "11";
         return "11";
     }
 
@@ -1963,6 +1967,20 @@
                 if (res && res.ok && !silentToast) showToast("Đã lưu & đồng bộ danh sách tài khoản lên Google Sheets!");
             } catch (e) { if (!silentToast) showToast("Đã lưu cục bộ (chưa gửi được lên Sheets)."); }
         }
+    }
+
+    function updateStuClassGradePreview() {
+        const clsEl = document.getElementById("stu-class");
+        const uEl = document.getElementById("stu-username");
+        const p = document.getElementById("stu-grade-preview");
+        if (!p) return;
+        const cls = (clsEl && clsEl.value || "").trim();
+        const u = (uEl && uEl.value || "").trim();
+        if (!cls && !u) { p.style.display = "none"; return; }
+        const g = inferGradeFromClass(cls, u);
+        p.style.display = "inline-block";
+        p.className = "pill pill-k" + g;
+        p.textContent = "→ Khối " + g;
     }
 
     async function addSingleStudent() {

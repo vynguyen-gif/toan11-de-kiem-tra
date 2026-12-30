@@ -390,6 +390,40 @@
             gap: 6px;
             margin: -6px 0 16px;
         }
+        .inapp-warn {
+            display: none;
+            margin: 0 0 14px;
+            padding: 9px 11px;
+            border-radius: 9px;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            font-size: 12px;
+            line-height: 1.45;
+            text-align: left;
+            font-weight: 600;
+        }
+        [data-theme="dark"] .inapp-warn { background: #3b2a0a; border-color: #b45309; color: #fde68a; }
+        .no-exam-pane {
+            display: none;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .no-exam-pane.active { display: flex; }
+        .no-exam-card {
+            max-width: 440px;
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 28px 22px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .no-exam-card h2 { margin: 8px 0 8px; font-size: 18px; }
+        .no-exam-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--text-muted); line-height: 1.55; }
 
         @media (max-width: 680px) {
             .stu-chip { display: none; }
@@ -418,11 +452,15 @@
             <span class="grade-badge grade-badge-11">Khối 11</span>
             <span class="grade-badge grade-badge-12">Khối 12</span>
         </div>
+        <div class="inapp-warn" id="inapp-browser-warn">
+            💡 Em đang mở link trong trình duyệt tích hợp (Zalo/Messenger). Nên bấm dấu <strong>⋮</strong> ở góc trên → chọn <strong>Mở bằng trình duyệt</strong> (Chrome / Safari) để làm bài ổn định và không bị khóa nhầm thiết bị!
+        </div>
         <form onsubmit="handleStudentLogin(event)">
             <input type="text" id="login-username" class="input" placeholder="Nhập tên đăng nhập..." autocomplete="username" required>
             <div class="login-err" id="login-err"></div>
             <button type="submit" class="btn-login" id="btn-student-login">Vào làm bài</button>
         </form>
+        <div style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">Hệ thống tự động mở đúng đề của Khối / Lớp em.</div>
         <div class="demo-line" id="demo-hint">Mẫu: <code>hs10_01</code> • <code>hs01</code> • <code>hs12_01</code></div>
         <div class="login-meta">
             <span id="device-id-preview"></span>
@@ -453,6 +491,14 @@
     <div class="workspace">
         <div id="exam-frames-host">
             <div class="exam-loading" id="exam-loading">Đang mở đề...</div>
+        </div>
+        <div class="no-exam-pane" id="no-exam-pane">
+            <div class="no-exam-card">
+                <div style="font-size:38px;">🔒</div>
+                <h2 id="no-exam-title">Hiện cô chưa mở đề cho Khối của em</h2>
+                <p id="no-exam-desc">Khi đến giờ làm bài cô sẽ mở đề trên hệ thống. Em chỉ cần bấm nút bên dưới để kiểm tra lại.</p>
+                <button type="button" class="btn-login" id="btn-recheck-exams" onclick="recheckOpenedExams()" style="max-width:240px;">🔄 Kiểm tra cô đã mở đề chưa</button>
+            </div>
         </div>
         <div id="history-pane">
             <div class="history-card">
@@ -562,11 +608,15 @@
         ]
     };
 
-    function inferGradeFromClass(className) {
+    function inferGradeFromClass(className, username) {
         const s = String(className || "").trim();
-        if (/^10(?:\b|[^0-9])/i.test(s)) return "10";
-        if (/^12(?:\b|[^0-9])/i.test(s)) return "12";
-        if (/^11(?:\b|[^0-9])/i.test(s)) return "11";
+        if (/(?:^|\D)10(?:\D|$)/.test(s)) return "10";
+        if (/(?:^|\D)12(?:\D|$)/.test(s)) return "12";
+        if (/(?:^|\D)11(?:\D|$)/.test(s)) return "11";
+        const u = String(username || "").trim();
+        if (/^(?:hs|k)?10(?:\D|$)/i.test(u)) return "10";
+        if (/^(?:hs|k)?12(?:\D|$)/i.test(u)) return "12";
+        if (/^(?:hs|k)?11(?:\D|$)/i.test(u)) return "11";
         return "11";
     }
 
@@ -771,13 +821,19 @@
         if (ld) ld.classList.remove("show");
     }
 
-    function studentLogout() {
+    function studentLogout(errorMsg) {
         clearStudentSession();
         activeTabId = null;
         clearExamFrames();
+        const cfg = getPortalConfig();
+        document.title = "Toán THPT — " + (cfg.teacherName || "Cô Mộng");
+        const gb = document.getElementById("stu-grade-badge");
+        if (gb) gb.style.display = "none";
+        const nep = document.getElementById("no-exam-pane");
+        if (nep) nep.classList.remove("active");
         document.getElementById("student-portal").classList.remove("active");
         document.getElementById("student-login-screen").style.display = "flex";
-        document.getElementById("login-err").textContent = "";
+        document.getElementById("login-err").textContent = errorMsg || "";
         if (window.Casio580) window.Casio580.toggle(false);
     }
 
@@ -791,7 +847,7 @@
         const sess = getStudentSession();
         if (!sess) return;
         const cfg = getPortalConfig();
-        const studentGrade = inferGradeFromClass(sess.className);
+        const studentGrade = inferGradeFromClass(sess.className, sess.username);
         const gCfg = getEffectiveGradeConfig(cfg, studentGrade);
 
         document.title = `Toán ${studentGrade} — ${cfg.teacherName || "Cô Mộng"}`;
@@ -815,9 +871,42 @@
         renderTabs();
     }
 
+    function showNoExamState(studentGrade, className) {
+        setActiveTabUI("__no_exam");
+        const host = document.getElementById("exam-frames-host");
+        if (host) host.style.display = "none";
+        const hp = document.getElementById("history-pane");
+        if (hp) hp.classList.remove("active");
+        const nep = document.getElementById("no-exam-pane");
+        if (nep) {
+            const t = document.getElementById("no-exam-title");
+            const d = document.getElementById("no-exam-desc");
+            if (t) t.textContent = `Hiện cô chưa mở đề cho Khối ${studentGrade}`;
+            if (d) d.textContent = `Tài khoản của em thuộc Khối ${studentGrade}${className ? " (Lớp " + className + ")" : ""}. Khi cô bấm mở đề trên hệ thống, em bấm nút bên dưới để vào làm bài ngay.`;
+            nep.classList.add("active");
+        }
+    }
+
+    async function recheckOpenedExams() {
+        const btn = document.getElementById("btn-recheck-exams");
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kiểm tra..."; }
+        await syncPublicConfigIfOnline();
+        const sess = getStudentSession();
+        const studentGrade = inferGradeFromClass(sess && sess.className, sess && sess.username);
+        const cfg = getPortalConfig();
+        const activeExams = (cfg.exams || []).filter(e => e.enabled !== false && inferExamGrade(e) === studentGrade);
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Kiểm tra cô đã mở đề chưa"; }
+        if (activeExams.length > 0) {
+            renderTabs();
+            showToast(`🔓 Đã tìm thấy ${activeExams.length} đề đang mở cho Khối ${studentGrade}!`);
+        } else {
+            showToast(`⏳ Cô chưa mở đề nào cho Khối ${studentGrade} — em thử lại sau nhé!`);
+        }
+    }
+
     function renderTabs() {
         const sess = getStudentSession();
-        const studentGrade = inferGradeFromClass(sess && sess.className);
+        const studentGrade = inferGradeFromClass(sess && sess.className, sess && sess.username);
         const cfg = getPortalConfig();
         const activeExams = (cfg.exams || []).filter(e => e.enabled !== false && inferExamGrade(e) === studentGrade);
         const tabsEl = document.getElementById("exam-tabs");
@@ -844,8 +933,7 @@
         if (activeExams.length > 0) {
             selectExamTab(activeTabId && activeExams.some(e => e.id === activeTabId) ? activeTabId : activeExams[0].id);
         } else {
-            selectHistoryTab();
-            showToast(`Hiện chưa có đề nào đang mở cho Khối ${studentGrade}.`);
+            showNoExamState(studentGrade, sess && sess.className);
         }
     }
 
@@ -914,6 +1002,8 @@
         if (!ex) return;
         setActiveTabUI(examId);
         document.getElementById("history-pane").classList.remove("active");
+        const nep = document.getElementById("no-exam-pane");
+        if (nep) nep.classList.remove("active");
         const host = document.getElementById("exam-frames-host");
         const ld = document.getElementById("exam-loading");
         host.style.display = "block";
@@ -955,6 +1045,8 @@
         setActiveTabUI("__history");
         const host = document.getElementById("exam-frames-host");
         if (host) host.style.display = "none";
+        const nep = document.getElementById("no-exam-pane");
+        if (nep) nep.classList.remove("active");
         document.getElementById("history-pane").classList.add("active");
         renderHistory();
     }
@@ -982,7 +1074,7 @@
             return;
         }
         const cfg = getPortalConfig();
-        const gCfg = getEffectiveGradeConfig(cfg, inferGradeFromClass(sess.className));
+        const gCfg = getEffectiveGradeConfig(cfg, inferGradeFromClass(sess.className, sess.username));
         const hideScore = !!(gCfg.proctoring && gCfg.proctoring.hideAnswersAfterSubmit && gCfg.proctoring.hideScoreAfterSubmit);
         const rows = subs.map((s, i) => {
             const dt = s.submittedAt ? new Date(s.submittedAt).toLocaleString("vi-VN") : "—";
@@ -1013,6 +1105,8 @@
                 onlineMySubmissions = Array.isArray(res.mySubmissions) ? res.mySubmissions : [];
                 renderHistory();
                 showToast("Đã cập nhật điểm.");
+            } else if (res && res.ok === false) {
+                showToast("⚠️ " + (res.error || "Phiên đăng nhập không hợp lệ — hãy bấm Thoát và đăng nhập lại!"));
             }
         } catch (e) {}
     }
@@ -1166,6 +1260,11 @@
         const myDevId = getOrCreateDeviceId();
         document.getElementById("device-id-preview").textContent = myDevId;
         document.getElementById("demo-hint").style.display = getApiUrl() ? "none" : "block";
+        const ua = navigator.userAgent || "";
+        const inAppEl = document.getElementById("inapp-browser-warn");
+        if (inAppEl && /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua)) {
+            inAppEl.style.display = "block";
+        }
 
         await syncPublicConfigIfOnline();
         const cfg = getPortalConfig();
@@ -1173,11 +1272,56 @@
 
         const sess = getStudentSession();
         if (sess && sess.username && (!sess.deviceId || sess.deviceId === myDevId)) {
-            enterPortal();
-            if (window.SubmissionSync && window.SubmissionSync.getPendingCount() > 0) {
-                window.SubmissionSync.flushSubmissionQueue();
+            if (getApiUrl()) {
+                // LUÔN xác thực lại phiên với Google Sheets trước khi vào làm bài
+                // (tránh phiên Offline cũ hoặc tài khoản đã bị gỡ/gắn máy khác gây lỗi khi nộp bài)
+                const btn = document.getElementById("btn-student-login");
+                const errEl = document.getElementById("login-err");
+                const uInput = document.getElementById("login-username");
+                if (uInput && !uInput.value) uInput.value = sess.username;
+                if (btn) { btn.disabled = true; btn.textContent = "Đang xác thực phiên..."; }
+                try {
+                    const res = await callGasPost({
+                        action: "studentLogin",
+                        username: sess.username,
+                        deviceId: myDevId,
+                        deviceInfo: getDeviceInfoLabel()
+                    });
+                    if (res && res.serverTime) syncServerTimeOffset(res.serverTime);
+                    if (res && res.ok && res.student) {
+                        if (res.config) localStorage.setItem(CONFIG_KEY, JSON.stringify(res.config));
+                        else localStorage.removeItem(CONFIG_KEY);
+                        onlineMySubmissions = Array.isArray(res.mySubmissions) ? res.mySubmissions : [];
+                        setStudentSession({
+                            username: res.student.username,
+                            name: res.student.name,
+                            className: res.student.className,
+                            deviceId: myDevId,
+                            deviceInfo: getDeviceInfoLabel(),
+                            mode: "online"
+                        });
+                        enterPortal();
+                        if (window.SubmissionSync && window.SubmissionSync.getPendingCount() > 0) {
+                            window.SubmissionSync.flushSubmissionQueue();
+                        }
+                    } else {
+                        clearStudentSession();
+                        if (errEl) errEl.textContent = (res && res.error) || "Phiên đăng nhập cũ không còn hợp lệ. Vui lòng đăng nhập lại!";
+                    }
+                } catch (netErr) {
+                    // Nếu đang mất mạng tạm thời: chỉ cho tiếp tục nếu phiên này đã từng xác thực Online thành công
+                    if (sess.mode === "online") {
+                        enterPortal();
+                    } else {
+                        clearStudentSession();
+                        if (errEl) errEl.textContent = "Không kết nối được máy chủ để xác thực tài khoản. Vui lòng kiểm tra mạng!";
+                    }
+                } finally {
+                    if (btn) { btn.disabled = false; btn.textContent = "Vào làm bài"; }
+                }
+            } else {
+                enterPortal();
             }
-            if (getApiUrl()) refreshOnlineHistory();
         }
     });
 </script>

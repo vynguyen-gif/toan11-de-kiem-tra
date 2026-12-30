@@ -260,14 +260,19 @@ function doPost(e) {
     if (action === "submitExam") {
       const u = String(body.username || "").trim().toLowerCase();
       const devId = String(body.deviceId || "").trim();
-      const acc = readAccounts(shAcc).find(a => a.username.toLowerCase() === u && a.active && a.boundDeviceId === devId);
-      if (!acc) {
+      const acc = readAccounts(shAcc).find(a => a.username.toLowerCase() === u && a.active);
+      if (!acc || (acc.boundDeviceId && acc.boundDeviceId !== devId)) {
         return jsonOut({
           ok: false,
           code: "DEVICE_MISMATCH",
           error: "Phiên đăng nhập không hợp lệ hoặc thiết bị không khớp.",
           message: "Phiên đăng nhập không hợp lệ hoặc thiết bị không khớp."
         });
+      }
+      if (!acc.boundDeviceId && devId) {
+        const nowStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm");
+        shAcc.getRange(acc.rowIndex, 5, 1, 3).setValues([[devId, "Auto-bound on submit", nowStr]]);
+        acc.boundDeviceId = devId;
       }
 
       const sub = body.submission || {};
