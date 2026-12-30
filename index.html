@@ -479,12 +479,25 @@
         portalTitle: "Toán 11 — Cô Mộng",
         teacherName: "Cô Mộng",
         academicYear: "2026 – 2027",
-        examMode: "practice",
+        examMode: "exam",
+        allowHintsAndCheck: false,
         allowCasio: true,
         requireStudentLogin: true,
         defaultTfMode: "moet",
         defaultViewMode: "single",
         durationMin: 90,
+        proctoring: {
+            enabled: false,
+            detectTabSwitch: true,
+            maxTabLeaves: 3,
+            requireFullscreen: false,
+            blockCopyAndShortcuts: true,
+            watermark: true,
+            lockTimerPause: true,
+            maxAttempts: 1,
+            hideAnswersAfterSubmit: true,
+            hideScoreAfterSubmit: false
+        },
         exams: [
             { id: "de1", code: "Đề 1", title: "Đề 1", file: "exam.html?id=de1", storageKey: "toan11_gk1_de1_v2", questionsCount: 22, enabled: true },
             { id: "de2", code: "Đề 2", title: "Đề 2", file: "exam.html?id=de2", storageKey: "toan11_gk1_de2_v1", questionsCount: 22, enabled: true }
@@ -607,7 +620,13 @@
             const resp = await fetch(url + "?action=getPublicConfig");
             const data = await resp.json();
             if (data && data.serverTime) syncServerTimeOffset(data.serverTime);
-            if (data && data.ok && data.config) localStorage.setItem(CONFIG_KEY, JSON.stringify(data.config));
+            if (data && data.ok) {
+                if (data.config) localStorage.setItem(CONFIG_KEY, JSON.stringify(data.config));
+                else localStorage.removeItem(CONFIG_KEY);
+                document.querySelectorAll("iframe.exam-frame").forEach(f => {
+                    try { if (f && f.contentWindow) f.contentWindow.postMessage({ type: "portalConfigUpdated" }, "*"); } catch (e) {}
+                });
+            }
         } catch (e) {}
     }
 

@@ -604,8 +604,9 @@
         .short-feedback.bad { background: var(--wrong-bg); color: var(--wrong-text); }
         .short-tip { width: 100%; font-size: 0.74em; color: var(--text-muted); margin-top: -4px; }
 
-        /* ===== ACTION BUTTONS & BOXES ===== */
-        .action-btns { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+        /* ===== ACTION BUTTONS & BOXES (MẶC ĐỊNH ẨN - CHỈ HIỆN KHI GIÁO VIÊN CHO PHÉP) ===== */
+        .action-btns { margin-top: 16px; display: none; flex-wrap: wrap; gap: 10px; }
+        body.allow-hints-check:not(.exam-strict-mode) .action-btns { display: flex; }
         .btn {
             background: var(--surface);
             border: 1.5px solid var(--primary);
@@ -1572,7 +1573,7 @@
                                 placeholder="${escapeAttr(q.placeholder || 'Nhập đáp án số...')}"
                                 autocomplete="off"
                                 oninput="onShortInput('${q.id}', this.value)"
-                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); if(!document.body.classList.contains('exam-strict-mode')) checkQuestion('${q.id}'); }">
+                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); if(isHintsAndCheckAllowed()) checkQuestion('${q.id}'); }">
                             <span class="short-feedback" id="short-fb-${q.id}"></span>
                             <div class="short-tip">Mẹo: Nhập số dùng dấu phẩy (−1,24) hoặc dấu chấm (−1.24), không nhập đơn vị.</div>
                         </div>
@@ -1584,8 +1585,8 @@
                         <button type="button" class="btn" id="btn-hint-${q.id}" onclick="toggleHint('${q.id}')">💡 Gợi ý</button>
                         <button type="button" class="btn btn-check" id="btn-check-${q.id}" onclick="checkQuestion('${q.id}')">✅ Kiểm tra</button>
                     </div>
-                    <div id="hint-${q.id}" class="hint-box"><strong>Gợi ý:</strong><br>${q.theory}</div>
-                    <div id="solution-${q.id}" class="solution-box"><strong>Lời giải chi tiết:</strong><br>${q.solution}</div>
+                    <div id="hint-${q.id}" class="hint-box"></div>
+                    <div id="solution-${q.id}" class="solution-box"></div>
                 `;
 
                 card.innerHTML = bodyHtml;
@@ -1881,9 +1882,14 @@
     }
 
     function toggleHint(qId) {
+        if (!isHintsAndCheckAllowed()) return;
         const box = document.getElementById(`hint-${qId}`);
-        if (!box) return;
+        const found = findQuestionById(qId);
+        if (!box || !found) return;
         const willShow = box.style.display !== "block";
+        if (willShow && !box.innerHTML) {
+            box.innerHTML = `<strong>Gợi ý:</strong><br>${found.q.theory}`;
+        }
         box.style.display = willShow ? "block" : "none";
         if (willShow) typesetMath([box]);
     }
@@ -1956,12 +1962,16 @@
 
         const solBox = document.getElementById(`solution-${q.id}`);
         if (solBox) {
+            if (showSolution && !solBox.innerHTML) {
+                solBox.innerHTML = `<strong>Lời giải chi tiết:</strong><br>${q.solution}`;
+            }
             solBox.style.display = showSolution ? "block" : "none";
             if (showSolution) typesetMath([solBox]);
         }
     }
 
     function checkQuestion(qId) {
+        if (!isHintsAndCheckAllowed()) return;
         if (state.checked[qId]) return;
         const found = findQuestionById(qId);
         if (!found) return;
@@ -2131,10 +2141,19 @@
     }
 
     function toggleAllSolutions() {
+        if (window.ExamProctor && window.ExamProctor.shouldHideAnswersNow()) {
+            showToast("🔒 Đáp án & lời giải đang tạm ẩn theo cài đặt của giáo viên!");
+            return;
+        }
         state.solutionsVisible = !state.solutionsVisible;
         getAllQuestions().forEach(({ q }) => {
             const sol = document.getElementById(`solution-${q.id}`);
-            if (sol) sol.style.display = state.solutionsVisible ? "block" : "none";
+            if (sol) {
+                if (state.solutionsVisible && !sol.innerHTML) {
+                    sol.innerHTML = `<strong>Lời giải chi tiết:</strong><br>${q.solution}`;
+                }
+                sol.style.display = state.solutionsVisible ? "block" : "none";
+            }
         });
         document.getElementById("btn-toggle-all-sol").textContent = state.solutionsVisible ? "👁 Ẩn lời giải" : "👁 Hiện lời giải";
         if (state.solutionsVisible) typesetMath();
@@ -2320,7 +2339,14 @@
     }
 
     function isTeacherPreview() {
-        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" && !getStudentSession();
+    }
+
+    function isHintsAndCheckAllowed() {
+        const cfg = readPortalConfig();
+        if (!cfg) return false;
+        if (typeof cfg.allowHintsAndCheck === "boolean") return cfg.allowHintsAndCheck;
+        return cfg.examMode === "practice";
     }
 
     function getActiveStorageKey() {
@@ -2362,9 +2388,14 @@
             if (span.textContent) meta.appendChild(span);
         }
 
-        if (!cfg) return;
+        const allowHC = isHintsAndCheckAllowed();
+        document.body.classList.toggle("allow-hints-check", allowHC);
+        document.body.classList.toggle("exam-strict-mode", !allowHC);
+        if (!allowHC) {
+            document.querySelectorAll(".hint-box").forEach(el => { el.style.display = "none"; });
+        }
 
-        document.body.classList.toggle("exam-strict-mode", cfg.examMode === "exam");
+        if (!cfg) return;
 
         const casioBtn = document.getElementById("casio-toggle-btn");
         if (casioBtn) casioBtn.style.display = cfg.allowCasio === false ? "none" : "inline-flex";
@@ -2502,9 +2533,38 @@
             isTeacherPreview,
             getPortalConfig: readPortalConfig,
             pauseTimerForGate: (paused) => { gatePaused = !!paused; },
-            forceAutoSubmit: (reason) => { submitExam(reason); }
+            forceAutoSubmit: (reason) => { submitExam(reason); },
+            onConfigRefreshed: () => {
+                applyPortalSettings(false);
+            },
+            onAnswersPublished: () => {
+                if (!state.submitted) return;
+                state.solutionsVisible = true;
+                renderScoreboard();
+                getAllQuestions().forEach(({ q }) => {
+                    const sol = document.getElementById("solution-" + q.id);
+                    if (sol) {
+                        if (!sol.innerHTML) sol.innerHTML = "<strong>Lời giải chi tiết:</strong><br>" + q.solution;
+                        sol.style.display = "block";
+                    }
+                });
+                const solBtn = document.getElementById("btn-toggle-all-sol");
+                if (solBtn) solBtn.textContent = "👁 Ẩn lời giải";
+                if (state.viewMode === "single") applyQuestionDisplay(false);
+                else applyReviewFilter();
+                typesetMath();
+                saveState();
+            }
         });
     }
+
+    window.addEventListener("message", (ev) => {
+        const d = ev && ev.data;
+        if (d && d.type === "portalConfigUpdated") {
+            applyPortalSettings(false);
+            if (window.ExamProctor) window.ExamProctor.applySubmittedVisibility();
+        }
+    });
 
 
     function applyExamMetadata(meta) {

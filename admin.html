@@ -533,13 +533,14 @@
             <div class="preset-bar">
                 <div>
                     <strong style="font-size:14px;">⚡ Chuyển nhanh chế độ phòng thi:</strong>
-                    <span id="live-mode-badge" class="pill pill-on" style="margin-left:6px;">💡 Luyện tập</span>
+                    <span id="live-mode-badge" class="pill pill-warn" style="margin-left:6px;">🔒 Kiểm tra (Ẩn Gợi ý)</span>
                     <span id="live-sched-badge" class="pill" style="margin-left:4px; background:var(--surface-soft); color:var(--text-muted);">⏰ Mở tự do</span>
                 </div>
                 <div class="preset-actions">
-                    <button type="button" class="btn btn-sm" onclick="applyModePreset('practice')">💡 Luyện tập</button>
+                    <button type="button" class="btn btn-sm" onclick="applyModePreset('exam')">🔒 Kiểm tra</button>
                     <button type="button" class="btn btn-primary btn-sm" onclick="applyModePreset('strict')">🛡️ Thi giám sát chặt (1-click)</button>
-                    <button type="button" class="btn btn-sm" id="btn-quick-publish-ans" onclick="quickTogglePublishAnswers()">🔓 Đáp án: Đang hiện</button>
+                    <button type="button" class="btn btn-sm" onclick="applyModePreset('practice')">💡 Ôn tập (Mở Gợi ý)</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-quick-publish-ans" onclick="quickTogglePublishAnswers()">🔒 Đáp án sau nộp: Đang ẩn (Bấm để công bố)</button>
                 </div>
             </div>
 
@@ -567,9 +568,9 @@
                     <div class="grid-2" style="gap:10px;">
                         <div class="field">
                             <label>Chế độ phòng thi</label>
-                            <select id="cfg-examMode" class="form-select">
-                                <option value="practice">💡 Luyện tập (Hiện Gợi ý & Kiểm tra từng câu)</option>
+                            <select id="cfg-examMode" class="form-select" onchange="syncHintToggleFromExamMode()">
                                 <option value="exam">🔒 Kiểm tra nghiêm túc (Ẩn Gợi ý & Kiểm tra)</option>
+                                <option value="practice">💡 Ôn tập tự do (Hiện Gợi ý & Kiểm tra từng câu)</option>
                             </select>
                         </div>
                         <div class="field">
@@ -586,6 +587,27 @@
                             <option value="single">📑 Tập trung từng câu (1 câu/màn hình)</option>
                             <option value="all">📄 Hiển thị tất cả 22 câu</option>
                         </select>
+                    </div>
+                    <div class="switch-row" style="border-left: 3px solid var(--warn);">
+                        <div>
+                            <strong>💡 Cho phép hiện nút "Gợi ý" & "Kiểm tra" khi làm bài</strong>
+                            <span>Mặc định TẮT (ẩn hoàn toàn lúc thi). Chỉ bật khi cô muốn cho học sinh tự ôn tập ở nhà</span>
+                        </div>
+                        <input type="checkbox" id="cfg-allowHintsAndCheck" onchange="syncExamModeFromHintToggle()">
+                    </div>
+                    <div class="switch-row" style="border-left: 3px solid var(--primary);">
+                        <div>
+                            <strong>🙈 Ẩn đáp án & lời giải chi tiết sau khi nộp bài</strong>
+                            <span>Mặc định BẬT để tránh lộ đề. Khi thi xong cô bấm nút <em>Công bố đáp án</em> ở thanh trên để mở cho cả lớp</span>
+                        </div>
+                        <input type="checkbox" id="cfg-proctor-hideAns">
+                    </div>
+                    <div class="switch-row">
+                        <div>
+                            <strong>🔒 Ẩn luôn điểm số sau khi nộp bài</strong>
+                            <span>Học sinh chỉ thấy thông báo "Đã nộp bài thành công" cho đến khi cô công bố</span>
+                        </div>
+                        <input type="checkbox" id="cfg-proctor-hideScore">
                     </div>
                     <div class="switch-row">
                         <div>
@@ -662,20 +684,6 @@
                                     <span>Đồng hồ chạy liên tục không cho học sinh dừng giờ</span>
                                 </div>
                                 <input type="checkbox" id="cfg-proctor-lockPause">
-                            </div>
-                            <div class="switch-row">
-                                <div>
-                                    <strong>🙈 Ẩn đáp án & lời giải sau khi nộp bài</strong>
-                                    <span>Tránh lộ đề cho bạn chưa nộp — cô mở lại bằng nút Công bố đáp án</span>
-                                </div>
-                                <input type="checkbox" id="cfg-proctor-hideAns">
-                            </div>
-                            <div class="switch-row">
-                                <div>
-                                    <strong>🔒 Ẩn luôn điểm số sau khi nộp</strong>
-                                    <span>Học sinh chỉ thấy thông báo "Đã nộp bài thành công"</span>
-                                </div>
-                                <input type="checkbox" id="cfg-proctor-hideScore">
                             </div>
                         </div>
                         <button type="button" class="btn btn-primary" onclick="saveSettings()" style="width:100%; padding:10px; margin-top:4px;">💾 Lưu cấu hình Giám sát</button>
@@ -982,7 +990,8 @@
         portalTitle: "CỔNG LUYỆN THI TOÁN 11 — CÔ MỘNG",
         teacherName: "Cô Mộng",
         academicYear: "Năm học 2026 – 2027 • Giữa học kỳ I",
-        examMode: "practice",
+        examMode: "exam",
+        allowHintsAndCheck: false,
         allowCasio: true,
         requireStudentLogin: true,
         defaultTfMode: "moet",
@@ -997,7 +1006,7 @@
             watermark: true,
             lockTimerPause: true,
             maxAttempts: 1,
-            hideAnswersAfterSubmit: false,
+            hideAnswersAfterSubmit: true,
             hideScoreAfterSubmit: false
         },
         schedule: {
@@ -1154,6 +1163,12 @@
             if (!raw) return base;
             const parsed = JSON.parse(raw);
             const merged = Object.assign(base, parsed);
+            if (typeof parsed.allowHintsAndCheck === "boolean") {
+                merged.allowHintsAndCheck = parsed.allowHintsAndCheck;
+            } else {
+                merged.allowHintsAndCheck = (parsed.examMode === "practice");
+            }
+            merged.examMode = merged.allowHintsAndCheck ? "practice" : "exam";
             merged.proctoring = Object.assign({}, DEFAULT_CONFIG.proctoring, parsed.proctoring || {});
             merged.schedule = Object.assign({}, DEFAULT_CONFIG.schedule, parsed.schedule || {});
             merged.retryGrants = Object.assign({}, parsed.retryGrants || {});
@@ -1230,6 +1245,7 @@
                     return;
                 }
                 if (res.config) saveConfigLocal(res.config);
+                else localStorage.removeItem(CONFIG_KEY);
                 if (Array.isArray(res.students)) saveStudentsLocal(res.students);
                 if (Array.isArray(res.submissions)) localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(res.submissions));
                 sessionStorage.setItem(SESSION_KEY, "1");
@@ -1331,26 +1347,37 @@
         }
     }
 
+    function syncExamModeFromHintToggle() {
+        const allow = !!document.getElementById("cfg-allowHintsAndCheck").checked;
+        document.getElementById("cfg-examMode").value = allow ? "practice" : "exam";
+    }
+
+    function syncHintToggleFromExamMode() {
+        const mode = document.getElementById("cfg-examMode").value;
+        document.getElementById("cfg-allowHintsAndCheck").checked = (mode === "practice");
+    }
+
     function updatePresetBarBadges(cfg) {
         const p = cfg.proctoring || DEFAULT_CONFIG.proctoring;
+        const allowHC = typeof cfg.allowHintsAndCheck === "boolean" ? cfg.allowHintsAndCheck : (cfg.examMode === "practice");
         const modeBadge = document.getElementById("live-mode-badge");
         if (modeBadge) {
             if (p.enabled) {
                 modeBadge.className = "pill pill-off";
                 modeBadge.textContent = `🛡️ Giám sát chặt (tối đa ${p.maxTabLeaves || "∞"} lần rời)`;
-            } else if (cfg.examMode === "exam") {
+            } else if (!allowHC) {
                 modeBadge.className = "pill pill-warn";
-                modeBadge.textContent = "🔒 Kiểm tra (không gợi ý)";
+                modeBadge.textContent = "🔒 Kiểm tra (Ẩn Gợi ý & Kiểm tra)";
             } else {
                 modeBadge.className = "pill pill-on";
-                modeBadge.textContent = "💡 Luyện tập";
+                modeBadge.textContent = "💡 Ôn tập (Mở Gợi ý & Kiểm tra)";
             }
         }
         const pubBtn = document.getElementById("btn-quick-publish-ans");
         if (pubBtn) {
-            const hidden = !!(p.enabled && p.hideAnswersAfterSubmit);
+            const hidden = !!p.hideAnswersAfterSubmit;
             pubBtn.className = "btn btn-sm " + (hidden ? "btn-danger" : "btn-success");
-            pubBtn.textContent = hidden ? "🔒 Đáp án: Đang ẩn (Bấm để công bố)" : "🔓 Đáp án: Đang công bố";
+            pubBtn.textContent = hidden ? "🔒 Đáp án sau nộp: Đang ẩn (Bấm để công bố)" : "📢 Đáp án sau nộp: Đang công bố";
         }
     }
 
@@ -1358,13 +1385,15 @@
         const cfg = getConfig();
         const p = cfg.proctoring || DEFAULT_CONFIG.proctoring;
         const sc = cfg.schedule || DEFAULT_CONFIG.schedule;
+        const allowHC = typeof cfg.allowHintsAndCheck === "boolean" ? cfg.allowHintsAndCheck : (cfg.examMode === "practice");
 
         document.getElementById("admin-header-title").textContent = "Quản Trị Toán 11 — " + (cfg.teacherName || "Cô Mộng");
         document.getElementById("cfg-portalTitle").value = cfg.portalTitle || "";
         document.getElementById("cfg-teacherName").value = cfg.teacherName || "";
         document.getElementById("cfg-academicYear").value = cfg.academicYear || "";
         document.getElementById("cfg-durationMin").value = cfg.durationMin || 90;
-        document.getElementById("cfg-examMode").value = cfg.examMode || "practice";
+        document.getElementById("cfg-examMode").value = allowHC ? "practice" : "exam";
+        document.getElementById("cfg-allowHintsAndCheck").checked = allowHC;
         document.getElementById("cfg-defaultTfMode").value = cfg.defaultTfMode || "moet";
         document.getElementById("cfg-defaultViewMode").value = cfg.defaultViewMode || "single";
         document.getElementById("cfg-requireStudentLogin").checked = cfg.requireStudentLogin !== false;
@@ -1410,7 +1439,8 @@
         cfg.teacherName = document.getElementById("cfg-teacherName").value.trim() || "Cô Mộng";
         cfg.academicYear = document.getElementById("cfg-academicYear").value.trim() || DEFAULT_CONFIG.academicYear;
         cfg.durationMin = Math.max(5, Math.min(240, parseInt(document.getElementById("cfg-durationMin").value, 10) || 90));
-        cfg.examMode = document.getElementById("cfg-examMode").value;
+        cfg.allowHintsAndCheck = !!document.getElementById("cfg-allowHintsAndCheck").checked;
+        cfg.examMode = cfg.allowHintsAndCheck ? "practice" : "exam";
         cfg.defaultTfMode = document.getElementById("cfg-defaultTfMode").value;
         cfg.defaultViewMode = document.getElementById("cfg-defaultViewMode").value;
         cfg.requireStudentLogin = document.getElementById("cfg-requireStudentLogin").checked;
@@ -1451,6 +1481,7 @@
         const cfg = getConfig();
         let msg = "";
         if (kind === "strict") {
+            cfg.allowHintsAndCheck = false;
             cfg.examMode = "exam";
             cfg.proctoring = Object.assign({}, cfg.proctoring, {
                 enabled: true,
@@ -1464,15 +1495,25 @@
                 hideAnswersAfterSubmit: true,
                 hideScoreAfterSubmit: false
             });
-            msg = "🛡️ Đã bật Chế độ Thi giám sát chặt (ẩn đáp án sau nộp, tối đa 3 lần rời, thi 1 lượt)!";
+            msg = "🛡️ Đã bật Thi giám sát chặt (ẩn Gợi ý/Kiểm tra, ẩn đáp án sau nộp, tối đa 3 lần rời, thi 1 lượt)!";
+        } else if (kind === "exam") {
+            cfg.allowHintsAndCheck = false;
+            cfg.examMode = "exam";
+            cfg.proctoring = Object.assign({}, cfg.proctoring, {
+                enabled: false,
+                hideAnswersAfterSubmit: true,
+                hideScoreAfterSubmit: false
+            });
+            msg = "🔒 Đã chuyển sang chế độ Kiểm tra (ẩn Gợi ý & Kiểm tra khi làm bài, ẩn đáp án sau nộp)!";
         } else {
+            cfg.allowHintsAndCheck = true;
             cfg.examMode = "practice";
             cfg.proctoring = Object.assign({}, cfg.proctoring, {
                 enabled: false,
                 hideAnswersAfterSubmit: false,
                 hideScoreAfterSubmit: false
             });
-            msg = "💡 Đã chuyển về Chế độ Luyện tập tự do!";
+            msg = "💡 Đã mở chế độ Ôn tập tự do (hiện nút Gợi ý, Kiểm tra từng câu & lời giải ngay)!";
         }
         saveConfigLocal(cfg);
         loadSettingsForm();
@@ -1483,7 +1524,7 @@
     async function quickTogglePublishAnswers() {
         const cfg = getConfig();
         if (!cfg.proctoring) cfg.proctoring = Object.assign({}, DEFAULT_CONFIG.proctoring);
-        const currentlyHidden = !!(cfg.proctoring.enabled && cfg.proctoring.hideAnswersAfterSubmit);
+        const currentlyHidden = !!cfg.proctoring.hideAnswersAfterSubmit;
         if (currentlyHidden) {
             cfg.proctoring.hideAnswersAfterSubmit = false;
             cfg.proctoring.hideScoreAfterSubmit = false;
@@ -1492,7 +1533,6 @@
             await saveConfigEverywhere(cfg);
             showToast("📢 Đã CÔNG BỐ đáp án & lời giải chi tiết cho cả lớp!");
         } else {
-            cfg.proctoring.enabled = true;
             cfg.proctoring.hideAnswersAfterSubmit = true;
             saveConfigLocal(cfg);
             loadSettingsForm();
@@ -1784,6 +1824,7 @@
             const res = await callGasPost({ action: "adminVerify", adminPass: getSessionAdminPass() });
             if (res && res.ok) {
                 if (res.config) saveConfigLocal(res.config);
+                else localStorage.removeItem(CONFIG_KEY);
                 if (Array.isArray(res.students)) saveStudentsLocal(res.students);
                 if (Array.isArray(res.submissions)) localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(res.submissions));
                 loadSettingsForm(); renderExamList(); renderStudentsTable(); renderResults();
@@ -2314,10 +2355,27 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
         applyTheme();
         updateConnUI();
-        if (sessionStorage.getItem(SESSION_KEY) === "1") enterAdmin();
+        if (sessionStorage.getItem(SESSION_KEY) === "1") {
+            enterAdmin();
+            if (getApiUrl()) {
+                try {
+                    const res = await callGasPost({ action: "adminVerify", adminPass: getSessionAdminPass() });
+                    if (res && res.ok) {
+                        if (res.config) saveConfigLocal(res.config);
+                        else localStorage.removeItem(CONFIG_KEY);
+                        if (Array.isArray(res.students)) saveStudentsLocal(res.students);
+                        if (Array.isArray(res.submissions)) localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(res.submissions));
+                        loadSettingsForm();
+                        renderExamList();
+                        renderStudentsTable();
+                        renderResults();
+                    }
+                } catch (e) {}
+            }
+        }
     });
 </script>
 </body>

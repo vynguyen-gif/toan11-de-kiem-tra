@@ -16,7 +16,7 @@
         watermark: true,
         lockTimerPause: true,
         maxAttempts: 1,
-        hideAnswersAfterSubmit: false,
+        hideAnswersAfterSubmit: true,
         hideScoreAfterSubmit: false
     };
 
@@ -50,21 +50,35 @@
         return Date.now() + offset;
     }
 
-    async function ensureServerTimeSyncedIfOnline() {
-        try {
-            if (sessionStorage.getItem(SERVER_TIME_OFFSET_KEY) !== null) return;
-        } catch (e) {}
+    async function refreshOnlineConfigFromServer() {
         const fromFile = (typeof window.PORTAL_ONLINE_API_URL === "string") ? window.PORTAL_ONLINE_API_URL.trim() : "";
         const apiUrl = fromFile || (localStorage.getItem("toan11_online_api_url_v1") || "").trim();
-        if (!apiUrl) return;
+        if (!apiUrl) return false;
         try {
             const resp = await fetch(apiUrl + "?action=getPublicConfig");
             const data = await resp.json();
             if (data && data.serverTime) {
                 syncServerTimeOffset(data.serverTime);
-                if (bridge) checkSchedule();
+            }
+            if (data && data.ok) {
+                if (data.config) {
+                    localStorage.setItem("toan11_portal_config_v1", JSON.stringify(data.config));
+                } else {
+                    localStorage.removeItem("toan11_portal_config_v1");
+                }
+                if (bridge) {
+                    if (typeof bridge.onConfigRefreshed === "function") bridge.onConfigRefreshed();
+                    checkSchedule();
+                    if (bridge.getState().submitted) applySubmittedVisibility();
+                }
+                return true;
             }
         } catch (e) {}
+        return false;
+    }
+
+    async function ensureServerTimeSyncedIfOnline() {
+        await refreshOnlineConfigFromServer();
     }
 
     function getProctorCfg() {
@@ -662,7 +676,7 @@
         const st = bridge.getState();
         const p = getProctorCfg();
         const pr = ensureProctorState();
-        const hideAns = !!(st.submitted && p.enabled && p.hideAnswersAfterSubmit && !bridge.isTeacherPreview());
+        const hideAns = !!(st.submitted && p.hideAnswersAfterSubmit && !bridge.isTeacherPreview());
         const hideScore = !!(hideAns && p.hideScoreAfterSubmit);
 
         document.body.classList.toggle("proctor-hidden-answers", hideAns);
@@ -672,10 +686,14 @@
         } else if (st.submitted && st.solutionsHiddenByProctor) {
             st.solutionsHiddenByProctor = false;
             st.solutionsVisible = true;
-            document.querySelectorAll(".solution-box").forEach(el => { el.style.display = "block"; });
-            const solBtn = document.getElementById("btn-toggle-all-sol");
-            if (solBtn) solBtn.textContent = "👁 Ẩn lời giải";
-            bridge.saveState();
+            if (typeof bridge.onAnswersPublished === "function") {
+                bridge.onAnswersPublished();
+            } else {
+                document.querySelectorAll(".solution-box").forEach(el => { el.style.display = "block"; });
+                const solBtn = document.getElementById("btn-toggle-all-sol");
+                if (solBtn) solBtn.textContent = "👁 Ẩn lời giải";
+                bridge.saveState();
+            }
         }
 
         const sb = document.getElementById("score-board");
@@ -708,13 +726,29 @@
             parts.push(`<strong>🛡️ Giám sát:</strong> ${leaves === 0 ? "✅ Không phát hiện rời màn hình" : `⚠️ Rời màn hình ${leaves} lần (tổng ${sec} giây)`}.`);
         }
         if (hideAns) {
-            parts.push(`<strong>🙈 Đáp án & lời giải chi tiết:</strong> Đang tạm ẩn theo cài đặt của cô để bảo mật bài kiểm tra. Khi cô bật <em>Công bố đáp án</em>, em chỉ cần tải lại trang là xem được đầy đủ lời giải.`);
+            parts.push(`<strong>🙈 Đáp án & lời giải chi tiết:</strong> Đang tạm ẩn theo cài đặt của cô để bảo mật bài kiểm tra. Khi cô bấm <em>Công bố đáp án</em>, em bấm nút bên dưới (hoặc tải lại trang) để xem đầy đủ lời giải.<div style="margin-top:10px;"><button type="button" id="proctor-check-publish-btn" style="background:var(--primary,#1d4ed8); color:#fff; border:none; border-radius:8px; padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;">🔄 Kiểm tra cô đã công bố đáp án chưa</button></div>`);
         }
 
         if (parts.length > 0) {
             notice.className = "proctor-submitted-notice" + (pr.autoSubmitted ? " danger" : "");
             notice.innerHTML = parts.join("<br>");
             notice.style.display = "block";
+            const checkBtn = document.getElementById("proctor-check-publish-btn");
+            if (checkBtn) {
+                checkBtn.addEventListener("click", async () => {
+                    checkBtn.disabled = true;
+                    checkBtn.textContent = "⏳ Đang kiểm tra...";
+                    await refreshOnlineConfigFromServer();
+                    const stillHidden = !!(bridge.getState().submitted && getProctorCfg().hideAnswersAfterSubmit && !bridge.isTeacherPreview());
+                    if (!stillHidden) {
+                        bridge.showToast("📢 Cô đã công bố đáp án & lời giải chi tiết!");
+                    } else {
+                        checkBtn.disabled = false;
+                        checkBtn.textContent = "🔄 Kiểm tra cô đã công bố đáp án chưa";
+                        bridge.showToast("⏳ Cô chưa công bố đáp án — em kiểm tra lại sau nhé!");
+                    }
+                });
+            }
         } else {
             notice.style.display = "none";
         }
@@ -921,7 +955,7 @@
         shouldHideAnswersNow() {
             if (!bridge) return false;
             const p = getProctorCfg();
-            return !!(p.enabled && p.hideAnswersAfterSubmit && !bridge.isTeacherPreview());
+            return !!(p.hideAnswersAfterSubmit && !bridge.isTeacherPreview());
         }
     };
 })();
