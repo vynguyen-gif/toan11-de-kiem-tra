@@ -749,7 +749,7 @@
         const url = getApiUrl();
         if (!url) return;
         try {
-            const resp = await fetch(url + "?action=getPublicConfig");
+            const resp = await fetch(url + "?action=getPublicConfig&_t=" + Date.now(), { cache: "no-store" });
             const data = await resp.json();
             if (data && data.serverTime) syncServerTimeOffset(data.serverTime);
             if (data && data.ok) {

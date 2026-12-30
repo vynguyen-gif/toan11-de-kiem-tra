@@ -1700,18 +1700,46 @@
         updatePresetBarBadges(cfg);
     }
 
-    async function saveConfigEverywhere(cfg) {
+    let _cfgSaveRunning = false;
+    let _cfgSavePending = false;
+    let _cfgSaveLastMsg = "";
+
+    async function saveConfigEverywhere(cfg, customSuccessMsg) {
         syncTopLevelCompat(cfg);
         saveConfigLocal(cfg);
-        if (getApiUrl()) {
-            try {
-                const res = await callGasPost({ action: "adminSaveConfig", adminPass: getSessionAdminPass(), config: cfg });
-                if (res && res.ok) showToast(`Đã lưu & đồng bộ cấu hình (Khối ${activeSettingsGrade}) lên Google Sheets!`);
-                else showToast("Đã lưu cục bộ (Sheets báo: " + (res.error || "lỗi") + ")");
-            } catch (e) { showToast("Đã lưu cục bộ (chưa gửi được lên Sheets)."); }
-        } else {
-            showToast(`Đã lưu cấu hình phòng thi (Khối ${activeSettingsGrade})!`);
+        _cfgSaveLastMsg = customSuccessMsg || "";
+        if (!getApiUrl()) {
+            showToast(_cfgSaveLastMsg || `Đã lưu cấu hình phòng thi (Khối ${activeSettingsGrade})!`);
+            return true;
         }
+        if (_cfgSaveRunning) {
+            _cfgSavePending = true;
+            return true;
+        }
+        _cfgSaveRunning = true;
+        let lastOk = false;
+        try {
+            do {
+                _cfgSavePending = false;
+                const msgToShow = _cfgSaveLastMsg;
+                const latestCfg = syncTopLevelCompat(getConfig());
+                saveConfigLocal(latestCfg);
+                const res = await callGasPost({ action: "adminSaveConfig", adminPass: getSessionAdminPass(), config: latestCfg });
+                if (res && res.ok) {
+                    lastOk = true;
+                    if (!_cfgSavePending) {
+                        showToast(msgToShow || `Đã lưu & đồng bộ cấu hình (Khối ${activeSettingsGrade}) lên Google Sheets!`);
+                    }
+                } else {
+                    showToast("Đã lưu cục bộ (Sheets báo: " + ((res && res.error) || "lỗi") + ")");
+                }
+            } while (_cfgSavePending);
+        } catch (e) {
+            showToast("Đã lưu cục bộ (chưa gửi được lên Sheets).");
+        } finally {
+            _cfgSaveRunning = false;
+        }
+        return lastOk;
     }
 
     async function saveSettings() {
@@ -1920,9 +1948,16 @@
     async function toggleExamEnabled(idx) {
         const cfg = getConfig();
         if (!cfg.exams[idx]) return;
-        cfg.exams[idx].enabled = cfg.exams[idx].enabled === false;
+        const ex = cfg.exams[idx];
+        const nextEnabled = ex.enabled === false;
+        ex.enabled = nextEnabled;
+        saveConfigLocal(cfg);
         renderExamList();
-        await saveConfigEverywhere(cfg);
+        const g = inferExamGrade(ex);
+        const msg = nextEnabled
+            ? `🔓 Đã MỞ ${ex.code} (Khối ${g}) & đồng bộ lên Google Sheets!`
+            : `🔒 Đã KHÓA ${ex.code} (Khối ${g}) & đồng bộ lên Google Sheets!`;
+        await saveConfigEverywhere(cfg, msg);
     }
 
     async function addExamItem() {
@@ -1942,9 +1977,9 @@
         const accent = grade === "10" ? "emerald" : (grade === "12" ? "indigo" : (cfg.exams.length % 2 === 1 ? "teal" : "blue"));
         cfg.exams.push({ id, grade, code, title, description: desc, file, storageKey: `toan${grade}_custom_${id}`, questionsCount: count, hasDiagrams, enabled: true, accent });
         ["new-code", "new-title", "new-file", "new-desc"].forEach(i => document.getElementById(i).value = "");
+        saveConfigLocal(cfg);
         renderExamList();
-        await saveConfigEverywhere(cfg);
-        showToast(`Đã thêm ${code} cho Khối ${grade}!`);
+        await saveConfigEverywhere(cfg, `✅ Đã thêm ${code} (Khối ${grade}) & đồng bộ lên Google Sheets!`);
     }
 
     async function deleteExamItem(idx) {
