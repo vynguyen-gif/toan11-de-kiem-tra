@@ -460,12 +460,8 @@
             <div class="login-err" id="login-err"></div>
             <button type="submit" class="btn-login" id="btn-student-login">Vào làm bài</button>
         </form>
-        <div style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">Hệ thống tự động mở đúng đề của Khối / Lớp em.</div>
+        <div style="font-size:11.5px; color:var(--text-muted); margin-top:10px;">Hệ thống tự động mở đúng đề của Khối / Lớp em.</div>
         <div class="demo-line" id="demo-hint">Mẫu: <code>hs10_01</code> • <code>hs01</code> • <code>hs12_01</code></div>
-        <div class="login-meta">
-            <span id="device-id-preview"></span>
-            <a href="admin.html">Giáo viên</a>
-        </div>
     </div>
 </section>
 
@@ -1271,7 +1267,6 @@
             updatePendingSyncUI();
         }
         const myDevId = getOrCreateDeviceId();
-        document.getElementById("device-id-preview").textContent = myDevId;
         document.getElementById("demo-hint").style.display = getApiUrl() ? "none" : "block";
         const ua = navigator.userAgent || "";
         const inAppEl = document.getElementById("inapp-browser-warn");
