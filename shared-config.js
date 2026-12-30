@@ -5,4 +5,4 @@
  *   hãy dán đường link Web App (.../exec) vào giữa hai dấu ngoặc kép bên dưới
  *   rồi lưu lại (hoặc tải file này từ nút "Tải shared-config.js" trong admin.html).
  * ===================================================================== */
-window.PORTAL_ONLINE_API_URL = "";
+window.PORTAL_ONLINE_API_URL = "https://script.google.com/macros/s/AKfycbzKkSInHShRqv-6F1Nb-K0nNmA5dmITEAKT5sep6BPweWcH6xAoUJ4-4uPm_RwF3tXt/exec";
