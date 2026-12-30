@@ -456,12 +456,12 @@
             💡 Em đang mở link trong trình duyệt tích hợp (Zalo/Messenger). Nên bấm dấu <strong>⋮</strong> ở góc trên → chọn <strong>Mở bằng trình duyệt</strong> (Chrome / Safari) để làm bài ổn định và không bị khóa nhầm thiết bị!
         </div>
         <form onsubmit="handleStudentLogin(event)">
-            <input type="text" id="login-username" class="input" placeholder="Nhập tên đăng nhập..." autocomplete="username" required>
+            <input type="text" id="login-username" class="input" placeholder="Nhập Họ tên + Lớp (VD: Nguyễn Minh Anh 10A1)" autocomplete="username" required>
             <div class="login-err" id="login-err"></div>
             <button type="submit" class="btn-login" id="btn-student-login">Vào làm bài</button>
         </form>
-        <div style="font-size:11.5px; color:var(--text-muted); margin-top:10px;">Hệ thống tự động mở đúng đề của Khối / Lớp em.</div>
-        <div class="demo-line" id="demo-hint">Mẫu: <code>hs10_01</code> • <code>hs01</code> • <code>hs12_01</code></div>
+        <div style="font-size:11.5px; color:var(--text-muted); margin-top:10px; line-height:1.45;">Gõ có dấu hay không dấu đều được • Tự mở đúng đề Khối / Lớp em.</div>
+        <div class="demo-line" id="demo-hint">Mẫu: <code>Lê Hoàng Nam 10A1</code> • <code>hs01</code></div>
     </div>
 </section>
 
@@ -764,13 +764,26 @@
         } catch (e) {}
     }
 
+    function normalizeLoginUsername(raw) {
+        return String(raw || "")
+            .trim()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .replace(/\blop\s+(?=(?:10|11|12)(?:\b|[a-z0-9]))/g, "")
+            .replace(/[^a-z0-9_]/g, "");
+    }
+
     async function handleStudentLogin(e) {
         e.preventDefault();
-        const u = document.getElementById("login-username").value.trim();
+        const rawInput = document.getElementById("login-username").value.trim();
+        const u = normalizeLoginUsername(rawInput);
         const errEl = document.getElementById("login-err");
         const btn = document.getElementById("btn-student-login");
         errEl.textContent = "";
-        if (!u) return;
+        if (!u) { errEl.textContent = "Vui lòng nhập Họ tên kèm Lớp hoặc mã đăng nhập!"; return; }
 
         const deviceId = getOrCreateDeviceId();
         const deviceInfo = getDeviceInfoLabel();
@@ -778,7 +791,11 @@
         if (getApiUrl()) {
             btn.disabled = true; btn.textContent = "Đang vào...";
             try {
-                const res = await callGasPost({ action: "studentLogin", username: u, deviceId, deviceInfo });
+                let res = await callGasPost({ action: "studentLogin", username: u, deviceId, deviceInfo });
+                // Dự phòng trường hợp giáo viên gõ trực tiếp tên có dấu vào Google Sheets
+                if (res && !res.ok && rawInput.toLowerCase() !== u && /không tồn tại/i.test(res.error || "")) {
+                    res = await callGasPost({ action: "studentLogin", username: rawInput, deviceId, deviceInfo });
+                }
                 if (res && res.serverTime) syncServerTimeOffset(res.serverTime);
                 if (!res || !res.ok) { errEl.textContent = (res && res.error) || "Đăng nhập thất bại!"; return; }
                 if (res.config) localStorage.setItem(CONFIG_KEY, JSON.stringify(res.config));
@@ -795,8 +812,11 @@
         }
 
         const accounts = getLocalStudents();
-        const found = accounts.find(a => String(a.username || "").toLowerCase() === u.toLowerCase());
-        if (!found) { errEl.textContent = "Tên đăng nhập không tồn tại."; return; }
+        const found = accounts.find(a =>
+            normalizeLoginUsername(a.username) === u ||
+            normalizeLoginUsername(`${a.name || ""} ${a.className || ""}`) === u
+        );
+        if (!found) { errEl.textContent = "Tên đăng nhập không tồn tại. Kiểm tra lại Họ tên + Lớp (VD: Nguyễn Minh Anh 10A1)!"; return; }
         if (found.active === false) { errEl.textContent = "Tài khoản đang tạm khóa."; return; }
         if (!found.boundDeviceId) {
             found.boundDeviceId = deviceId;

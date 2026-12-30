@@ -858,44 +858,54 @@
         <section id="tab-students" class="tab-panel">
             <div class="grid-2">
                 <div class="card">
-                    <h2>👤 Thêm 1 học sinh (không cần mật khẩu)</h2>
+                    <h2>👤 Thêm 1 học sinh (Họ tên + Lớp)</h2>
                     <p style="font-size:12.5px; color:var(--text-muted); margin-top:-6px;">
-                        Học sinh chỉ cần nhập <strong>Tên đăng nhập</strong>. Hệ thống sẽ tự khóa cố định tên đó với thiết bị đăng nhập đầu tiên.
+                        Học sinh chỉ cần nhập <strong>Họ tên + Lớp</strong> (có dấu hay không dấu đều vào được). Hệ thống tự khóa cố định với thiết bị đầu tiên.
                     </p>
-                    <div class="field">
-                        <label>Tên đăng nhập (Mã HS do cô cấp)</label>
-                        <input type="text" id="stu-username" class="form-input" placeholder="VD: 10A1_01, 11A1_03, 12A2_05" oninput="updateStuClassGradePreview()">
-                    </div>
                     <div class="grid-2" style="gap:10px;">
                         <div class="field">
                             <label>Họ và tên học sinh</label>
-                            <input type="text" id="stu-name" class="form-input" placeholder="VD: Lê Hoàng Nam">
+                            <input type="text" id="stu-name" class="form-input" placeholder="VD: Lê Hoàng Nam" oninput="autoFillSingleUsername()">
                         </div>
                         <div class="field">
-                            <label>Lớp (VD: 10A1, Lớp 10A1, 10/2) <span id="stu-grade-preview" class="pill pill-k11" style="margin-left:4px; display:none;"></span></label>
-                            <input type="text" id="stu-class" class="form-input" placeholder="VD: 10A1, 11A1, 12A2" oninput="updateStuClassGradePreview()">
+                            <label>Lớp (VD: 10A1, 11A1, 12A2) <span id="stu-grade-preview" class="pill pill-k11" style="margin-left:4px; display:none;"></span></label>
+                            <input type="text" id="stu-class" class="form-input" placeholder="VD: 10A1" oninput="autoFillSingleUsername()">
                         </div>
                     </div>
-                    <button type="button" class="btn btn-primary" onclick="addSingleStudent()" style="width:100%;">➕ Thêm tên đăng nhập học sinh</button>
+                    <div class="field">
+                        <label>Tên đăng nhập (tự tạo từ Họ tên + Lớp, có thể sửa)</label>
+                        <input type="text" id="stu-username" class="form-input" placeholder="VD: lehoangnam10a1" oninput="onManualStuUsernameInput()">
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="addSingleStudent()" style="width:100%;">➕ Thêm tài khoản học sinh</button>
                 </div>
 
                 <div class="card">
                     <h2>⚡ Tạo hàng loạt từ danh sách lớp (Excel / Word)</h2>
+                    <div class="field">
+                        <label>Kiểu tạo tên đăng nhập</label>
+                        <select id="bulk-mode" class="form-select" onchange="updateBulkModeUI()">
+                            <option value="name_class" selected>✨ Họ tên không dấu + Lớp (Khuyên dùng — VD: nguyenminhanh10a1)</option>
+                            <option value="prefix_seq">🔢 Tiền tố + Số thứ tự (VD: 10A1_01, 10A1_02)</option>
+                        </select>
+                    </div>
                     <div class="grid-2" style="gap:10px;">
-                        <div class="field">
+                        <div class="field" id="bulk-prefix-wrap" style="display:none;">
                             <label>Tiền tố tên đăng nhập</label>
-                            <input type="text" id="bulk-prefix" class="form-input" value="11A1_" placeholder="VD: 10A1_, 11A1_, 12A1_" oninput="updateBulkGradePreview()">
+                            <input type="text" id="bulk-prefix" class="form-input" value="10A1_" placeholder="VD: 10A1_, 11A1_, 12A1_" oninput="updateBulkGradePreview()">
                         </div>
-                        <div class="field">
-                            <label>Lớp mặc định <span id="bulk-grade-preview" class="pill pill-k11" style="margin-left:4px;">→ Tự vào Khối 11</span></label>
-                            <input type="text" id="bulk-class" class="form-input" value="11A1" placeholder="VD: 10A1, 11A1, 12A1" oninput="updateBulkGradePreview()">
+                        <div class="field" id="bulk-class-wrap" style="grid-column: 1 / -1;">
+                            <label>Lớp mặc định <span id="bulk-grade-preview" class="pill pill-k10" style="margin-left:4px;">→ Tự vào Khối 10</span></label>
+                            <input type="text" id="bulk-class" class="form-input" value="10A1" placeholder="VD: 10A1, 11A1, 12A1" oninput="updateBulkGradePreview()">
                         </div>
+                    </div>
+                    <div id="bulk-mode-preview" class="field-help" style="margin:-4px 0 10px; font-weight:600; color:var(--primary);">
+                        VD: "Nguyễn Minh Anh" + lớp "10A1" → mã: <code>nguyenminhanh10a1</code> (HS gõ có dấu hay không dấu đều vào được)
                     </div>
                     <div class="field">
                         <label>Dán danh sách học sinh (mỗi dòng 1 em: <code>Họ và tên</code> hoặc <code>Họ và tên, Lớp</code>)</label>
-                        <textarea id="bulk-list" class="form-textarea" placeholder="Nguyễn Thu Hà&#10;Phạm Đức Anh&#10;Lê Ngọc Mai, 11A2"></textarea>
+                        <textarea id="bulk-list" class="form-textarea" placeholder="Nguyễn Thu Hà&#10;Phạm Đức Anh&#10;Lê Ngọc Mai, 10A2"></textarea>
                     </div>
-                    <button type="button" class="btn btn-success" onclick="generateBulkStudents()" style="width:100%;">⚡ Sinh tên đăng nhập hàng loạt</button>
+                    <button type="button" class="btn btn-success" onclick="generateBulkStudents()" style="width:100%;">⚡ Sinh tài khoản hàng loạt</button>
                 </div>
             </div>
 
@@ -911,7 +921,7 @@
                         <input type="text" id="search-stu-acc" class="form-input" style="max-width:250px;" placeholder="🔍 Tìm mã HS, họ tên, lớp, thiết bị..." oninput="renderStudentsTable()">
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-sm" onclick="addSampleGradeAccounts()" title="Thêm nhanh 2 mã mẫu hs10_01 (10A1) và hs12_01 (12A1) để thử nghiệm">➕ Mẫu K10 & K12</button>
+                        <button type="button" class="btn btn-sm" onclick="addSampleGradeAccounts()" title="Thêm nhanh 2 tài khoản mẫu: Lê Hoàng Nam (10A1) và Phạm Thảo Vy (12A1)">➕ Mẫu K10 & K12</button>
                         <button type="button" class="btn btn-sm" onclick="unbindAllDevices()">🔓 Gỡ khóa tất cả thiết bị</button>
                         <button type="button" class="btn btn-sm" onclick="printStudentCards()">🖨 In phiếu phát lớp</button>
                         <button type="button" class="btn btn-success btn-sm" onclick="exportStudentsCsv()">📥 Xuất Excel (CSV)</button>
@@ -1983,6 +1993,36 @@
         }
     }
 
+    function normalizeLoginUsername(raw) {
+        return String(raw || "")
+            .trim()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .replace(/\blop\s+(?=(?:10|11|12)(?:\b|[a-z0-9]))/g, "")
+            .replace(/[^a-z0-9_]/g, "");
+    }
+
+    let stuUsernameManuallyEdited = false;
+
+    function autoFillSingleUsername() {
+        const name = (document.getElementById("stu-name").value || "").trim();
+        const cls = (document.getElementById("stu-class").value || "").trim();
+        const uEl = document.getElementById("stu-username");
+        if (uEl && !stuUsernameManuallyEdited) {
+            uEl.value = normalizeLoginUsername(`${name} ${cls}`);
+        }
+        updateStuClassGradePreview();
+    }
+
+    function onManualStuUsernameInput() {
+        const uEl = document.getElementById("stu-username");
+        stuUsernameManuallyEdited = !!(uEl && uEl.value.trim());
+        updateStuClassGradePreview();
+    }
+
     function updateStuClassGradePreview() {
         const clsEl = document.getElementById("stu-class");
         const uEl = document.getElementById("stu-username");
@@ -1997,90 +2037,128 @@
         p.textContent = "→ Tự vào Khối " + g;
     }
 
+    function updateBulkModeUI() {
+        const modeEl = document.getElementById("bulk-mode");
+        const mode = modeEl ? modeEl.value : "name_class";
+        const preWrap = document.getElementById("bulk-prefix-wrap");
+        const clsWrap = document.getElementById("bulk-class-wrap");
+        if (preWrap) preWrap.style.display = mode === "prefix_seq" ? "block" : "none";
+        if (clsWrap) clsWrap.style.gridColumn = mode === "prefix_seq" ? "" : "1 / -1";
+        updateBulkGradePreview();
+    }
+
     function updateBulkGradePreview() {
         const clsEl = document.getElementById("bulk-class");
         const preEl = document.getElementById("bulk-prefix");
+        const modeEl = document.getElementById("bulk-mode");
         const p = document.getElementById("bulk-grade-preview");
-        if (!p) return;
+        const ex = document.getElementById("bulk-mode-preview");
         const cls = (clsEl && clsEl.value || "").trim();
         const pre = (preEl && preEl.value || "").trim();
-        const g = inferGradeFromClass(cls, pre);
-        p.className = "pill pill-k" + g;
-        p.textContent = "→ Tự vào Khối " + g;
+        const mode = modeEl ? modeEl.value : "name_class";
+        if (p) {
+            const g = inferGradeFromClass(cls, pre);
+            p.className = "pill pill-k" + g;
+            p.textContent = "→ Tự vào Khối " + g;
+        }
+        if (ex) {
+            if (mode === "name_class") {
+                const sampleCode = normalizeLoginUsername(`Nguyễn Minh Anh ${cls || "10A1"}`);
+                ex.innerHTML = `VD: "Nguyễn Minh Anh" + lớp "${escapeHtml(cls || "10A1")}" → mã: <code>${escapeHtml(sampleCode)}</code> (HS gõ có dấu hay không dấu đều vào được)`;
+            } else {
+                ex.innerHTML = `VD: Sinh mã theo thứ tự <code>${escapeHtml((pre || "10A1_") + "01")}</code>, <code>${escapeHtml((pre || "10A1_") + "02")}</code>...`;
+            }
+        }
     }
 
     async function addSingleStudent() {
-        const username = document.getElementById("stu-username").value.trim();
         const name = document.getElementById("stu-name").value.trim();
         const className = document.getElementById("stu-class").value.trim();
+        const rawUsername = document.getElementById("stu-username").value.trim() || `${name} ${className}`;
+        const username = normalizeLoginUsername(rawUsername);
         if (!username || !name) {
-            showToast("Vui lòng nhập Tên đăng nhập và Họ tên học sinh!");
+            showToast("Vui lòng nhập Họ tên học sinh và Lớp (hoặc Tên đăng nhập)!");
             return;
         }
         const list = getStudents();
-        if (list.some(s => s.username.toLowerCase() === username.toLowerCase())) {
-            showToast("Tên đăng nhập này đã tồn tại!");
+        if (list.some(s => normalizeLoginUsername(s.username) === username)) {
+            showToast(`Tên đăng nhập "${username}" đã tồn tại!`);
             return;
         }
         list.push({ username, name, className, active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" });
         ["stu-username", "stu-name", "stu-class"].forEach(id => document.getElementById(id).value = "");
+        stuUsernameManuallyEdited = false;
         updateStuClassGradePreview();
         await saveStudentsEverywhere(list, true);
         const g = inferGradeFromClass(className, username);
-        showToast(`Đã tạo mã ${username} cho ${name} (→ Khối ${g})!`);
+        showToast(`Đã tạo tài khoản ${username} cho ${name} (→ Khối ${g})!`);
     }
 
     async function generateBulkStudents() {
         const raw = document.getElementById("bulk-list").value.trim();
+        const modeEl = document.getElementById("bulk-mode");
+        const mode = modeEl ? modeEl.value : "name_class";
         const prefix = document.getElementById("bulk-prefix").value.trim() || "hs";
         const defClass = document.getElementById("bulk-class").value.trim();
 
         if (!raw) { showToast("Vui lòng dán danh sách tên học sinh!"); return; }
         const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const list = getStudents();
-        const existing = new Set(list.map(s => s.username.toLowerCase()));
+        const existing = new Set(list.map(s => normalizeLoginUsername(s.username)));
 
         let seq = 1;
         let added = 0;
+        let dupRenamed = 0;
         lines.forEach(line => {
             const parts = line.split(/[\t,|;]/).map(x => x.trim()).filter(Boolean);
             const name = parts[0];
             if (!name) return;
             const className = parts[1] || defClass;
             let uname = "";
-            do {
-                uname = prefix + String(seq).padStart(2, "0");
-                seq++;
-            } while (existing.has(uname.toLowerCase()));
-            existing.add(uname.toLowerCase());
+            if (mode === "name_class") {
+                const base = normalizeLoginUsername(`${name} ${className}`) || ("hs" + seq);
+                uname = base;
+                if (existing.has(uname)) {
+                    let k = 2;
+                    while (existing.has(`${base}_${k}`)) k++;
+                    uname = `${base}_${k}`;
+                    dupRenamed++;
+                }
+            } else {
+                do {
+                    uname = normalizeLoginUsername(prefix) + String(seq).padStart(2, "0");
+                    seq++;
+                } while (existing.has(uname));
+            }
+            existing.add(uname);
             list.push({ username: uname, name, className, active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" });
             added++;
         });
 
         document.getElementById("bulk-list").value = "";
         await saveStudentsEverywhere(list, true);
-        showToast(`Đã tạo thành công ${added} tên đăng nhập học sinh!`);
+        showToast(`Đã tạo thành công ${added} tài khoản học sinh${dupRenamed > 0 ? ` (${dupRenamed} em trùng tên được thêm _2)` : ""}!`);
     }
 
     async function addSampleGradeAccounts() {
         const list = getStudents();
         const samples = [
-            { username: "hs10_01", name: "Lê Hoàng Nam", className: "10A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" },
-            { username: "hs12_01", name: "Phạm Thảo Vy", className: "12A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" }
+            { username: "lehoangnam10a1", name: "Lê Hoàng Nam", className: "10A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" },
+            { username: "phamthaovy12a1", name: "Phạm Thảo Vy", className: "12A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" }
         ];
         let added = 0;
         samples.forEach(sp => {
-            if (!list.some(s => s.username.toLowerCase() === sp.username.toLowerCase())) {
+            if (!list.some(s => normalizeLoginUsername(s.username) === sp.username)) {
                 list.push(sp);
                 added++;
             }
         });
         if (added === 0) {
-            showToast("Các mã mẫu hs10_01 (10A1) và hs12_01 (12A1) đã có sẵn trong danh sách!");
+            showToast("Các tài khoản mẫu lehoangnam10a1 (10A1) và phamthaovy12a1 (12A1) đã có sẵn!");
             return;
         }
         await saveStudentsEverywhere(list, true);
-        showToast(`Đã thêm ${added} tài khoản mẫu Khối 10 & Khối 12 (và đồng bộ Google Sheets)!`);
+        showToast(`Đã thêm ${added} tài khoản mẫu (Lê Hoàng Nam 10A1 & Phạm Thảo Vy 12A1)!`);
     }
 
     function renderStudentsTable() {
