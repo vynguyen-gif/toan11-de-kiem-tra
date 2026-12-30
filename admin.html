@@ -254,6 +254,8 @@
 
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+        table.compact-table { min-width: 0; }
+        table.compact-table th, table.compact-table td { padding: 8px 8px; }
         th, td { padding: 9px 11px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: middle; }
         th { background: var(--surface-soft); font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); font-weight: 800; }
 
@@ -792,10 +794,13 @@
                 <div class="card">
                     <div class="toolbar-row" style="margin-bottom:10px;">
                         <h2 style="margin:0;">📚 Danh sách đề thi (<span id="exam-list-grade-lbl">Khối 11</span>)</h2>
-                        <select id="exam-list-grade-filter" class="form-select" style="width:auto; min-width:140px; padding:5px 9px; font-size:12.5px;" onchange="renderExamList()">
-                            <option value="active">Chỉ khối đang chọn</option>
-                            <option value="all">Tất cả 3 khối</option>
-                        </select>
+                        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-sm" id="btn-restore-default-exams" onclick="restoreDefaultExams()" style="display:none;" title="Khôi phục lại các đề mẫu bị xóa (không ảnh hưởng đề cô tự thêm)">↺ Khôi phục đề mẫu</button>
+                            <select id="exam-list-grade-filter" class="form-select" style="width:auto; min-width:140px; padding:5px 9px; font-size:12.5px;" onchange="renderExamList()">
+                                <option value="active">Chỉ khối đang chọn</option>
+                                <option value="all">Tất cả 3 khối</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="table-wrap" id="exam-list-table"></div>
                 </div>
@@ -1851,34 +1856,37 @@
             .filter(({ ex }) => showAll || inferExamGrade(ex) === activeSettingsGrade)
             .map(({ ex, idx }) => {
                 const g = inferExamGrade(ex);
-                const isDefault = ["k10-de1", "de1", "de2", "k12-de1"].includes(ex.id);
                 const isJsonExam = /exam\.html\?id=/i.test(ex.file || "") || !!ANSWER_KEYS[ex.id];
                 return `
                     <tr>
-                        <td>
+                        <td style="white-space:nowrap;">
                             <span class="pill pill-k${g}">K${g}</span>
-                            <strong style="margin-left:4px;">${escapeHtml(ex.code)}</strong>
+                            <div style="font-weight:800; font-size:12.5px; margin-top:3px;">${escapeHtml(ex.code)}</div>
                         </td>
                         <td>
-                            <div style="font-weight:700;">${escapeHtml(ex.title)}</div>
-                            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(ex.file)} • ${ex.questionsCount || 22} câu</div>
+                            <div style="font-weight:700; line-height:1.35;">${escapeHtml(ex.title)}</div>
+                            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(ex.file)} • ${ex.questionsCount || 22} câu</div>
                         </td>
-                        <td><span class="pill ${ex.enabled !== false ? "pill-on" : "pill-off"}">${ex.enabled !== false ? "Đang mở" : "Đã khóa"}</span></td>
+                        <td style="white-space:nowrap;"><span class="pill ${ex.enabled !== false ? "pill-on" : "pill-off"}">${ex.enabled !== false ? "Đang mở" : "Đã khóa"}</span></td>
                         <td>
-                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <div style="display:flex; gap:5px; flex-wrap:wrap;">
                                 <button type="button" class="btn btn-sm" onclick="toggleExamEnabled(${idx})">${ex.enabled !== false ? "🔒 Khóa" : "🔓 Mở"}</button>
-                                <a href="${escapeHtml(ex.file)}" target="_blank" class="btn btn-sm">👁 Xem đề</a>
+                                <a href="${escapeHtml(ex.file)}" target="_blank" class="btn btn-sm">👁 Xem</a>
                                 ${isJsonExam ? `<button type="button" class="btn btn-sm" onclick="jumpToAnswerKey('${escapeHtml(ex.id)}')">🔑 Đáp án</button>` : ""}
-                                ${!isDefault ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteExamItem(${idx})">🗑</button>` : ""}
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteExamItem(${idx})" title="Xóa đề khỏi danh sách cổng học sinh">🗑 Xóa</button>
                             </div>
                         </td>
                     </tr>
                 `;
             }).join("");
 
+        const hasMissingDefault = DEFAULT_CONFIG.exams.some(defEx => !cfg.exams.some(e => e.id === defEx.id));
+        const restoreBtn = document.getElementById("btn-restore-default-exams");
+        if (restoreBtn) restoreBtn.style.display = hasMissingDefault ? "inline-flex" : "none";
+
         box.innerHTML = rows
-            ? `<table><thead><tr><th>Khối / Mã</th><th>Thông tin đề</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table>`
-            : `<div style="text-align:center; padding:22px; color:var(--text-muted);">Chưa có đề nào cho Khối ${activeSettingsGrade}. Thầy/cô có thể thêm đề ở khung bên cạnh.</div>`;
+            ? `<table class="compact-table"><thead><tr><th>Khối / Mã</th><th>Thông tin đề</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table>`
+            : `<div style="text-align:center; padding:22px; color:var(--text-muted);">Chưa có đề nào cho Khối ${activeSettingsGrade}. Thầy/cô có thể thêm đề ở khung bên cạnh${hasMissingDefault ? ' hoặc bấm <strong>↺ Khôi phục đề mẫu</strong> ở trên' : ''}.</div>`;
 
         renderAnswerKeyButtons();
     }
@@ -1915,10 +1923,34 @@
 
     async function deleteExamItem(idx) {
         const cfg = getConfig();
-        if (!confirm(`Xóa ${cfg.exams[idx].code} khỏi danh sách hiển thị?`)) return;
+        const ex = cfg.exams[idx];
+        if (!ex) return;
+        const g = inferExamGrade(ex);
+        if (!confirm(`Xóa "[Khối ${g}] ${ex.code} — ${ex.title}" khỏi danh sách cổng học sinh?\n\n(Điểm học sinh đã nộp trước đó vẫn được giữ nguyên; với các đề mẫu, cô có thể bấm "↺ Khôi phục đề mẫu" nếu cần lấy lại.)`)) return;
         cfg.exams.splice(idx, 1);
+        saveConfigLocal(cfg);
         renderExamList();
         await saveConfigEverywhere(cfg);
+        showToast(`🗑 Đã xóa ${ex.code} (Khối ${g}) khỏi danh sách đề!`);
+    }
+
+    async function restoreDefaultExams() {
+        const cfg = getConfig();
+        let restored = 0;
+        DEFAULT_CONFIG.exams.forEach(defEx => {
+            if (!cfg.exams.some(e => e.id === defEx.id)) {
+                cfg.exams.push(JSON.parse(JSON.stringify(defEx)));
+                restored++;
+            }
+        });
+        if (restored === 0) {
+            showToast("Tất cả đề mẫu đã có sẵn trong danh sách!");
+            return;
+        }
+        saveConfigLocal(cfg);
+        renderExamList();
+        await saveConfigEverywhere(cfg);
+        showToast(`↺ Đã khôi phục ${restored} đề mẫu bị xóa!`);
     }
 
     /* ===== TAB 2: STUDENT ACCOUNTS ===== */
