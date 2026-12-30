@@ -608,13 +608,11 @@
 
     function inferGradeFromClass(className, username) {
         const s = String(className || "").trim();
-        if (/(?:^|\D)10(?:\D|$)/.test(s)) return "10";
-        if (/(?:^|\D)12(?:\D|$)/.test(s)) return "12";
-        if (/(?:^|\D)11(?:\D|$)/.test(s)) return "11";
+        const mCls = s.match(/(?:^|\D)(10|11|12)(?:\D|$)/);
+        if (mCls) return mCls[1];
         const u = String(username || "").trim();
-        if (/^(?:hs|k)?10(?:\D|$)/i.test(u)) return "10";
-        if (/^(?:hs|k)?12(?:\D|$)/i.test(u)) return "12";
-        if (/^(?:hs|k)?11(?:\D|$)/i.test(u)) return "11";
+        const mUser = u.match(/(?:^|\D)(10|11|12)(?:[a-z]\d*|\b|_|$)/i);
+        if (mUser) return mUser[1];
         return "11";
     }
 
