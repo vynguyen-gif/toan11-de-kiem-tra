@@ -11,8 +11,8 @@
   "hasDiagrams": true,
   "diagramCount": 2,
   "accent": "emerald",
-  "switchExamId": "",
-  "switchExamLabel": "",
+  "switchExamId": "k10-test01",
+  "switchExamLabel": "📄 Sang Đề Test 01",
   "parts": [
     {
       "partKey": "p1",

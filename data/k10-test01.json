@@ -1,0 +1,342 @@
+{
+  "id": "k10-test01",
+  "grade": "10",
+  "code": "Đề Test 01",
+  "pageTitle": "ĐỀ ÔN TẬP CUỐI HỌC KÌ I — TOÁN 10 (ĐỀ TEST SỐ 01)",
+  "examTitle": "Đề Test số 01 — Ôn tập Cuối HK I Toán 10",
+  "badge": "Năm học 2026 – 2027 • Toán 10 • Đề Test số 01",
+  "heading": "ĐỀ ÔN TẬP CUỐI HỌC KÌ I — TOÁN 10 (ĐỀ TEST SỐ 01)",
+  "storageKey": "toan10_chk1_test01_v1",
+  "durationMin": 90,
+  "hasDiagrams": false,
+  "diagramCount": 0,
+  "accent": "emerald",
+  "switchExamId": "k10-de1",
+  "switchExamLabel": "📄 Sang Đề 1",
+  "parts": [
+    {
+      "partKey": "p1",
+      "shortTitle": "Phần 1",
+      "title": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm)",
+      "subtitle": "Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án (0,25 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q1",
+          "text": "Cho mệnh đề chứa biến $P(x)$: \"$x^2 - 5x + 4 > 0$\" với $x \\in \\mathbb{R}$. Khẳng định nào sau đây là mệnh đề đúng?",
+          "options": [
+            "$P(1)$.",
+            "$P(2)$.",
+            "$P(4)$.",
+            "$P(5)$."
+          ],
+          "correct": 3,
+          "theory": "Thay lần lượt $x = 1, 2, 4, 5$ vào bất đẳng thức $x^2 - 5x + 4 > 0$ để kiểm tra.",
+          "solution": "Thay $x = 5$: $5^2 - 5\\cdot 5 + 4 = 4 > 0$ (đúng). Các giá trị $1, 2, 4$ cho vế trái lần lượt bằng $0, -2, 0$ (đều không lớn hơn $0$).<br><b>Chọn đáp án $P(5)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q2",
+          "text": "Cho hai tập hợp $A = (-\\infty; 2)$ và $B = [-3; 5]$. Tập hợp $A \\cup B$ bằng:",
+          "options": [
+            "$[-3; 2)$.",
+            "$(-\\infty; 5]$.",
+            "$(-\\infty; -3)$.",
+            "$(2; 5]$."
+          ],
+          "correct": 1,
+          "theory": "Hợp $A \\cup B$ gồm tất cả các phần tử thuộc $A$ hoặc thuộc $B$. Biểu diễn hai tập hợp trên trục số.",
+          "solution": "Biểu diễn trên trục số, hai miền $(-\\infty; 2)$ và $[-3; 5]$ giao nhau trên $[-3; 2)$ nên hợp lại thành $(-\\infty; 5]$.<br><b>Chọn đáp án $(-\\infty; 5]$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q3",
+          "text": "Cho tam giác $ABC$ có $BC = a$, $AC = b$, $AB = c$, nửa chu vi $p$, bán kính đường tròn ngoại tiếp $R$, bán kính đường tròn nội tiếp $r$ và diện tích $S$. Công thức nào sau đây đúng?",
+          "options": [
+            "$S = \\dfrac{pr}{2}$.",
+            "$S = 2pr$.",
+            "$S = pr$.",
+            "$S = \\dfrac{abc}{2R}$."
+          ],
+          "correct": 2,
+          "theory": "Nhắc lại các công thức tính diện tích tam giác: $S = pr = \\dfrac{abc}{4R}$.",
+          "solution": "Theo hệ thức lượng trong tam giác, diện tích tam giác được tính bởi công thức $S = pr$ (còn công thức theo $R$ là $S = \\dfrac{abc}{4R}$).<br><b>Chọn đáp án $S = pr$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q4",
+          "text": "Cho tam giác $ABC$ có $b = 8$, $c = 5$ và $\\widehat{A} = 60^{\\circ}$. Bán kính $R$ của đường tròn ngoại tiếp tam giác $ABC$ bằng:",
+          "options": [
+            "$\\dfrac{7\\sqrt{3}}{3}$.",
+            "$\\dfrac{14\\sqrt{3}}{3}$.",
+            "$7\\sqrt{3}$.",
+            "$\\dfrac{7}{2}$."
+          ],
+          "correct": 0,
+          "theory": "Dùng định lý côsin tính cạnh $a$, sau đó dùng định lý sin $R = \\dfrac{a}{2\\sin A}$.",
+          "solution": "Ta có $a^2 = b^2 + c^2 - 2bc\\cos A = 8^2 + 5^2 - 2\\cdot 8\\cdot 5\\cdot \\cos 60^{\\circ} = 64 + 25 - 40 = 49 \\Rightarrow a = 7$.<br>Suy ra $R = \\dfrac{a}{2\\sin 60^{\\circ}} = \\dfrac{7}{2\\cdot \\frac{\\sqrt{3}}{2}} = \\dfrac{7\\sqrt{3}}{3}$.<br><b>Chọn đáp án $\\dfrac{7\\sqrt{3}}{3}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q5",
+          "text": "Cho lục giác đều $ABCDEF$ tâm $O$. Có bao nhiêu vectơ có điểm đầu và điểm cuối là các đỉnh của lục giác đã cho và bằng vectơ $\\overrightarrow{OA}$?",
+          "options": [
+            "$1$.",
+            "$2$.",
+            "$3$.",
+            "$4$."
+          ],
+          "correct": 1,
+          "theory": "Hai vectơ bằng nhau khi chúng cùng hướng và có cùng độ dài. Chú ý điểm đầu và điểm cuối đều phải là các đỉnh của lục giác.",
+          "solution": "Các vectơ có điểm đầu và điểm cuối là đỉnh của lục giác đều $ABCDEF$ và bằng $\\overrightarrow{OA}$ gồm $\\overrightarrow{CB}$ và $\\overrightarrow{EF}$. Vậy có $2$ vectơ thỏa mãn.<br><b>Chọn đáp án $2$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q6",
+          "text": "Cho tam giác đều $ABC$ cạnh $a$. Độ dài của vectơ $\\overrightarrow{AB} + \\overrightarrow{AC}$ bằng:",
+          "options": [
+            "$2a$.",
+            "$\\dfrac{a\\sqrt{3}}{2}$.",
+            "$a\\sqrt{3}$.",
+            "$a\\sqrt{2}$."
+          ],
+          "correct": 2,
+          "theory": "Gọi $M$ là trung điểm $BC$, áp dụng quy tắc trung điểm $\\overrightarrow{AB} + \\overrightarrow{AC} = 2\\overrightarrow{AM}$.",
+          "solution": "Gọi $M$ là trung điểm của $BC$. Ta có $\\overrightarrow{AB} + \\overrightarrow{AC} = 2\\overrightarrow{AM} \\Rightarrow |\\overrightarrow{AB} + \\overrightarrow{AC}| = 2AM = 2\\cdot \\dfrac{a\\sqrt{3}}{2} = a\\sqrt{3}$.<br><b>Chọn đáp án $a\\sqrt{3}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q7",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho vectơ $\\vec{a} = -4\\vec{j}$ (với $\\vec{j}$ là vectơ đơn vị trên trục $Oy$). Tọa độ của vectơ $\\vec{a}$ là:",
+          "options": [
+            "$(-4; 0)$.",
+            "$(4; 0)$.",
+            "$(0; 4)$.",
+            "$(0; -4)$."
+          ],
+          "correct": 3,
+          "theory": "Vectơ $\\vec{a} = x\\vec{i} + y\\vec{j}$ có tọa độ là $(x; y)$.",
+          "solution": "Ta có $\\vec{a} = 0\\cdot \\vec{i} + (-4)\\vec{j} \\Rightarrow \\vec{a} = (0; -4)$.<br><b>Chọn đáp án $(0; -4)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q8",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho hai điểm $A(3; -5)$ và $B(-1; -2)$. Tọa độ của vectơ $\\overrightarrow{BA}$ là:",
+          "options": [
+            "$(-4; 3)$.",
+            "$(4; -3)$.",
+            "$(2; -7)$.",
+            "$\\left(1; -\\dfrac{7}{2}\\right)$."
+          ],
+          "correct": 1,
+          "theory": "Tọa độ vectơ $\\overrightarrow{BA} = (x_A - x_B;\\ y_A - y_B)$ (lấy tọa độ điểm cuối trừ điểm đầu).",
+          "solution": "Ta có $\\overrightarrow{BA} = (3 - (-1);\\ -5 - (-2)) = (4; -3)$.<br><b>Chọn đáp án $(4; -3)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q9",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho tam giác $ABC$ có $A(1; 4)$, $B(-3; 2)$ và trọng tâm $G(0; 1)$. Tọa độ của đỉnh $C$ là:",
+          "options": [
+            "$(2; -3)$.",
+            "$(-2; 5)$.",
+            "$\\left(-\\dfrac{2}{3}; \\dfrac{7}{3}\\right)$.",
+            "$(2; 3)$."
+          ],
+          "correct": 0,
+          "theory": "Từ công thức trọng tâm $x_G = \\dfrac{x_A+x_B+x_C}{3}$, suy ra $x_C = 3x_G - x_A - x_B$ (tương tự cho $y_C$).",
+          "solution": "Ta có $x_C = 3\\cdot 0 - 1 - (-3) = 2$ và $y_C = 3\\cdot 1 - 4 - 2 = -3$. Vậy $C(2; -3)$.<br><b>Chọn đáp án $(2; -3)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q10",
+          "text": "Cho hai vectơ $\\vec{a}$ và $\\vec{b}$ thỏa mãn $|\\vec{a}| = 4$, $|\\vec{b}| = 5$ và tích vô hướng $\\vec{a} \\cdot \\vec{b} = -10$. Số đo góc giữa hai vectơ $\\vec{a}$ và $\\vec{b}$ bằng:",
+          "options": [
+            "$30^{\\circ}$.",
+            "$60^{\\circ}$.",
+            "$120^{\\circ}$.",
+            "$150^{\\circ}$."
+          ],
+          "correct": 2,
+          "theory": "Sử dụng công thức $\\cos(\\vec{a}, \\vec{b}) = \\dfrac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|}$.",
+          "solution": "Ta có $\\cos(\\vec{a}, \\vec{b}) = \\dfrac{-10}{4 \\cdot 5} = -\\dfrac{1}{2} \\Rightarrow (\\vec{a}, \\vec{b}) = 120^{\\circ}$.<br><b>Chọn đáp án $120^{\\circ}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q11",
+          "text": "Biết số đúng $\\bar{a}$ nằm trong đoạn $[24,32;\\ 24,48]$. Khi viết dưới dạng $\\bar{a} = a \\pm d$, khẳng định nào sau đây đúng?",
+          "options": [
+            "$\\bar{a} = 24,4 \\pm 0,16$.",
+            "$\\bar{a} = 24,4 \\pm 0,08$.",
+            "$\\bar{a} = 24,32 \\pm 0,16$.",
+            "$\\bar{a} = 24,48 \\pm 0,08$."
+          ],
+          "correct": 1,
+          "theory": "Với $\\bar{a} \\in [m; M]$, ta có $a = \\dfrac{m + M}{2}$ và độ chính xác $d = \\dfrac{M - m}{2}$.",
+          "solution": "Ta có $a = \\dfrac{24,32 + 24,48}{2} = 24,4$ và $d = \\dfrac{24,48 - 24,32}{2} = 0,08$. Vậy $\\bar{a} = 24,4 \\pm 0,08$.<br><b>Chọn đáp án $\\bar{a} = 24,4 \\pm 0,08$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q12",
+          "text": "Cho mẫu số liệu: $12;\\ 3;\\ 19;\\ 8;\\ 5;\\ 15;\\ 10$. Khoảng tứ phân vị của mẫu số liệu trên bằng:",
+          "options": [
+            "$16$.",
+            "$10$.",
+            "$5$.",
+            "$15$."
+          ],
+          "correct": 1,
+          "theory": "Sắp xếp mẫu theo thứ tự không giảm, tìm $Q_1, Q_3$ rồi tính khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$.",
+          "solution": "Sắp xếp mẫu theo thứ tự tăng dần ($n = 7$): $3;\\ 5;\\ 8;\\ 10;\\ 12;\\ 15;\\ 19$.<br>Trung vị $Q_2 = 10$; nửa dưới $\\{3; 5; 8\\} \\Rightarrow Q_1 = 5$; nửa trên $\\{12; 15; 19\\} \\Rightarrow Q_3 = 15$.<br>Khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1 = 15 - 5 = 10$.<br><b>Chọn đáp án $10$.</b>"
+        }
+      ]
+    },
+    {
+      "partKey": "p2",
+      "shortTitle": "Phần 2",
+      "title": "PHẦN II. Câu trắc nghiệm đúng sai (2,0 điểm)",
+      "subtitle": "Thí sinh trả lời từ câu 1 đến câu 2. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai.",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q1",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho tam giác $ABC$ có $A(-1; 5)$, $B(6; -2)$ và $C(7; 1)$. Xét tính đúng sai của các khẳng định sau:",
+          "statements": [
+            { "id": "a", "text": "a) Tọa độ của vectơ $\\overrightarrow{AB}$ là $(7; -7)$ và độ dài đoạn thẳng $AB$ bằng $7\\sqrt{2}$.", "correct": "T" },
+            { "id": "b", "text": "b) Tam giác $ABC$ là tam giác có ba góc đều nhọn.", "correct": "F" },
+            { "id": "c", "text": "c) Tích vô hướng $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 84$ và diện tích tam giác $ABC$ bằng $14$.", "correct": "T" },
+            { "id": "d", "text": "d) Gọi $I(a; b)$ và $R$ lần lượt là tâm và bán kính đường tròn ngoại tiếp tam giác $ABC$. Khi đó $2a - b = 3$ và $R = 5$.", "correct": "T" }
+          ],
+          "theory": "Tính tọa độ các vectơ $\\overrightarrow{AB}, \\overrightarrow{AC}, \\overrightarrow{CA}, \\overrightarrow{CB}$, xét dấu tích vô hướng để kiểm tra góc tù và giải hệ $IA^2 = IB^2 = IC^2$ tìm tâm $I$.",
+          "solution": "• a) <b>Đúng:</b> $\\overrightarrow{AB} = (6 - (-1);\\ -2 - 5) = (7; -7) \\Rightarrow AB = \\sqrt{7^2 + (-7)^2} = 7\\sqrt{2}$.<br>• b) <b>Sai:</b> Ta có $\\overrightarrow{CA} = (-8; 4)$ và $\\overrightarrow{CB} = (-1; -3) \\Rightarrow \\overrightarrow{CA}\\cdot\\overrightarrow{CB} = (-8)(-1) + 4(-3) = 8 - 12 = -4 < 0$, nên góc $C$ tù.<br>• c) <b>Đúng:</b> $\\overrightarrow{AC} = (8; -4) \\Rightarrow AC = 4\\sqrt{5}$. Ta có $\\overrightarrow{AB}\\cdot\\overrightarrow{AC} = 7\\cdot 8 + (-7)(-4) = 84 \\Rightarrow \\cos\\widehat{BAC} = \\dfrac{84}{7\\sqrt{2}\\cdot 4\\sqrt{5}} = \\dfrac{3}{\\sqrt{10}} \\Rightarrow \\sin\\widehat{BAC} = \\dfrac{1}{\\sqrt{10}}$. Diện tích $S_{\\triangle ABC} = \\dfrac{1}{2}\\cdot 7\\sqrt{2}\\cdot 4\\sqrt{5}\\cdot \\dfrac{1}{\\sqrt{10}} = 14$.<br>• d) <b>Đúng:</b> Từ $IA^2 = IB^2 \\Leftrightarrow (a+1)^2+(b-5)^2=(a-6)^2+(b+2)^2 \\Leftrightarrow a - b = 1$ và $IB^2 = IC^2 \\Leftrightarrow a + 3b = 5$. Giải hệ được $a = 2, b = 1 \\Rightarrow I(2; 1)$, nên $2a - b = 3$ và $R = IC = \\sqrt{(7-2)^2+(1-1)^2} = 5$."
+        },
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q2",
+          "text": "Số sản phẩm làm được mỗi ngày của một công nhân trong $11$ ngày làm việc được ghi lại như sau: $22;\\ 19;\\ 26;\\ 21;\\ 3;\\ 22;\\ 24;\\ 20;\\ 23;\\ 18;\\ 22$. Xét tính đúng sai của các khẳng định sau:",
+          "statements": [
+            { "id": "a", "text": "a) Khoảng biến thiên của mẫu số liệu trên là $23$ và mốt của mẫu số liệu là $22$.", "correct": "T" },
+            { "id": "b", "text": "b) Khoảng tứ phân vị của mẫu số liệu trên là $\\Delta_Q = 4$.", "correct": "T" },
+            { "id": "c", "text": "c) Số trung bình của mẫu số liệu bằng $21$ và số trung vị bằng $22$; vì mẫu có giá trị quá nhỏ làm sai lệch số trung bình nên số trung vị đại diện cho năng suất thông thường tốt hơn số trung bình.", "correct": "F" },
+            { "id": "d", "text": "d) Mẫu số liệu trên có đúng một giá trị bất thường là $3$.", "correct": "T" }
+          ],
+          "theory": "Sắp xếp mẫu theo thứ tự không giảm ($n = 11$), tính $R, M_o, \\bar{x}, Q_1, Q_2, Q_3, \\Delta_Q$ và kiểm tra giá trị bất thường ngoài đoạn $[Q_1 - 1,5\\Delta_Q;\\ Q_3 + 1,5\\Delta_Q]$.",
+          "solution": "Sắp xếp mẫu không giảm ($n=11$): $3;\\ 18;\\ 19;\\ 20;\\ 21;\\ 22;\\ 22;\\ 22;\\ 23;\\ 24;\\ 26$.<br>• a) <b>Đúng:</b> $R = 26 - 3 = 23$; giá trị $22$ xuất hiện $3$ lần (nhiều nhất) nên $M_o = 22$.<br>• b) <b>Đúng:</b> $Q_2 = x_6 = 22$; nửa dưới $\\{3; 18; 19; 20; 21\\} \\Rightarrow Q_1 = 19$; nửa trên $\\{22; 22; 23; 24; 26\\} \\Rightarrow Q_3 = 23$. Vậy $\\Delta_Q = 23 - 19 = 4$.<br>• c) <b>Sai:</b> Số trung bình $\\bar{x} = \\dfrac{3+18+19+20+21+22\\cdot 3+23+24+26}{11} = \\dfrac{220}{11} = 20 \\neq 21$.<br>• d) <b>Đúng:</b> Ngưỡng dưới $Q_1 - 1,5\\Delta_Q = 19 - 6 = 13$, ngưỡng trên $Q_3 + 1,5\\Delta_Q = 23 + 6 = 29$. Chỉ có duy nhất $3 \\notin [13; 29]$ là giá trị bất thường."
+        }
+      ]
+    },
+    {
+      "partKey": "p3",
+      "shortTitle": "Phần 3",
+      "title": "PHẦN III. Câu trắc nghiệm trả lời ngắn (2,0 điểm)",
+      "subtitle": "Thí sinh trả lời từ câu 1 đến câu 4. Mỗi câu trả lời đúng được 0,5 điểm.",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q1",
+          "text": "Từ đỉnh $S$ của một ngọn hải đăng cao $60\\text{ m}$ so với mực nước biển (chân hải đăng là $H$, coi $SH$ vuông góc với mặt phẳng nằm ngang của mặt biển), người ta nhìn thấy hai chiếc tàu đang neo đậu tại các vị trí $A$ và $B$ theo các hướng tạo với phương thẳng đứng $SH$ những góc tương ứng bằng $60^{\\circ}$ và $30^{\\circ}$. Biết $\\widehat{AHB} = 120^{\\circ}$, tính khoảng cách giữa hai chiếc tàu $A$ và $B$ (đơn vị: mét, làm tròn kết quả đến hàng phần mười).",
+          "correct": "124,9",
+          "placeholder": "VD: 124,9",
+          "theory": "Tính $HA = SH\\cdot\\tan 60^{\\circ}$ và $HB = SH\\cdot\\tan 30^{\\circ}$ trong hai tam giác vuông $SHA, SHB$, rồi áp dụng định lý côsin trong $\\triangle HAB$.",
+          "solution": "Trong $\\triangle SHA$ vuông tại $H$: $HA = SH\\cdot\\tan 60^{\\circ} = 60\\sqrt{3}$ (m).<br>Trong $\\triangle SHB$ vuông tại $H$: $HB = SH\\cdot\\tan 30^{\\circ} = 20\\sqrt{3}$ (m).<br>Áp dụng định lý côsin trong $\\triangle HAB$: $AB = \\sqrt{(60\\sqrt{3})^2 + (20\\sqrt{3})^2 - 2\\cdot 60\\sqrt{3}\\cdot 20\\sqrt{3}\\cdot\\cos 120^{\\circ}} = \\sqrt{15600} = 20\\sqrt{39} \\approx$ <b>124,9</b> (m)."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q2",
+          "text": "Cho tam giác $ABC$ có trọng tâm $G$. Gọi $K$ là điểm nằm trên cạnh $BC$ sao cho $KB = 3KC$ và điểm $D$ thỏa mãn $\\overrightarrow{AD} = x\\overrightarrow{AB}$. Tìm giá trị của $x$ để ba điểm $G, K, D$ thẳng hàng (kết quả viết dưới dạng số thập phân).",
+          "correct": "0,4",
+          "placeholder": "VD: 0,4",
+          "theory": "Biểu diễn các vectơ $\\overrightarrow{GK}$ và $\\overrightarrow{GD}$ theo hai vectơ gốc $\\overrightarrow{AB}, \\overrightarrow{AC}$ rồi dùng điều kiện cùng phương.",
+          "solution": "Ta có $\\overrightarrow{AG} = \\dfrac{1}{3}\\overrightarrow{AB} + \\dfrac{1}{3}\\overrightarrow{AC}$. Do $KB = 3KC$ và $K$ trên đoạn $BC$ nên $\\overrightarrow{AK} = \\overrightarrow{AB} + \\dfrac{3}{4}\\overrightarrow{BC} = \\dfrac{1}{4}\\overrightarrow{AB} + \\dfrac{3}{4}\\overrightarrow{AC}$.<br>Suy ra $\\overrightarrow{GK} = -\\dfrac{1}{12}\\overrightarrow{AB} + \\dfrac{5}{12}\\overrightarrow{AC}$ và $\\overrightarrow{GD} = \\left(x - \\dfrac{1}{3}\\right)\\overrightarrow{AB} - \\dfrac{1}{3}\\overrightarrow{AC}$.<br>Ba điểm $G, K, D$ thẳng hàng $\\Leftrightarrow \\dfrac{x - \\frac{1}{3}}{-\\frac{1}{12}} = \\dfrac{-\\frac{1}{3}}{\\frac{5}{12}} \\Leftrightarrow x - \\dfrac{1}{3} = \\dfrac{1}{15} \\Leftrightarrow x = \\dfrac{2}{5} =$ <b>0,4</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q3",
+          "text": "Một người kéo một chiếc thuyền dọc theo bờ kênh thẳng bằng một lực không đổi $\\vec{F}$ có độ lớn $250\\text{ N}$. Khi thuyền di chuyển thẳng được $40\\text{ m}$ thì công sinh bởi lực $\\vec{F}$ bằng $5000\\sqrt{3}\\text{ J}$. Tính góc tạo bởi phương của lực $\\vec{F}$ và hướng chuyển động của thuyền (đơn vị: độ).",
+          "correct": "30",
+          "placeholder": "Nhập số đo độ...",
+          "theory": "Áp dụng công thức tính công cơ học $A = F \\cdot d \\cdot \\cos\\alpha$.",
+          "solution": "Công sinh bởi lực $\\vec{F}$ là $A = F\\cdot d\\cdot \\cos\\alpha \\Leftrightarrow 5000\\sqrt{3} = 250 \\cdot 40 \\cdot \\cos\\alpha \\Leftrightarrow \\cos\\alpha = \\dfrac{\\sqrt{3}}{2} \\Rightarrow \\alpha =$ <b>30</b>$^{\\circ}$."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q4",
+          "text": "Kết quả đo chiều cao (đơn vị: cm) của các cây non trong một vườn ươm được thống kê trong bảng tần số sau (trong đó một ô bị mờ mực được kí hiệu là $x$, với $x \\in \\mathbb{N}^*$):<div class=\"table-scroll\"><table class=\"data-table\"><thead><tr><th>Chiều cao (cm)</th><th>12</th><th>14</th><th>15</th><th>16</th><th>18</th></tr></thead><tbody><tr><th>Số cây</th><td>3</td><td>5</td><td>$x$</td><td>4</td><td>2</td></tr></tbody></table></div>Biết chiều cao trung bình của tất cả các cây non trong vườn ươm đó là $14,8\\text{ cm}$, hãy tìm giá trị của $x$.",
+          "correct": "6",
+          "placeholder": "Nhập số nguyên dương...",
+          "theory": "Dùng công thức số trung bình cộng $\\bar{x} = \\dfrac{\\sum n_i x_i}{N}$ để lập phương trình bậc nhất theo $x$.",
+          "solution": "Từ công thức số trung bình: $\\dfrac{12\\cdot 3 + 14\\cdot 5 + 15x + 16\\cdot 4 + 18\\cdot 2}{3 + 5 + x + 4 + 2} = 14,8 \\Leftrightarrow \\dfrac{206 + 15x}{14 + x} = 14,8 \\Leftrightarrow 206 + 15x = 207,2 + 14,8x \\Leftrightarrow 0,2x = 1,2 \\Leftrightarrow x =$ <b>6</b>."
+        }
+      ]
+    },
+    {
+      "partKey": "p4",
+      "shortTitle": "Phần 4",
+      "title": "PHẦN IV. Tự luận quy đổi trả lời ngắn (3,0 điểm)",
+      "subtitle": "Trình bày lời giải ra giấy nháp rồi điền kết quả số cuối cùng vào ô đáp án để hệ thống chấm tự động (0,75 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q1",
+          "text": "Cho tam giác $ABC$ có $M, N, P$ lần lượt là trung điểm của các cạnh $BC, CA, AB$. Chứng minh ngoài giấy hai hệ thức sau:<br>a) Với điểm $O$ bất kì: $\\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC} = k\\left(\\overrightarrow{OM} + \\overrightarrow{ON} + \\overrightarrow{OP}\\right)$.<br>b) $\\left|\\overrightarrow{AM} + \\overrightarrow{BN} + \\overrightarrow{CP}\\right| = m$.<br>Hãy điền giá trị của tổng $k + m$ vào ô đáp án.",
+          "correct": "1",
+          "placeholder": "Nhập giá trị k + m...",
+          "theory": "Dùng quy tắc trung điểm $\\overrightarrow{OB} + \\overrightarrow{OC} = 2\\overrightarrow{OM}$, cộng 3 đẳng thức theo vế rồi áp dụng cho câu b).",
+          "solution": "• <b>a)</b> Vì $M$ là trung điểm $BC$ nên $\\overrightarrow{MB} + \\overrightarrow{MC} = \\vec{0} \\Rightarrow \\overrightarrow{OB} + \\overrightarrow{OC} = (\\overrightarrow{OM} + \\overrightarrow{MB}) + (\\overrightarrow{OM} + \\overrightarrow{MC}) = 2\\overrightarrow{OM}$.<br>Tương tự có $\\overrightarrow{OC} + \\overrightarrow{OA} = 2\\overrightarrow{ON}$ và $\\overrightarrow{OA} + \\overrightarrow{OB} = 2\\overrightarrow{OP}$.<br>Cộng ba đẳng thức theo vế rồi chia cho $2$ được $\\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC} = \\overrightarrow{OM} + \\overrightarrow{ON} + \\overrightarrow{OP} \\Rightarrow k = 1$.<br>• <b>b)</b> Áp dụng kết quả câu a) với điểm $O$ bất kì: $\\overrightarrow{AM} + \\overrightarrow{BN} + \\overrightarrow{CP} = (\\overrightarrow{OM} - \\overrightarrow{OA}) + (\\overrightarrow{ON} - \\overrightarrow{OB}) + (\\overrightarrow{OP} - \\overrightarrow{OC}) = \\vec{0} \\Rightarrow m = 0$.<br>Vậy $k + m = 1 + 0 =$ <b>1</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q2",
+          "text": "Hai tàu kéo cùng kéo một chiếc sà lan di chuyển thẳng dọc theo trục của một con kênh bằng hai dây cáp (nằm trong cùng mặt phẳng ngang) tạo với hướng chuyển động của sà lan các góc lần lượt là $30^{\\circ}$ và $45^{\\circ}$ về hai phía khác nhau của trục kênh. Biết lực kéo của tàu thứ nhất có độ lớn $F_1 = 4000\\text{ N}$ và hợp lực $\\vec{F} = \\vec{F_1} + \\vec{F_2}$ của hai tàu hướng đúng dọc theo hướng chuyển động của sà lan. Tính cường độ hợp lực $F$ (làm tròn kết quả đến hàng đơn vị theo đơn vị Niutơn).",
+          "correct": "5464",
+          "placeholder": "Nhập cường độ F (N)...",
+          "theory": "Dựng hình bình hành $OACB$ với $\\overrightarrow{OA} = \\vec{F_1}, \\overrightarrow{OB} = \\vec{F_2}, \\overrightarrow{OC} = \\vec{F}$, rồi áp dụng định lý sin trong tam giác $OAC$.",
+          "solution": "• Dựng hình bình hành $OACB$ với $\\overrightarrow{OA} = \\vec{F_1}$, $\\overrightarrow{OB} = \\vec{F_2}$, khi đó $\\overrightarrow{OC} = \\vec{F}$ nằm dọc theo trục kênh. Theo giả thiết, $\\widehat{AOC} = 30^{\\circ}$ và $\\widehat{BOC} = 45^{\\circ}$.<br>• Trong $\\triangle OAC$: $OB \\parallel AC \\Rightarrow \\widehat{OCA} = \\widehat{BOC} = 45^{\\circ}$, suy ra $\\widehat{OAC} = 180^{\\circ} - 30^{\\circ} - 45^{\\circ} = 105^{\\circ}$.<br>• Áp dụng định lý sin: $\\dfrac{AC}{\\sin 30^{\\circ}} = \\dfrac{OC}{\\sin 105^{\\circ}} = \\dfrac{OA}{\\sin 45^{\\circ}}$.<br>• Suy ra $F_2 = AC = \\dfrac{4000\\cdot\\sin 30^{\\circ}}{\\sin 45^{\\circ}} = 2000\\sqrt{2} \\approx 2828\\text{ N}$ và $F = OC = \\dfrac{4000\\cdot\\sin 105^{\\circ}}{\\sin 45^{\\circ}} = 2000(\\sqrt{3} + 1) \\approx$ <b>5464</b> N."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q3",
+          "text": "Trong mặt phẳng tọa độ $Oxy$, cho hai điểm $A(1; 3)$ và $B(4; -1)$. Gọi $C_1(x_1; y_1)$ và $C_2(x_2; y_2)$ là tất cả các điểm $C$ thỏa mãn tam giác $ABC$ vuông cân tại $B$. Tính tổng tất cả các tọa độ $S = x_1 + y_1 + x_2 + y_2$.",
+          "correct": "6",
+          "placeholder": "Nhập giá trị S...",
+          "theory": "Giải hệ điều kiện $\\overrightarrow{BA} \\cdot \\overrightarrow{BC} = 0$ và $BC = BA$ để tìm hai điểm $C_1, C_2$.",
+          "solution": "• Ta có $\\overrightarrow{BA} = (-3; 4) \\Rightarrow BA = \\sqrt{(-3)^2 + 4^2} = 5$. Gọi $C(x; y)$, ta có $\\overrightarrow{BC} = (x - 4;\\ y + 1)$.<br>• Tam giác $ABC$ vuông cân tại $B \\Leftrightarrow \\begin{cases} \\overrightarrow{BA}\\cdot\\overrightarrow{BC} = 0 \\\\ BC = BA \\end{cases} \\Leftrightarrow \\begin{cases} -3(x - 4) + 4(y + 1) = 0 \\\\ (x - 4)^2 + (y + 1)^2 = 25 \\end{cases}$.<br>• Thay $x - 4 = \\dfrac{4}{3}(y + 1)$ vào phương trình thứ hai: $\\dfrac{25}{9}(y + 1)^2 = 25 \\Leftrightarrow y + 1 = \\pm 3$.<br>• Với $y = 2 \\Rightarrow x = 8 \\Rightarrow C_1(8; 2)$; với $y = -4 \\Rightarrow x = 0 \\Rightarrow C_2(0; -4)$.<br>• Tổng $S = 8 + 2 + 0 + (-4) =$ <b>6</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q4",
+          "text": "Cho hình vuông $ABCD$ cạnh $a$. Gọi $M$ là trung điểm của cạnh $BC$ và $N$ là trung điểm của cạnh $CD$. Hãy phân tích $\\overrightarrow{AM}, \\overrightarrow{BN}$ theo $\\overrightarrow{AB}, \\overrightarrow{AD}$ để chứng minh $AM \\perp BN$, và tính giá trị $\\cos\\widehat{MAN}$ (viết kết quả dưới dạng số thập phân).",
+          "correct": "0,8",
+          "placeholder": "VD: 0,8",
+          "theory": "Biểu diễn $\\overrightarrow{AM} = \\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}$ và $\\overrightarrow{AN} = \\overrightarrow{AD} + \\dfrac{1}{2}\\overrightarrow{AB}$, sau đó tính $\\cos\\widehat{MAN} = \\dfrac{\\overrightarrow{AM}\\cdot\\overrightarrow{AN}}{AM\\cdot AN}$.",
+          "solution": "• <b>a)</b> $\\overrightarrow{AM} = \\overrightarrow{AB} + \\overrightarrow{BM} = \\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}$; $\\overrightarrow{BN} = \\overrightarrow{BC} + \\overrightarrow{CN} = \\overrightarrow{AD} - \\dfrac{1}{2}\\overrightarrow{AB}$.<br>Vì $ABCD$ là hình vuông cạnh $a$ nên $AB^2 = AD^2 = a^2$ và $\\overrightarrow{AB}\\cdot\\overrightarrow{AD} = 0$. Ta có $\\overrightarrow{AM}\\cdot\\overrightarrow{BN} = \\left(\\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}\\right)\\cdot\\left(\\overrightarrow{AD} - \\dfrac{1}{2}\\overrightarrow{AB}\\right) = -\\dfrac{1}{2}AB^2 + \\dfrac{1}{2}AD^2 = 0 \\Rightarrow AM \\perp BN$.<br>• <b>b)</b> $\\overrightarrow{AN} = \\overrightarrow{AD} + \\dfrac{1}{2}\\overrightarrow{AB} \\Rightarrow \\overrightarrow{AM}\\cdot\\overrightarrow{AN} = \\dfrac{1}{2}AB^2 + \\dfrac{1}{2}AD^2 = a^2$.<br>Do $AM = AN = \\sqrt{a^2 + \\dfrac{a^2}{4}} = \\dfrac{a\\sqrt{5}}{2}$, suy ra $\\cos\\widehat{MAN} = \\dfrac{\\overrightarrow{AM}\\cdot\\overrightarrow{AN}}{AM\\cdot AN} = \\dfrac{a^2}{\\frac{5a^2}{4}} = \\dfrac{4}{5} =$ <b>0,8</b>."
+        }
+      ]
+    }
+  ]
+}
