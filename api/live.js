@@ -36,8 +36,9 @@ export async function POST(request) {
         const lastViolation = String(body.lastViolation || '').slice(0, 180);
         const lastViolationAt = lastViolation ? (Number(body.lastViolationAt) || now) : 0;
         const submittedScore = body.submittedScore != null ? Number(body.submittedScore) : null;
+        const ackCommandId = String(body.ackCommandId || '').trim().slice(0, 80);
 
-        await sql`
+        const rows = await sql`
             INSERT INTO live_sessions (
                 session_key, username, student_name, student_class, grade,
                 exam_id, exam_title, device_id, status,
@@ -75,13 +76,25 @@ export async function POST(request) {
                 last_violation_at = CASE WHEN EXCLUDED.last_violation <> '' THEN EXCLUDED.last_violation_at ELSE live_sessions.last_violation_at END,
                 blur_active = EXCLUDED.blur_active,
                 last_seen_ms = EXCLUDED.last_seen_ms,
-                submitted_score = COALESCE(EXCLUDED.submitted_score, live_sessions.submitted_score)
+                submitted_score = COALESCE(EXCLUDED.submitted_score, live_sessions.submitted_score),
+                command_ack_id = CASE WHEN ${ackCommandId} <> '' THEN ${ackCommandId} ELSE live_sessions.command_ack_id END
+            RETURNING command_id, command_type, command_msg, command_at, command_ack_id
         `;
 
         if (blurActive || lastViolation) {
             metric('portal.live_heartbeat', 1, { subject: PORTAL_SUBJECT, status: 'violation' });
         }
-        return json({ ok: true, serverTime: now });
+        const row = rows && rows[0];
+        let pendingCmd = null;
+        if (row && row.command_id && row.command_id !== row.command_ack_id && row.command_type) {
+            pendingCmd = {
+                id: row.command_id,
+                type: row.command_type,
+                message: row.command_msg || '',
+                at: Number(row.command_at) || now
+            };
+        }
+        return json({ ok: true, serverTime: now, command: pendingCmd });
     } catch (err) {
         console.error('[api/live POST] error:', err);
         return json({ ok: false, error: 'Live heartbeat failed' }, 500);
@@ -143,7 +156,11 @@ export async function GET(request) {
                     lastViolationAt: Number(r.last_violation_at) || 0,
                     blurActive: !!r.blur_active,
                     lastSeenMs: Number(r.last_seen_ms) || 0,
-                    submittedScore: r.submitted_score != null ? Number(r.submitted_score) : null
+                    submittedScore: r.submitted_score != null ? Number(r.submitted_score) : null,
+                    lastCommandType: r.command_type || '',
+                    lastCommandMsg: r.command_msg || '',
+                    lastCommandAt: Number(r.command_at) || 0,
+                    lastCommandAcked: !!(r.command_id && r.command_id === r.command_ack_id)
                 };
             });
 
@@ -175,5 +192,46 @@ export async function DELETE(request) {
     } catch (err) {
         console.error('[api/live DELETE] error:', err);
         return json({ ok: false, error: 'Lỗi dọn phiên trực tuyến' }, 500);
+    }
+}
+
+
+/* PATCH /api/live — Giáo viên gửi lệnh trực tiếp tới học sinh (📢 Nhắc nhở / 🛑 Thu bài ngay) */
+export async function PATCH(request) {
+    try {
+        await ensureSchema();
+        const adminPassHeader = (request.headers.get('x-admin-pass') || '').trim();
+        const realPass = await getAdminPass();
+        if (!adminPassHeader || adminPassHeader !== realPass) {
+            return json({ ok: false, error: 'Sai mật khẩu quản trị!' }, 401);
+        }
+        const body = await request.json().catch(() => ({}));
+        const sessionKey = String(body.sessionKey || '').trim();
+        const commandType = body.commandType === 'force_submit' ? 'force_submit' : (body.commandType === 'warn' ? 'warn' : '');
+        const message = String(body.message || '').trim().slice(0, 240);
+        if (!sessionKey || !commandType) {
+            return json({ ok: false, error: 'Thiếu mã phiên học sinh hoặc loại lệnh.' }, 400);
+        }
+
+        const sql = getSql();
+        const now = Date.now();
+        const cmdId = `cmd_${now}_${Math.random().toString(36).slice(2, 6)}`;
+        const updated = await sql`
+            UPDATE live_sessions
+            SET command_id = ${cmdId},
+                command_type = ${commandType},
+                command_msg = ${message},
+                command_at = ${now}
+            WHERE session_key = ${sessionKey}
+            RETURNING session_key, student_name
+        `;
+        if (updated.length === 0) {
+            return json({ ok: false, error: 'Không tìm thấy phiên học sinh đang hoạt động.' }, 404);
+        }
+        metric('portal.live_heartbeat', 1, { subject: PORTAL_SUBJECT, status: 'cmd_' + commandType });
+        return json({ ok: true, commandId: cmdId, commandType, serverTime: now });
+    } catch (err) {
+        console.error('[api/live PATCH] error:', err);
+        return json({ ok: false, error: 'Lỗi gửi lệnh điều khiển từ xa' }, 500);
     }
 }

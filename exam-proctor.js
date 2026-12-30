@@ -38,6 +38,7 @@
     let liveHeartbeatTimer = null;
     let liveStartedAtMs = Date.now();
     let lastLiveSentAt = 0;
+    let lastHandledCommandId = "";
     let unfocusedStreak = 0;
     let baselineArea = 0;
     let splitResizeTimer = null;
@@ -59,9 +60,13 @@
         return Date.now() + offset;
     }
 
-    async function refreshOnlineConfigFromServer() {
+    function getPortalApiUrl() {
         const fromFile = (typeof window.PORTAL_ONLINE_API_URL === "string") ? window.PORTAL_ONLINE_API_URL.trim() : "";
-        const apiUrl = fromFile || (localStorage.getItem("toan11_online_api_url_v1") || "").trim();
+        return fromFile || (localStorage.getItem("toan11_online_api_url_v1") || "").trim();
+    }
+
+    async function refreshOnlineConfigFromServer() {
+        const apiUrl = getPortalApiUrl();
         if (!apiUrl) return false;
         try {
             const resp = await fetch(apiUrl + "?action=getPublicConfig");
@@ -628,6 +633,61 @@
     }
 
 
+
+    function playStudentAlertTone() {
+        try {
+            if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = 780;
+            gain.gain.value = 0.09;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.22);
+        } catch (e) {}
+    }
+
+    function handleRemoteTeacherCommand(cmd) {
+        if (!cmd || !cmd.id || !cmd.type || !bridge) return;
+        const st = bridge.getState ? bridge.getState() : {};
+        if (st.submitted || bridge.isTeacherPreview()) return;
+        const pr = ensureProctorState();
+        if (cmd.id === lastHandledCommandId || cmd.id === pr.lastHandledCmdId) return;
+
+        lastHandledCommandId = cmd.id;
+        pr.lastHandledCmdId = cmd.id;
+        bridge.saveState();
+        sendLiveHeartbeat({ urgent: true, ackCommandId: cmd.id });
+
+        const msgText = String(cmd.message || "").trim();
+        if (cmd.type === "warn") {
+            playStudentAlertTone();
+            const detail = "Nhắc nhở từ giáo viên: " + (msgText || "Hãy tập trung làm bài, không rời khỏi màn hình!");
+            pr.logs.push({ at: nowTimeLabel(), ts: Date.now(), type: "teacher_warn", detail });
+            if (pr.logs.length > 60) pr.logs = pr.logs.slice(-60);
+            bridge.saveState();
+            const safeMsg = detail.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            showWarningModal("📢 Nhắc nhở trực tiếp từ giáo viên", `<strong style="font-size:15px;">${safeMsg}</strong><br><br>Giáo viên đang theo dõi trực tiếp phòng thi. Em vui lòng chấp hành nghiêm túc quy định!`, false);
+        } else if (cmd.type === "force_submit") {
+            playStudentAlertTone();
+            const reason = "Giáo viên thu bài trực tiếp từ xa" + (msgText ? ": " + msgText : "");
+            pr.autoSubmitted = true;
+            pr.autoReason = reason;
+            pr.logs.push({ at: nowTimeLabel(), ts: Date.now(), type: "auto_submit", detail: reason });
+            bridge.saveState();
+            isSplitScreen = false;
+            setBlurShield(false);
+            const warnOv = document.getElementById("proctor-warn-overlay");
+            if (warnOv) warnOv.classList.remove("open");
+            bridge.forceAutoSubmit(reason);
+        }
+    }
+
     function sendLiveHeartbeat(extra) {
         try {
             if (!bridge || bridge.isTeacherPreview()) return;
@@ -663,13 +723,18 @@
                 lastViolationAt: (extra && extra.lastViolation) ? now : 0,
                 blurActive: document.body.classList.contains("proctor-blur-shield") && !st.submitted,
                 startedAtMs: liveStartedAtMs,
-                submittedScore: (extra && extra.submittedScore != null) ? extra.submittedScore : null
+                submittedScore: (extra && extra.submittedScore != null) ? extra.submittedScore : null,
+                ackCommandId: (extra && extra.ackCommandId) ? String(extra.ackCommandId) : ""
             };
             fetch("/api/live", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
                 keepalive: true
+            }).then(r => r.ok ? r.json() : null).then(data => {
+                if (data && data.ok && data.command) {
+                    handleRemoteTeacherCommand(data.command);
+                }
             }).catch(() => {});
         } catch (e) {}
     }
@@ -1196,7 +1261,7 @@
         sendLiveHeartbeat({ urgent: true });
         liveHeartbeatTimer = setInterval(() => {
             if (bridge && !bridge.getState().submitted) sendLiveHeartbeat();
-        }, 6000);
+        }, 4000);
     }
 
     window.ExamProctor = {

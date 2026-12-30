@@ -118,6 +118,22 @@ export async function ensureSchema() {
             )
         `;
         await sql`CREATE INDEX IF NOT EXISTS idx_live_last_seen ON live_sessions (last_seen_ms DESC)`;
+        await sql`ALTER TABLE live_sessions ADD COLUMN IF NOT EXISTS command_id TEXT NOT NULL DEFAULT ''`;
+        await sql`ALTER TABLE live_sessions ADD COLUMN IF NOT EXISTS command_type TEXT NOT NULL DEFAULT ''`;
+        await sql`ALTER TABLE live_sessions ADD COLUMN IF NOT EXISTS command_msg TEXT NOT NULL DEFAULT ''`;
+        await sql`ALTER TABLE live_sessions ADD COLUMN IF NOT EXISTS command_at BIGINT NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE live_sessions ADD COLUMN IF NOT EXISTS command_ack_id TEXT NOT NULL DEFAULT ''`;
+        await sql`
+            CREATE TABLE IF NOT EXISTS exams (
+                id TEXT PRIMARY KEY,
+                grade TEXT NOT NULL DEFAULT '11',
+                code TEXT NOT NULL DEFAULT 'ĐỀ MỚI',
+                title TEXT NOT NULL,
+                duration_min INT NOT NULL DEFAULT 50,
+                exam_json JSONB NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        `;
 
         await sql`
             INSERT INTO portal_kv (key, value)

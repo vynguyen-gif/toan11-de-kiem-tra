@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Trị Giáo Viên — Toán THPT (Cô Mộng)</title>
     <script src="shared-config.js"></script>
+    <script src="admin-studio.js?v=1"></script>
     <script>
         window.MathJax = {
             tex: {
@@ -824,7 +825,8 @@
                     <div class="toolbar-row" style="margin-bottom:8px;">
                         <h2 style="margin:0;">📚 Danh sách đề thi (<span id="exam-list-grade-lbl">Khối 11</span>)</h2>
                         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-sm" id="btn-pull-sheets-cfg" onclick="pullConfigFromSheets(false)" title="Tải lại trạng thái mở/khóa thật từ Google Sheets">🔄 Đồng bộ Sheets</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="ExamStudio.openNew()" title="Tự soạn hoặc nạp file Word (.docx) / dán đề, lưu trực tiếp vào hệ thống">📝 Soạn / Nhập đề mới</button>
+                            <button type="button" class="btn btn-sm" id="btn-pull-sheets-cfg" onclick="pullConfigFromSheets(false)" title="Tải lại trạng thái mở/khóa thật từ máy chủ">🔄 Đồng bộ</button>
                             <button type="button" class="btn btn-sm" id="btn-restore-default-exams" onclick="restoreDefaultExams()" style="display:none;" title="Khôi phục lại các đề mẫu bị xóa (không ảnh hưởng đề cô tự thêm)">↺ Khôi phục đề mẫu</button>
                             <select id="exam-list-grade-filter" class="form-select" style="width:auto; min-width:140px; padding:5px 9px; font-size:12.5px;" onchange="renderExamList()">
                                 <option value="active">Chỉ khối đang chọn</option>
@@ -2074,6 +2076,7 @@
                         <td>
                             <div style="display:flex; gap:5px; flex-wrap:wrap;">
                                 <button type="button" class="btn btn-sm" data-toggle-exam="${escapeHtml(ex.id)}" onclick="toggleExamEnabled('${escapeHtml(ex.id)}')">${ex.enabled !== false ? "🔒 Khóa" : "🔓 Mở"}</button>
+                                ${isJsonExam ? `<button type="button" class="btn btn-sm" onclick="ExamStudio.openEdit('${escapeHtml(ex.id)}')" title="Sửa trực tiếp nội dung câu hỏi & đáp án">✏️ Sửa</button>` : ""}
                                 <a href="${escapeHtml(ex.file)}" target="_blank" class="btn btn-sm">👁 Xem</a>
                                 ${isJsonExam ? `<button type="button" class="btn btn-sm" onclick="jumpToAnswerKey('${escapeHtml(ex.id)}')">🔑 Đáp án</button>` : ""}
                                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteExamItem('${escapeHtml(ex.id)}')" title="Xóa đề khỏi danh sách cổng học sinh">🗑 Xóa</button>
@@ -2154,6 +2157,18 @@
         cfg.exams.splice(idx, 1);
         saveConfigLocal(cfg);
         renderExamList();
+        if (getApiUrl().startsWith("/api/")) {
+            try {
+                const res = await callGasPost({ action: "adminDeleteExam", adminPass: getSessionAdminPass(), id: ex.id, config: cfg });
+                if (res && res.ok) {
+                    if (res.config) saveConfigLocal(res.config);
+                    delete EXAM_JSON_CACHE[ex.id];
+                    renderExamList();
+                    showToast(`🗑 Đã xóa ${ex.code} (Khối ${g}) khỏi hệ thống!`);
+                    return;
+                }
+            } catch (e) {}
+        }
         const ok = await saveConfigEverywhere(cfg, `🗑 Đã xóa ${ex.code} (Khối ${g}) & đồng bộ lên Google Sheets!`);
         if (!ok) await pullConfigFromSheets(true);
     }
@@ -2387,12 +2402,13 @@
                 <tr>
                     <td>${idx + 1}</td>
                     <td><code><strong>${escapeHtml(s.username)}</strong></code></td>
-                    <td><strong>${escapeHtml(s.name)}</strong></td>
+                    <td><button type="button" class="stu-link-btn" onclick="StudentReportCard.open('${escapeHtml(s.username)}')" title="Xem biểu đồ tiến bộ & phiếu báo điểm gửi Zalo">${escapeHtml(s.name)}</button></td>
                     <td><span class="pill pill-k${g}" style="margin-right:5px;">K${g}</span>${escapeHtml(s.className || "—")}</td>
                     <td>${devCell}</td>
                     <td><span class="pill ${s.active !== false ? "pill-on" : "pill-off"}">${s.active !== false ? "Đang mở" : "Đã khóa"}</span></td>
                     <td>
                         <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-sm" onclick="StudentReportCard.open('${escapeHtml(s.username)}')" title="Xem biểu đồ tiến bộ & tạo phiếu báo điểm gửi Zalo">📈 Hồ sơ</button>
                             ${hasDev ? `<button type="button" class="btn btn-sm" onclick="unbindStudentDevice(${realIdx})" title="Cho phép học sinh đăng nhập lại trên thiết bị mới">🔓 Gỡ thiết bị</button>` : ""}
                             <button type="button" class="btn btn-sm" onclick="toggleStudentActive(${realIdx})">${s.active !== false ? "🔒 Khóa" : "🔓 Mở"}</button>
                             <button type="button" class="btn btn-danger btn-sm" onclick="deleteStudent(${realIdx})">✕</button>
@@ -2665,6 +2681,7 @@
                         <td>
                             <div style="display:flex; gap:5px; flex-wrap:nowrap;">
                                 <button type="button" class="btn btn-sm" onclick="openSubmissionDetail('${escapeHtml(s.id)}')" title="Xem chi tiết từng câu & nhật ký">🔍 Xem bài</button>
+                                <button type="button" class="btn btn-sm" onclick="StudentReportCard.open('${escapeHtml(s.studentUsername || "")}')" title="Xem biểu đồ tiến bộ & phiếu báo điểm gửi Zalo">📈 Hồ sơ</button>
                                 <button type="button" class="btn btn-sm" onclick="grantRetryForStudent('${escapeHtml(s.studentUsername || "")}', '${escapeHtml(s.examId || "")}')" title="Cấp thêm 1 lượt làm lại cho học sinh này">🔄 Làm lại</button>
                                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteSubmission('${escapeHtml(s.id)}')" title="Xóa bản ghi">✕</button>
                             </div>
@@ -3257,6 +3274,7 @@
                         <div class="live-prog-bar"><div class="live-prog-fill" style="width:${pct}%;"></div></div>
                         <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(x.examTitle || x.examId)}</div>
                         ${alertBlock}
+                        ${typeof LiveCommander !== "undefined" ? LiveCommander.renderCardControls(x) : ""}
                     </div>
                 `;
             }).join("")}</div>`;

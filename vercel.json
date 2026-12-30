@@ -19,7 +19,7 @@
       ]
     },
     {
-      "source": "/(exam-proctor|submission-sync|diagrams)\\.js",
+      "source": "/(exam-proctor|submission-sync|diagrams|admin-studio)\\.js",
       "headers": [
         {
           "key": "Cache-Control",

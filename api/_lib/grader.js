@@ -1,10 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { getSql, ensureSchema } from './db.js';
 
 const EXAMS_DIR = path.join(process.cwd(), 'api', '_exams');
 const _examCache = new Map();
 
-export function loadPrivateExam(examId) {
+export function clearExamCache(examId) {
+    if (examId) _examCache.delete(String(examId).trim());
+    else _examCache.clear();
+}
+
+export function loadPrivateExamFromFile(examId) {
     const safeId = String(examId || '').trim();
     if (!/^[a-zA-Z0-9_-]+$/.test(safeId)) return null;
     if (_examCache.has(safeId)) return _examCache.get(safeId);
@@ -14,6 +20,28 @@ export function loadPrivateExam(examId) {
     const parsed = JSON.parse(raw);
     _examCache.set(safeId, parsed);
     return parsed;
+}
+
+export function loadPrivateExam(examId) {
+    return loadPrivateExamFromFile(examId);
+}
+
+export async function loadPrivateExamAsync(examId) {
+    const safeId = String(examId || '').trim();
+    if (!/^[a-zA-Z0-9_-]+$/.test(safeId)) return null;
+    try {
+        await ensureSchema();
+        const sql = getSql();
+        const rows = await sql`SELECT exam_json FROM exams WHERE id = ${safeId} LIMIT 1`;
+        if (rows.length > 0 && rows[0].exam_json) {
+            return typeof rows[0].exam_json === 'string'
+                ? JSON.parse(rows[0].exam_json)
+                : rows[0].exam_json;
+        }
+    } catch (e) {
+        // Fallback sang file tĩnh khi chạy unit test offline không có DATABASE_URL
+    }
+    return loadPrivateExamFromFile(safeId);
 }
 
 export function parseNumericAnswer(raw) {
@@ -70,16 +98,25 @@ export function evaluateCanonicalQuestion(q, ans, tfMode) {
         const rawUser = (ans === null || ans === undefined) ? '' : String(ans).trim();
         const isEmpty = rawUser === '';
         const userNum = parseNumericAnswer(rawUser);
-        const candidates = [q.correct, ...(Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : [])]
-            .filter(v => v !== null && v !== undefined && String(v).trim() !== '');
+        const candidates = [
+            q.correct,
+            ...(Array.isArray(q.accepted) ? q.accepted : []),
+            ...(Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : [])
+        ].filter(v => v !== null && v !== undefined && String(v).trim() !== '');
+        const tol = (typeof q.tolerance === 'number' && q.tolerance > 0) ? q.tolerance : 1e-9;
         let isCorrect = false;
-        for (const cand of candidates) {
-            const expNum = parseNumericAnswer(cand);
-            if (userNum !== null && expNum !== null) {
-                if (Math.abs(userNum - expNum) < 1e-9) { isCorrect = true; break; }
-            } else if (!isEmpty && rawUser.toLowerCase() === String(cand).trim().toLowerCase()) {
-                isCorrect = true;
-                break;
+        if (userNum !== null && typeof q.numeric === 'number' && Number.isFinite(q.numeric)) {
+            if (Math.abs(userNum - q.numeric) <= tol) isCorrect = true;
+        }
+        if (!isCorrect) {
+            for (const cand of candidates) {
+                const expNum = parseNumericAnswer(cand);
+                if (userNum !== null && expNum !== null) {
+                    if (Math.abs(userNum - expNum) <= tol) { isCorrect = true; break; }
+                } else if (!isEmpty && rawUser.toLowerCase() === String(cand).trim().toLowerCase()) {
+                    isCorrect = true;
+                    break;
+                }
             }
         }
         return {
@@ -101,7 +138,10 @@ export function stripAnswersForStudent(exam, { allowHints = false, includeSoluti
             const out = { ...q };
             if (!includeSolutions) {
                 delete out.correct;
+                delete out.accepted;
                 delete out.acceptedAnswers;
+                delete out.numeric;
+                delete out.tolerance;
                 delete out.solution;
                 if (!allowHints) delete out.theory;
                 if (out.type === 'tf' && Array.isArray(out.statements)) {
@@ -130,7 +170,9 @@ export function buildSolutionsPack(exam) {
                 (q.statements || []).forEach(st => { entry.statements[st.id] = st.correct; });
             } else if (q.type === 'short') {
                 entry.correct = q.correct;
-                entry.acceptedAnswers = Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : [q.correct];
+                const acc = Array.isArray(q.accepted) ? q.accepted : (Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : [q.correct]);
+                entry.accepted = acc;
+                entry.acceptedAnswers = acc;
             }
             pack[q.id] = entry;
         });

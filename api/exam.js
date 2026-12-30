@@ -8,7 +8,7 @@ import {
     getEffectiveGradeConfig,
     normalizeLoginUsername
 } from './_lib/db.js';
-import { loadPrivateExam, stripAnswersForStudent, buildSolutionsPack } from './_lib/grader.js';
+import { loadPrivateExamAsync, stripAnswersForStudent, buildSolutionsPack } from './_lib/grader.js';
 
 function json(data, status = 200) {
     return Response.json(data, {
@@ -28,7 +28,7 @@ export async function GET(request) {
         const devId = (url.searchParams.get('deviceId') || '').trim();
         const adminPassHeader = (request.headers.get('x-admin-pass') || '').trim();
 
-        const exam = loadPrivateExam(examId);
+        const exam = await loadPrivateExamAsync(examId);
         if (!exam) {
             metric('portal.exam_delivered', 1, { subject: PORTAL_SUBJECT, outcome: 'not_found' });
             return json({ ok: false, error: 'Không tìm thấy đề thi: ' + examId }, 404);

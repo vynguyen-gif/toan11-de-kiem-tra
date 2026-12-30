@@ -15,7 +15,8 @@ import {
     mirrorToGoogleSheets
 } from './_lib/db.js';
 import {
-    loadPrivateExam,
+    loadPrivateExamAsync,
+    clearExamCache,
     gradeExamSubmission,
     gradeSingleQuestion,
     buildSolutionsPack
@@ -153,7 +154,7 @@ export async function POST(request) {
             const examId = String(body.examId || '').trim();
             const qid = String(body.qid || '').trim();
             const tfMode = String(body.tfMode || 'moet');
-            const exam = loadPrivateExam(examId);
+            const exam = await loadPrivateExamAsync(examId);
             if (!exam) return json({ ok: false, error: 'Không tìm thấy đề thi.' }, 404);
             const portalCfg = await getPortalConfig();
             const eff = getEffectiveGradeConfig(portalCfg, examId, exam.grade);
@@ -195,7 +196,7 @@ export async function POST(request) {
             const subId = String(sub.id || `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
             const existingById = await sql`SELECT * FROM submissions WHERE id = ${subId} LIMIT 1`;
             const portalCfg = await getPortalConfig();
-            const exam = loadPrivateExam(examId);
+            const exam = await loadPrivateExamAsync(examId);
             const eff = getEffectiveGradeConfig(portalCfg, examId, exam && exam.grade);
             const hideAns = !!eff.proctoring.hideAnswersAfterSubmit;
             const hideScore = !!(hideAns && eff.proctoring.hideScoreAfterSubmit);
@@ -386,6 +387,112 @@ export async function POST(request) {
                 submissions: subRows.map(mapSubmissionRow),
                 activeLiveCount: liveRows[0]?.cnt || 0
             });
+        }
+
+
+        /* Tạo mới hoặc chỉnh sửa nội dung đề thi trực tiếp trong Neon Postgres (không cần GitHub/redeploy) */
+        if (action === 'adminSaveExam') {
+            const rawExam = body.exam;
+            if (!rawExam || typeof rawExam !== 'object' || !Array.isArray(rawExam.parts) || rawExam.parts.length === 0) {
+                return json({ ok: false, error: 'Dữ liệu đề thi không hợp lệ (thiếu danh sách phần/câu hỏi).' }, 400);
+            }
+            const safeId = String(rawExam.id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!safeId) return json({ ok: false, error: 'Mã ID đề thi không hợp lệ (chỉ dùng chữ không dấu, số, gạch ngang).' }, 400);
+
+            const grade = (rawExam.grade === '10' || rawExam.grade === '12') ? rawExam.grade : '11';
+            const code = String(rawExam.code || safeId.toUpperCase()).trim();
+            const title = String(rawExam.title || rawExam.examTitle || code).trim();
+            const durationMin = Math.max(5, Math.min(240, Number(rawExam.durationMin) || 50));
+
+            let qCount = 0;
+            let totalPoints = 0;
+            let hasDiagrams = false;
+            rawExam.parts.forEach(pt => {
+                (pt.questions || []).forEach(q => {
+                    qCount++;
+                    totalPoints += Number(q.points) || 0;
+                    if (q.diagramId) hasDiagrams = true;
+                });
+            });
+            if (qCount === 0) return json({ ok: false, error: 'Đề thi phải có ít nhất 1 câu hỏi.' }, 400);
+
+            const normalizedExam = Object.assign({}, rawExam, {
+                id: safeId,
+                grade,
+                code,
+                pageTitle: rawExam.pageTitle || title.toUpperCase(),
+                examTitle: rawExam.examTitle || title,
+                badge: rawExam.badge || `Khối ${grade} • ${code}`,
+                heading: rawExam.heading || title.toUpperCase(),
+                storageKey: rawExam.storageKey || `${PORTAL_SUBJECT}_k${grade}_${safeId}_v1`,
+                durationMin,
+                hasDiagrams
+            });
+
+            await sql`
+                INSERT INTO exams (id, grade, code, title, duration_min, exam_json, updated_at)
+                VALUES (${safeId}, ${grade}, ${code}, ${title}, ${durationMin}, ${JSON.stringify(normalizedExam)}::jsonb, NOW())
+                ON CONFLICT (id) DO UPDATE SET
+                    grade = EXCLUDED.grade,
+                    code = EXCLUDED.code,
+                    title = EXCLUDED.title,
+                    duration_min = EXCLUDED.duration_min,
+                    exam_json = EXCLUDED.exam_json,
+                    updated_at = NOW()
+            `;
+            clearExamCache(safeId);
+
+            // Tự động đồng bộ mục đề vào portalConfig.exams
+            let cfg = (body.config && typeof body.config === 'object') ? body.config : (await getPortalConfig());
+            if (cfg && Array.isArray(cfg.exams)) {
+                const accent = grade === '10' ? 'emerald' : (grade === '12' ? 'indigo' : 'blue');
+                const metaEntry = {
+                    id: safeId,
+                    grade,
+                    code,
+                    title,
+                    description: String(rawExam.description || `${qCount} câu • ${Math.round(totalPoints * 100) / 100} điểm • ${durationMin} phút (tạo trực tiếp trên hệ thống)`),
+                    file: `exam.html?id=${safeId}`,
+                    storageKey: normalizedExam.storageKey,
+                    questionsCount: qCount,
+                    hasDiagrams,
+                    enabled: rawExam.enabled !== false,
+                    accent,
+                    storedInDb: true
+                };
+                const existingIdx = cfg.exams.findIndex(e => e && e.id === safeId);
+                if (existingIdx >= 0) {
+                    metaEntry.enabled = cfg.exams[existingIdx].enabled !== false;
+                    cfg.exams[existingIdx] = Object.assign({}, cfg.exams[existingIdx], metaEntry);
+                } else {
+                    cfg.exams.unshift(metaEntry);
+                }
+                await setKvValue('portalConfig', JSON.stringify(cfg));
+                waitUntil(mirrorToGoogleSheets({ action: 'adminSaveConfig', adminPass, config: cfg }));
+            }
+
+            return json({
+                ok: true,
+                id: safeId,
+                questionsCount: qCount,
+                totalPoints: Math.round(totalPoints * 100) / 100,
+                config: cfg,
+                serverTime: Date.now()
+            });
+        }
+
+        if (action === 'adminDeleteExam') {
+            const safeId = String(body.id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!safeId) return json({ ok: false, error: 'Thiếu mã đề cần xóa.' }, 400);
+            await sql`DELETE FROM exams WHERE id = ${safeId}`;
+            clearExamCache(safeId);
+            const cfg = (body.config && typeof body.config === 'object') ? body.config : (await getPortalConfig());
+            if (cfg && Array.isArray(cfg.exams)) {
+                cfg.exams = cfg.exams.filter(e => e && e.id !== safeId);
+                await setKvValue('portalConfig', JSON.stringify(cfg));
+                waitUntil(mirrorToGoogleSheets({ action: 'adminSaveConfig', adminPass, config: cfg }));
+            }
+            return json({ ok: true, id: safeId, config: cfg, serverTime: Date.now() });
         }
 
         if (action === 'adminSaveConfig') {
