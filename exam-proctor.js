@@ -29,9 +29,15 @@
 
     let bridge = null;
     let isAway = false;
+    let isSplitScreen = false;
     let awayStartTs = 0;
     let lastLeaveTs = 0;
+    let lastSplitWarnTs = 0;
     let scheduleTicker = null;
+    let focusWatchdog = null;
+    let unfocusedStreak = 0;
+    let baselineArea = 0;
+    let splitResizeTimer = null;
     let eventsBound = false;
     let warningPendingMsg = "";
 
@@ -313,6 +319,40 @@
                 grid-template-columns: 1fr !important;
                 max-width: 720px;
             }
+
+            /* Màn chắn làm mờ tức thì khi phát hiện mất tiêu điểm / lớp phủ AI / chia đôi màn hình */
+            body.proctor-blur-shield main,
+            body.proctor-blur-shield #sidebar {
+                filter: blur(20px) !important;
+                opacity: 0.12 !important;
+                pointer-events: none !important;
+                user-select: none !important;
+            }
+            .proctor-shield-banner {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 470;
+                background: rgba(15, 23, 42, 0.78);
+                backdrop-filter: blur(12px);
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                text-align: center;
+            }
+            body.proctor-blur-shield .proctor-shield-banner { display: flex; }
+            .proctor-shield-box {
+                background: #0f172a;
+                color: #f8fafc;
+                border: 2px solid #ef4444;
+                border-radius: 14px;
+                max-width: 400px;
+                width: 100%;
+                padding: 22px 20px;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            }
+            .proctor-shield-box h3 { margin: 8px 0 6px; font-size: 17px; color: #fca5a5; }
+            .proctor-shield-box p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
         `;
         document.head.appendChild(style);
     }
@@ -338,6 +378,17 @@
             ov.className = "proctor-overlay";
             ov.innerHTML = `<div class="proctor-card" id="proctor-warn-card"></div>`;
             document.body.appendChild(ov);
+        }
+        if (!document.getElementById("proctor-shield-banner")) {
+            const sh = document.createElement("div");
+            sh.id = "proctor-shield-banner";
+            sh.className = "proctor-shield-banner";
+            sh.innerHTML = `<div class="proctor-shield-box">
+                <div style="font-size:34px;">🛡️</div>
+                <h3 id="proctor-shield-title">Đề thi đang được che bảo vệ</h3>
+                <p id="proctor-shield-desc">Hệ thống phát hiện màn hình mất tiêu điểm (lớp phủ AI / cửa sổ nổi / chia đôi màn hình). Hãy quay lại màn hình làm bài ngay!</p>
+            </div>`;
+            document.body.appendChild(sh);
         }
         const topLeft = document.querySelector(".topbar-left");
         if (topLeft && !document.getElementById("proctor-pill")) {
@@ -464,8 +515,8 @@
         const rules = [];
         if (p.detectTabSwitch !== false) {
             rules.push(p.maxTabLeaves > 0
-                ? `Không chuyển tab hoặc thoát ứng dụng — vượt quá <strong>${p.maxTabLeaves} lần</strong> hệ thống sẽ <strong>tự động thu bài</strong>.`
-                : `Mọi lần chuyển tab hoặc rời màn hình đều được ghi vào nhật ký gửi giáo viên.`);
+                ? `Không chuyển tab, không gọi trợ lý AI (Gemini), cửa sổ nổi hay chia đôi màn hình — vượt quá <strong>${p.maxTabLeaves} lần</strong> sẽ <strong>tự động thu bài</strong>.`
+                : `Mọi lần chuyển tab, mở lớp phủ AI hoặc rời màn hình đều được ghi nhật ký gửi giáo viên.`);
         }
         if (needFs) rules.push(`Bài thi mở ở chế độ <strong>Toàn màn hình</strong> — nhấn Esc thoát sẽ tính 1 lần vi phạm.`);
         if (p.blockCopyAndShortcuts !== false) rules.push(`Khóa sao chép đề, chuột phải và phím tắt chụp/soi mã.`);
@@ -492,10 +543,12 @@
         if (beginBtn) {
             beginBtn.onclick = () => {
                 pr.started = true;
+                captureBaselineViewport();
                 bridge.saveState();
                 ov.classList.remove("open");
                 if (needFs) requestFullscreenSafe();
                 bridge.pauseTimerForGate(false);
+                setTimeout(checkSplitScreenViolation, 600);
             };
         }
         return true;
@@ -544,6 +597,8 @@
             pr.autoReason = reason;
             pr.logs.push({ at: nowTimeLabel(), ts: Date.now(), type: "auto_submit", detail: reason });
             bridge.saveState();
+            isSplitScreen = false;
+            setBlurShield(false);
             const warnOv = document.getElementById("proctor-warn-overlay");
             if (warnOv) warnOv.classList.remove("open");
             bridge.forceAutoSubmit(reason);
@@ -559,12 +614,97 @@
         showWarningModal(`Cảnh báo giám sát (${countLabel})`, warningPendingMsg, needFs);
     }
 
-    function handleLeave(reason) {
+    function isMonitoringActive() {
+        if (!bridge) return false;
         const p = getProctorCfg();
         const st = bridge.getState();
-        if (!p.enabled || !p.detectTabSwitch || st.submitted || bridge.isTeacherPreview()) return;
+        if (!p.enabled || !p.detectTabSwitch || st.submitted || bridge.isTeacherPreview()) return false;
         const pr = ensureProctorState();
-        if (!pr.started) return;
+        return !!pr.started;
+    }
+
+    function setBlurShield(on, mode) {
+        if (!on || !isMonitoringActive()) {
+            document.body.classList.remove("proctor-blur-shield");
+            return;
+        }
+        const desc = document.getElementById("proctor-shield-desc");
+        if (desc) {
+            if (mode === "split" || isSplitScreen) {
+                desc.textContent = "Hệ thống phát hiện chia đôi màn hình hoặc thu nhỏ cửa sổ làm bài. Hãy tắt chia đôi màn hình / phóng to trình duyệt để tiếp tục!";
+            } else {
+                desc.textContent = "Hệ thống phát hiện màn hình mất tiêu điểm (lớp phủ AI / cửa sổ nổi / chuyển ứng dụng). Hãy quay lại màn hình làm bài ngay!";
+            }
+        }
+        document.body.classList.add("proctor-blur-shield");
+    }
+
+    function isPortalFocused() {
+        try {
+            if (document.hidden) return false;
+            if (window.top && window.top.document) {
+                if (window.top.document.hidden) return false;
+                if (typeof window.top.document.hasFocus === "function") {
+                    return window.top.document.hasFocus();
+                }
+            }
+        } catch (e) {}
+        return typeof document.hasFocus === "function" ? document.hasFocus() : true;
+    }
+
+    function getTopViewportMetrics() {
+        let topWin = window;
+        try { if (window.top && window.top.innerWidth) topWin = window.top; } catch (e) {}
+        const ow = Number(topWin.outerWidth || topWin.innerWidth) || 0;
+        const oh = Number(topWin.outerHeight || topWin.innerHeight) || 0;
+        const sw = Number((topWin.screen && (topWin.screen.availWidth || topWin.screen.width)) || 0);
+        const sh = Number((topWin.screen && (topWin.screen.availHeight || topWin.screen.height)) || 0);
+        return { ow, oh, sw, sh, area: ow * oh, screenArea: sw * sh };
+    }
+
+    function captureBaselineViewport() {
+        const m = getTopViewportMetrics();
+        if (m.area > 0) baselineArea = m.area;
+    }
+
+    function isTouchMobileDevice() {
+        const ua = navigator.userAgent || "";
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    }
+
+    function checkSplitScreenViolation() {
+        if (!isMonitoringActive()) return;
+        // Không báo oan khi học sinh bấm vào ô nhập đáp án (mở bàn phím ảo)
+        const act = document.activeElement;
+        if (act && ["INPUT", "TEXTAREA", "SELECT"].includes((act.tagName || "").toUpperCase())) return;
+
+        const m = getTopViewportMetrics();
+        if (m.area <= 0 || m.screenArea <= 0) return;
+        const areaRatio = m.area / m.screenArea;
+        const shrunkFromStart = baselineArea > 0 && (m.area < baselineArea * 0.70);
+        const isMobileSplit = isTouchMobileDevice() && areaRatio < 0.66;
+        const isDesktopSplit = !isTouchMobileDevice() && shrunkFromStart && areaRatio < 0.62;
+
+        if (isMobileSplit || isDesktopSplit) {
+            isSplitScreen = true;
+            const now = Date.now();
+            setBlurShield(true, "split");
+            if (now - lastSplitWarnTs < 6000) return;
+            lastSplitWarnTs = now;
+            recordViolation("split_screen", "Phát hiện chia đôi màn hình hoặc thu nhỏ cửa sổ làm bài");
+        } else {
+            isSplitScreen = false;
+            if (isPortalFocused() && !isAway) {
+                setBlurShield(false);
+            }
+        }
+    }
+
+    function handleLeave(reason) {
+        if (!isMonitoringActive()) return;
+        const act = document.activeElement;
+        if (!document.hidden && act && (act.tagName || "").toUpperCase() === "SELECT") return;
+        setBlurShield(true, "focus");
 
         const now = Date.now();
         if (isAway || (now - lastLeaveTs < 1200)) return;
@@ -575,8 +715,10 @@
     }
 
     function handleReturn() {
+        if (isPortalFocused() && !isSplitScreen) setBlurShield(false);
         if (!isAway) return;
         isAway = false;
+        unfocusedStreak = 0;
         const sec = Math.max(1, Math.round((Date.now() - awayStartTs) / 1000));
         const pr = ensureProctorState();
         pr.totalLeaveSec = (Number(pr.totalLeaveSec) || 0) + sec;
@@ -645,6 +787,8 @@
                     pr.autoReason = reason;
                     pr.logs.push({ at: nowTimeLabel(), ts: Date.now(), type: "auto_submit", detail: reason });
                     bridge.saveState();
+                    isSplitScreen = false;
+                    setBlurShield(false);
                     ov.classList.remove("open");
                     bridge.forceAutoSubmit(reason);
                     return "submitted";
@@ -682,6 +826,10 @@
         const pr = ensureProctorState();
         const hideAns = !!(st.submitted && p.hideAnswersAfterSubmit && !bridge.isTeacherPreview());
         const hideScore = !!(hideAns && p.hideScoreAfterSubmit);
+        if (st.submitted) {
+            isSplitScreen = false;
+            setBlurShield(false);
+        }
 
         document.body.classList.toggle("proctor-hidden-answers", hideAns);
         if (hideAns) {
@@ -772,28 +920,69 @@
             else handleReturn();
         });
 
-        // 2. Nếu mở độc lập (không qua index.html): nghe blur trực tiếp (trừ lúc bấm vào Casio iframe)
+        // 2. Bắt mất tiêu điểm chính xác bằng window.top.document.hasFocus()
+        //    -> Bắt nhạy lớp phủ AI (Gemini Overlay / Circle to Search), cửa sổ nổi, thanh thông báo
+        //    -> KHÔNG báo oan khi bấm vào đề thi hoặc máy tính Casio 580!
+        const onWindowBlurCheck = () => {
+            setTimeout(() => {
+                if (!isMonitoringActive()) return;
+                const act = document.activeElement;
+                if (act && (act.tagName || "").toUpperCase() === "SELECT") return;
+                if (isPortalFocused()) return;
+                handleLeave("Mất tiêu điểm màn hình (lớp phủ AI / cửa sổ nổi / chuyển ứng dụng)");
+            }, 90);
+        };
+        window.addEventListener("blur", onWindowBlurCheck);
+        window.addEventListener("focus", handleReturn);
+        document.addEventListener("pointerdown", () => {
+            if (isPortalFocused()) handleReturn();
+        }, true);
+
+        const scheduleSplitCheck = () => {
+            if (splitResizeTimer) clearTimeout(splitResizeTimer);
+            splitResizeTimer = setTimeout(checkSplitScreenViolation, 450);
+        };
+        window.addEventListener("resize", scheduleSplitCheck);
+
         if (!isEmbedded) {
-            window.addEventListener("blur", () => {
-                setTimeout(() => {
-                    const active = document.activeElement;
-                    if (active && active.id === "casio-iframe") return;
-                    handleLeave("Rời khỏi cửa sổ làm bài");
-                }, 60);
-            });
-            window.addEventListener("focus", handleReturn);
             document.addEventListener("fullscreenchange", handleFullscreenExited);
             document.addEventListener("webkitfullscreenchange", handleFullscreenExited);
         } else {
-            // Khi nhúng trong index.html: nhận sự kiện chính xác từ cửa sổ cha (không bị báo nhầm khi mở Casio)
+            // Khi nhúng trong index.html: nhận thêm sự kiện từ cửa sổ cha
             window.addEventListener("message", (ev) => {
                 const d = ev && ev.data;
                 if (!d || typeof d !== "object") return;
-                if (d.type === "proctorLeave") handleLeave(d.reason || "Chuyển sang cửa sổ hoặc ứng dụng khác");
+                if (d.type === "proctorLeave") handleLeave(d.reason || "Mất tiêu điểm (lớp phủ AI / chuyển ứng dụng)");
                 else if (d.type === "proctorReturn") handleReturn();
                 else if (d.type === "proctorFullscreenExit") handleFullscreenExited();
+                else if (d.type === "proctorParentResize") scheduleSplitCheck();
             });
         }
+
+        // Watchdog 500ms bắt các lớp phủ hệ thống (Android Gemini Overlay) chiếm focus âm thầm không bắn blur
+        if (focusWatchdog) clearInterval(focusWatchdog);
+        focusWatchdog = setInterval(() => {
+            if (!isMonitoringActive()) {
+                unfocusedStreak = 0;
+                isSplitScreen = false;
+                setBlurShield(false);
+                return;
+            }
+            const act = document.activeElement;
+            if (act && (act.tagName || "").toUpperCase() === "SELECT") return;
+            if (!isPortalFocused()) {
+                unfocusedStreak++;
+                setBlurShield(true, "focus");
+                if (unfocusedStreak >= 2 && !isAway) {
+                    handleLeave("Mất tiêu điểm màn hình (lớp phủ trợ lý AI / cửa sổ nổi)");
+                }
+            } else {
+                unfocusedStreak = 0;
+                if (isAway) handleReturn();
+                else if (!isSplitScreen) setBlurShield(false);
+                else setBlurShield(true, "split");
+            }
+        }, 500);
 
         // 3. Chặn copy / chuột phải / phím tắt gian lận
         const isEditableTarget = (el) => {
@@ -932,10 +1121,15 @@
 
         const schedStatus = checkSchedule();
         if (schedStatus === "open") {
-            showStartOverlayIfNeeded();
+            const blockedByStart = showStartOverlayIfNeeded();
+            if (!blockedByStart) {
+                captureBaselineViewport();
+                setTimeout(checkSplitScreenViolation, 600);
+            }
         }
         ensureServerTimeSyncedIfOnline();
         if (bridge.getState().submitted) {
+            setBlurShield(false);
             applySubmittedVisibility();
         }
 

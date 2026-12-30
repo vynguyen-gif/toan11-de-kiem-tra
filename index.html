@@ -1011,12 +1011,13 @@
     });
     window.addEventListener("blur", () => {
         setTimeout(() => {
-            const act = document.activeElement;
-            if (act && act.tagName === "IFRAME") return; // Bấm vào đề thi hoặc máy tính Casio -> hợp lệ
-            postToActiveExam({ type: "proctorLeave", reason: "Chuyển sang cửa sổ hoặc ứng dụng khác" });
-        }, 60);
+            // Chỉ coi là hợp lệ khi cửa sổ cha hoặc iframe con (đề thi / Casio 580) vẫn giữ tiêu điểm hệ thống
+            if (typeof document.hasFocus === "function" && document.hasFocus()) return;
+            postToActiveExam({ type: "proctorLeave", reason: "Mất tiêu điểm (lớp phủ AI / cửa sổ nổi / chuyển ứng dụng)" });
+        }, 90);
     });
     window.addEventListener("focus", () => postToActiveExam({ type: "proctorReturn" }));
+    window.addEventListener("resize", () => postToActiveExam({ type: "proctorParentResize" }));
     ["fullscreenchange", "webkitfullscreenchange"].forEach(evt => {
         document.addEventListener(evt, () => {
             if (!document.fullscreenElement && !document.webkitFullscreenElement) {
