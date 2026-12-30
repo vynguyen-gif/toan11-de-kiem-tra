@@ -792,9 +792,10 @@
 
             <div class="grid-2">
                 <div class="card">
-                    <div class="toolbar-row" style="margin-bottom:10px;">
+                    <div class="toolbar-row" style="margin-bottom:8px;">
                         <h2 style="margin:0;">📚 Danh sách đề thi (<span id="exam-list-grade-lbl">Khối 11</span>)</h2>
                         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-sm" id="btn-pull-sheets-cfg" onclick="pullConfigFromSheets(false)" title="Tải lại trạng thái mở/khóa thật từ Google Sheets">🔄 Đồng bộ Sheets</button>
                             <button type="button" class="btn btn-sm" id="btn-restore-default-exams" onclick="restoreDefaultExams()" style="display:none;" title="Khôi phục lại các đề mẫu bị xóa (không ảnh hưởng đề cô tự thêm)">↺ Khôi phục đề mẫu</button>
                             <select id="exam-list-grade-filter" class="form-select" style="width:auto; min-width:140px; padding:5px 9px; font-size:12.5px;" onchange="renderExamList()">
                                 <option value="active">Chỉ khối đang chọn</option>
@@ -802,6 +803,7 @@
                             </select>
                         </div>
                     </div>
+                    <div id="exam-cloud-sync-bar" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:8px; font-size:12.5px; font-weight:600; line-height:1.45;"></div>
                     <div class="table-wrap" id="exam-list-table"></div>
                 </div>
 
@@ -1309,9 +1311,9 @@
     let showPasswords = false;
 
     function getApiUrl() {
-        const stored = (localStorage.getItem(ONLINE_URL_KEY) || "").trim();
-        if (stored) return stored;
-        return (typeof window.PORTAL_ONLINE_API_URL === "string") ? window.PORTAL_ONLINE_API_URL.trim() : "";
+        const fromFile = (typeof window.PORTAL_ONLINE_API_URL === "string") ? window.PORTAL_ONLINE_API_URL.trim() : "";
+        if (fromFile) return fromFile;
+        return (localStorage.getItem(ONLINE_URL_KEY) || "").trim();
     }
 
     function getSessionAdminPass() {
@@ -1704,6 +1706,59 @@
     let _cfgSavePending = false;
     let _cfgSaveLastMsg = "";
 
+    function setCloudSyncBanner(state, text) {
+        const bar = document.getElementById("exam-cloud-sync-bar");
+        if (!bar) return;
+        if (!state || !text) {
+            bar.style.display = "none";
+            return;
+        }
+        bar.style.display = "block";
+        if (state === "saving") {
+            bar.style.background = "#eff6ff";
+            bar.style.border = "1px solid #93c5fd";
+            bar.style.color = "#1e40af";
+        } else if (state === "ok") {
+            bar.style.background = "#ecfdf5";
+            bar.style.border = "1px solid #86efac";
+            bar.style.color = "#166534";
+        } else {
+            bar.style.background = "#fef2f2";
+            bar.style.border = "1px solid #fca5a5";
+            bar.style.color = "#991b1b";
+        }
+        bar.textContent = text;
+    }
+
+    async function pullConfigFromSheets(silent) {
+        const url = getApiUrl();
+        if (!url) return false;
+        const btn = document.getElementById("btn-pull-sheets-cfg");
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang tải..."; }
+        try {
+            const resp = await fetch(url + "?action=getPublicConfig&_t=" + Date.now(), { cache: "no-store" });
+            const data = await resp.json();
+            if (data && data.ok && data.config) {
+                saveConfigLocal(data.config);
+                loadSettingsForm();
+                renderExamList();
+                const nowStr = new Date().toLocaleTimeString("vi-VN");
+                if (!silent) {
+                    setCloudSyncBanner("ok", `☁️ Đã tải trạng thái thật từ Google Sheets lúc ${nowStr}.`);
+                    showToast("🔄 Đã đồng bộ trạng thái đề thi thật từ Google Sheets!");
+                }
+                return true;
+            }
+        } catch (e) {
+            if (!silent) {
+                setCloudSyncBanner("error", "⚠️ Không tải được trạng thái từ Google Sheets — vui lòng kiểm tra kết nối mạng!");
+            }
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = "🔄 Đồng bộ Sheets"; }
+        }
+        return false;
+    }
+
     async function saveConfigEverywhere(cfg, customSuccessMsg) {
         syncTopLevelCompat(cfg);
         saveConfigLocal(cfg);
@@ -1718,6 +1773,7 @@
         }
         _cfgSaveRunning = true;
         let lastOk = false;
+        setCloudSyncBanner("saving", "⏳ Đang lưu thay đổi lên Google Sheets...");
         try {
             do {
                 _cfgSavePending = false;
@@ -1727,15 +1783,22 @@
                 const res = await callGasPost({ action: "adminSaveConfig", adminPass: getSessionAdminPass(), config: latestCfg });
                 if (res && res.ok) {
                     lastOk = true;
+                    const nowStr = new Date().toLocaleTimeString("vi-VN");
                     if (!_cfgSavePending) {
+                        setCloudSyncBanner("ok", `☁️ Đã lưu thành công lên Google Sheets lúc ${nowStr}. Học sinh tải lại trang sẽ nhận ngay!`);
                         showToast(msgToShow || `Đã lưu & đồng bộ cấu hình (Khối ${activeSettingsGrade}) lên Google Sheets!`);
                     }
                 } else {
-                    showToast("Đã lưu cục bộ (Sheets báo: " + ((res && res.error) || "lỗi") + ")");
+                    lastOk = false;
+                    const errMsg = (res && res.error) || "lỗi không rõ";
+                    setCloudSyncBanner("error", `⚠️ CHƯA lưu được lên Google Sheets (${errMsg}). Nếu báo sai mật khẩu, hãy bấm "Đăng xuất" ở góc trên rồi đăng nhập lại!`);
+                    showToast("⚠️ Chưa lưu được lên Sheets: " + errMsg);
                 }
             } while (_cfgSavePending);
         } catch (e) {
-            showToast("Đã lưu cục bộ (chưa gửi được lên Sheets).");
+            lastOk = false;
+            setCloudSyncBanner("error", "⚠️ Lỗi mạng — CHƯA lưu được lên Google Sheets! Trạng thái học sinh thấy vẫn là bản cũ trên Sheets.");
+            showToast("⚠️ Chưa gửi được lên Sheets — kiểm tra mạng rồi thử lại!");
         } finally {
             _cfgSaveRunning = false;
         }
@@ -1924,10 +1987,10 @@
                         <td style="white-space:nowrap;"><span class="pill ${ex.enabled !== false ? "pill-on" : "pill-off"}">${ex.enabled !== false ? "Đang mở" : "Đã khóa"}</span></td>
                         <td>
                             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-sm" onclick="toggleExamEnabled(${idx})">${ex.enabled !== false ? "🔒 Khóa" : "🔓 Mở"}</button>
+                                <button type="button" class="btn btn-sm" data-toggle-exam="${escapeHtml(ex.id)}" onclick="toggleExamEnabled('${escapeHtml(ex.id)}')">${ex.enabled !== false ? "🔒 Khóa" : "🔓 Mở"}</button>
                                 <a href="${escapeHtml(ex.file)}" target="_blank" class="btn btn-sm">👁 Xem</a>
                                 ${isJsonExam ? `<button type="button" class="btn btn-sm" onclick="jumpToAnswerKey('${escapeHtml(ex.id)}')">🔑 Đáp án</button>` : ""}
-                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteExamItem(${idx})" title="Xóa đề khỏi danh sách cổng học sinh">🗑 Xóa</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteExamItem('${escapeHtml(ex.id)}')" title="Xóa đề khỏi danh sách cổng học sinh">🗑 Xóa</button>
                             </div>
                         </td>
                     </tr>
@@ -1945,19 +2008,29 @@
         renderAnswerKeyButtons();
     }
 
-    async function toggleExamEnabled(idx) {
+    async function toggleExamEnabled(examIdOrIdx) {
         const cfg = getConfig();
-        if (!cfg.exams[idx]) return;
-        const ex = cfg.exams[idx];
+        const ex = (typeof examIdOrIdx === "number")
+            ? cfg.exams[examIdOrIdx]
+            : cfg.exams.find(e => e.id === examIdOrIdx);
+        if (!ex) return;
         const nextEnabled = ex.enabled === false;
         ex.enabled = nextEnabled;
         saveConfigLocal(cfg);
         renderExamList();
+        const toggleBtn = document.querySelector(`button[data-toggle-exam="${ex.id}"]`);
+        if (toggleBtn) { toggleBtn.disabled = true; toggleBtn.textContent = "⏳ Đang lưu..."; }
         const g = inferExamGrade(ex);
         const msg = nextEnabled
             ? `🔓 Đã MỞ ${ex.code} (Khối ${g}) & đồng bộ lên Google Sheets!`
             : `🔒 Đã KHÓA ${ex.code} (Khối ${g}) & đồng bộ lên Google Sheets!`;
-        await saveConfigEverywhere(cfg, msg);
+        const ok = await saveConfigEverywhere(cfg, msg);
+        if (!ok) {
+            // Hoàn nguyên về đúng trạng thái thật trên Google Sheets để không hiển thị sai
+            await pullConfigFromSheets(true);
+        } else {
+            renderExamList();
+        }
     }
 
     async function addExamItem() {
@@ -1979,11 +2052,15 @@
         ["new-code", "new-title", "new-file", "new-desc"].forEach(i => document.getElementById(i).value = "");
         saveConfigLocal(cfg);
         renderExamList();
-        await saveConfigEverywhere(cfg, `✅ Đã thêm ${code} (Khối ${grade}) & đồng bộ lên Google Sheets!`);
+        const ok = await saveConfigEverywhere(cfg, `✅ Đã thêm ${code} (Khối ${grade}) & đồng bộ lên Google Sheets!`);
+        if (!ok) await pullConfigFromSheets(true);
     }
 
-    async function deleteExamItem(idx) {
+    async function deleteExamItem(examIdOrIdx) {
         const cfg = getConfig();
+        const idx = (typeof examIdOrIdx === "number")
+            ? examIdOrIdx
+            : cfg.exams.findIndex(e => e.id === examIdOrIdx);
         const ex = cfg.exams[idx];
         if (!ex) return;
         const g = inferExamGrade(ex);
@@ -1991,8 +2068,8 @@
         cfg.exams.splice(idx, 1);
         saveConfigLocal(cfg);
         renderExamList();
-        await saveConfigEverywhere(cfg);
-        showToast(`🗑 Đã xóa ${ex.code} (Khối ${g}) khỏi danh sách đề!`);
+        const ok = await saveConfigEverywhere(cfg, `🗑 Đã xóa ${ex.code} (Khối ${g}) & đồng bộ lên Google Sheets!`);
+        if (!ok) await pullConfigFromSheets(true);
     }
 
     async function restoreDefaultExams() {
@@ -2975,10 +3052,21 @@
                         renderExamList();
                         renderStudentsTable();
                         renderResults();
+                        setCloudSyncBanner("ok", `☁️ Đã đồng bộ dữ liệu thật từ Google Sheets lúc ${new Date().toLocaleTimeString("vi-VN")}.`);
+                    } else {
+                        await pullConfigFromSheets(true);
+                        setCloudSyncBanner("error", `⚠️ Phiên quản trị chưa khớp mật khẩu Google Sheets (${(res && res.error) || "lỗi"}). Hãy bấm "Đăng xuất" rồi đăng nhập lại để lưu thay đổi lên Sheets!`);
                     }
-                } catch (e) {}
+                } catch (e) {
+                    setCloudSyncBanner("error", "⚠️ Chưa kết nối được Google Sheets khi tải trang — bấm \"🔄 Đồng bộ Sheets\" để thử lại.");
+                }
             }
         }
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && sessionStorage.getItem(SESSION_KEY) === "1" && !_cfgSaveRunning && getApiUrl()) {
+                pullConfigFromSheets(true);
+            }
+        });
     });
 </script>
 </body>
