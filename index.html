@@ -497,7 +497,7 @@
                 <div style="font-size:38px;">🔒</div>
                 <h2 id="no-exam-title">Hiện cô chưa mở đề cho Khối của em</h2>
                 <p id="no-exam-desc">Khi đến giờ làm bài cô sẽ mở đề trên hệ thống. Em chỉ cần bấm nút bên dưới để kiểm tra lại.</p>
-                <button type="button" class="btn-login" id="btn-recheck-exams" onclick="recheckOpenedExams()" style="max-width:240px;">🔄 Kiểm tra cô đã mở đề chưa</button>
+                <button type="button" class="btn-login" id="btn-recheck-exams" onclick="recheckOpenedExams()" style="max-width:220px;">🔄 Kiểm tra lại</button>
             </div>
         </div>
         <div id="history-pane">
@@ -895,11 +895,14 @@
         const studentGrade = inferGradeFromClass(sess && sess.className, sess && sess.username);
         const cfg = getPortalConfig();
         const activeExams = (cfg.exams || []).filter(e => e.enabled !== false && inferExamGrade(e) === studentGrade);
-        if (btn) { btn.disabled = false; btn.textContent = "🔄 Kiểm tra cô đã mở đề chưa"; }
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Kiểm tra lại"; }
         if (activeExams.length > 0) {
-            renderTabs();
+            enterPortal();
             showToast(`🔓 Đã tìm thấy ${activeExams.length} đề đang mở cho Khối ${studentGrade}!`);
         } else {
+            const nowStr = new Date().toLocaleTimeString("vi-VN");
+            const d = document.getElementById("no-exam-desc");
+            if (d) d.textContent = `Đã kiểm tra lúc ${nowStr} — cô chưa mở đề nào cho Khối ${studentGrade}. Khi cô bấm mở đề, em bấm "Kiểm tra lại" để vào làm bài ngay.`;
             showToast(`⏳ Cô chưa mở đề nào cho Khối ${studentGrade} — em thử lại sau nhé!`);
         }
     }
@@ -912,15 +915,25 @@
         const tabsEl = document.getElementById("exam-tabs");
         tabsEl.innerHTML = "";
 
-        activeExams.forEach(ex => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "exam-tab";
-            btn.dataset.tabId = ex.id;
-            btn.textContent = ex.code || ex.title;
-            btn.onclick = () => selectExamTab(ex.id);
-            tabsEl.appendChild(btn);
-        });
+        if (activeExams.length === 0) {
+            const waitBtn = document.createElement("button");
+            waitBtn.type = "button";
+            waitBtn.className = "exam-tab";
+            waitBtn.dataset.tabId = "__no_exam";
+            waitBtn.textContent = "🔒 Chờ mở đề";
+            waitBtn.onclick = () => showNoExamState(studentGrade, sess && sess.className);
+            tabsEl.appendChild(waitBtn);
+        } else {
+            activeExams.forEach(ex => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "exam-tab";
+                btn.dataset.tabId = ex.id;
+                btn.textContent = ex.code || ex.title;
+                btn.onclick = () => selectExamTab(ex.id);
+                tabsEl.appendChild(btn);
+            });
+        }
 
         const histBtn = document.createElement("button");
         histBtn.type = "button";

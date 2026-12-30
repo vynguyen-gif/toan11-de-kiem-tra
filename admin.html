@@ -864,7 +864,7 @@
                     </p>
                     <div class="field">
                         <label>Tên đăng nhập (Mã HS do cô cấp)</label>
-                        <input type="text" id="stu-username" class="form-input" placeholder="VD: 10A1_01, 11A1_03, 12A2_05">
+                        <input type="text" id="stu-username" class="form-input" placeholder="VD: 10A1_01, 11A1_03, 12A2_05" oninput="updateStuClassGradePreview()">
                     </div>
                     <div class="grid-2" style="gap:10px;">
                         <div class="field">
@@ -872,7 +872,7 @@
                             <input type="text" id="stu-name" class="form-input" placeholder="VD: Lê Hoàng Nam">
                         </div>
                         <div class="field">
-                            <label>Lớp (tự phân Khối 10 / 11 / 12) <span id="stu-grade-preview" class="pill pill-k11" style="margin-left:4px; display:none;"></span></label>
+                            <label>Lớp (VD: 10A1, Lớp 10A1, 10/2) <span id="stu-grade-preview" class="pill pill-k11" style="margin-left:4px; display:none;"></span></label>
                             <input type="text" id="stu-class" class="form-input" placeholder="VD: 10A1, 11A1, 12A2" oninput="updateStuClassGradePreview()">
                         </div>
                     </div>
@@ -884,11 +884,11 @@
                     <div class="grid-2" style="gap:10px;">
                         <div class="field">
                             <label>Tiền tố tên đăng nhập</label>
-                            <input type="text" id="bulk-prefix" class="form-input" value="11A1_" placeholder="VD: 11A1_">
+                            <input type="text" id="bulk-prefix" class="form-input" value="11A1_" placeholder="VD: 10A1_, 11A1_, 12A1_" oninput="updateBulkGradePreview()">
                         </div>
                         <div class="field">
-                            <label>Lớp mặc định</label>
-                            <input type="text" id="bulk-class" class="form-input" value="11A1" placeholder="VD: 11A1">
+                            <label>Lớp mặc định <span id="bulk-grade-preview" class="pill pill-k11" style="margin-left:4px;">→ Tự vào Khối 11</span></label>
+                            <input type="text" id="bulk-class" class="form-input" value="11A1" placeholder="VD: 10A1, 11A1, 12A1" oninput="updateBulkGradePreview()">
                         </div>
                     </div>
                     <div class="field">
@@ -1980,7 +1980,19 @@
         const g = inferGradeFromClass(cls, u);
         p.style.display = "inline-block";
         p.className = "pill pill-k" + g;
-        p.textContent = "→ Khối " + g;
+        p.textContent = "→ Tự vào Khối " + g;
+    }
+
+    function updateBulkGradePreview() {
+        const clsEl = document.getElementById("bulk-class");
+        const preEl = document.getElementById("bulk-prefix");
+        const p = document.getElementById("bulk-grade-preview");
+        if (!p) return;
+        const cls = (clsEl && clsEl.value || "").trim();
+        const pre = (preEl && preEl.value || "").trim();
+        const g = inferGradeFromClass(cls, pre);
+        p.className = "pill pill-k" + g;
+        p.textContent = "→ Tự vào Khối " + g;
     }
 
     async function addSingleStudent() {
@@ -1998,8 +2010,10 @@
         }
         list.push({ username, name, className, active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" });
         ["stu-username", "stu-name", "stu-class"].forEach(id => document.getElementById(id).value = "");
+        updateStuClassGradePreview();
         await saveStudentsEverywhere(list, true);
-        showToast(`Đã tạo tên đăng nhập ${username} cho ${name}!`);
+        const g = inferGradeFromClass(className, username);
+        showToast(`Đã tạo mã ${username} cho ${name} (→ Khối ${g})!`);
     }
 
     async function generateBulkStudents() {
@@ -2062,7 +2076,7 @@
         const gFilter = gSel ? gSel.value : "all";
         const q = (document.getElementById("search-stu-acc").value || "").trim().toLowerCase();
         const filtered = list.filter(s => {
-            if (gFilter !== "all" && inferGradeFromClass(s.className) !== gFilter) return false;
+            if (gFilter !== "all" && inferGradeFromClass(s.className, s.username) !== gFilter) return false;
             if (!q) return true;
             return `${s.username} ${s.name} ${s.className} ${s.boundDeviceId || ""} ${s.boundDeviceInfo || ""}`.toLowerCase().includes(q);
         });
@@ -2075,7 +2089,7 @@
 
         const rows = filtered.map((s, idx) => {
             const realIdx = list.findIndex(x => x.username === s.username);
-            const g = inferGradeFromClass(s.className);
+            const g = inferGradeFromClass(s.className, s.username);
             const hasDev = !!(s.boundDeviceId && String(s.boundDeviceId).trim());
             const devCell = hasDev
                 ? `<div style="font-size:12.5px; font-weight:700; color:var(--accent);">📱 ${escapeHtml(s.boundDeviceInfo || "Đã gắn")}</div><div style="font-size:11px; color:var(--text-muted);"><code>${escapeHtml(s.boundDeviceId)}</code>${s.boundAt ? " • " + escapeHtml(s.boundAt) : ""}</div>`
@@ -2151,12 +2165,12 @@
     function exportStudentsCsv() {
         const gSel = document.getElementById("filter-stu-grade");
         const gFilter = gSel ? gSel.value : "all";
-        const list = getStudents().filter(s => gFilter === "all" || inferGradeFromClass(s.className) === gFilter);
+        const list = getStudents().filter(s => gFilter === "all" || inferGradeFromClass(s.className, s.username) === gFilter);
         if (!list.length) { showToast("Chưa có tài khoản để xuất!"); return; }
         const lines = ["STT,Khối,Tên đăng nhập,Họ và tên,Lớp,Thiết bị đã gắn,Mã thiết bị,Thời điểm gắn,Trạng thái"];
         list.forEach((s, i) => {
             lines.push([
-                i + 1, `"Khối ${inferGradeFromClass(s.className)}"`, `"${s.username}"`,
+                i + 1, `"Khối ${inferGradeFromClass(s.className, s.username)}"`, `"${s.username}"`,
                 `"${(s.name || "").replace(/"/g, '""')}"`,
                 `"${(s.className || "").replace(/"/g, '""')}"`,
                 `"${(s.boundDeviceInfo || "Chưa kích hoạt").replace(/"/g, '""')}"`,
@@ -2172,13 +2186,13 @@
     function printStudentCards() {
         const gSel = document.getElementById("filter-stu-grade");
         const gFilter = gSel ? gSel.value : "all";
-        const list = getStudents().filter(s => s.active !== false && (gFilter === "all" || inferGradeFromClass(s.className) === gFilter));
+        const list = getStudents().filter(s => s.active !== false && (gFilter === "all" || inferGradeFromClass(s.className, s.username) === gFilter));
         if (!list.length) { showToast("Không có tài khoản đang mở để in!"); return; }
         const cfg = getConfig();
         const area = document.getElementById("print-cards-area");
         area.innerHTML = list.map(s => `
             <div class="slip-card">
-                <h4>${escapeHtml(cfg.teacherName || "Cô Mộng")} • Toán ${inferGradeFromClass(s.className)}</h4>
+                <h4>${escapeHtml(cfg.teacherName || "Cô Mộng")} • Toán ${inferGradeFromClass(s.className, s.username)}</h4>
                 <div class="slip-row"><strong>Họ tên:</strong> ${escapeHtml(s.name)}</div>
                 <div class="slip-row"><strong>Lớp:</strong> ${escapeHtml(s.className || "—")}</div>
                 <div class="slip-row"><strong>Tên đăng nhập:</strong> <code>${escapeHtml(s.username)}</code></div>
@@ -2282,8 +2296,8 @@
     }
 
     function inferSubmissionGrade(sub) {
-        if (sub && sub.studentClass && /^1[012]/i.test(String(sub.studentClass).trim())) {
-            return inferGradeFromClass(sub.studentClass);
+        if (sub && sub.studentClass && /(?:^|\D)(10|11|12)(?:\D|$)/.test(String(sub.studentClass).trim())) {
+            return inferGradeFromClass(sub.studentClass, sub.studentUsername);
         }
         return inferExamGrade({ id: sub && sub.examId });
     }
