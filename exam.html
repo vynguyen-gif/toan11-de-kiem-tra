@@ -1281,6 +1281,7 @@
     let BASE_STORAGE_KEY = "toan11_gk1_de1_v2";
     let EXAM_DURATION_SEC = 90 * 60;
     let THIS_EXAM_ID = "de1";
+    let THIS_EXAM_GRADE = "11";
     let THIS_EXAM_TITLE = "Đề 1 — Toán 11 Giữa HK I";
 
     function destroyAllBoards() {
@@ -2324,11 +2325,64 @@
         return (localStorage.getItem(ONLINE_URL_KEY) || "").trim();
     }
 
-    function readPortalConfig() {
+    function inferGradeFromClass(className) {
+        const s = String(className || "").trim();
+        if (/^10(?:\b|[^0-9])/i.test(s)) return "10";
+        if (/^12(?:\b|[^0-9])/i.test(s)) return "12";
+        if (/^11(?:\b|[^0-9])/i.test(s)) return "11";
+        return "11";
+    }
+
+    function inferExamGrade(examId, metaGrade) {
+        if (metaGrade === "10" || metaGrade === "11" || metaGrade === "12") return metaGrade;
+        const id = String(examId || "").toLowerCase();
+        if (id.startsWith("k10") || id.startsWith("10")) return "10";
+        if (id.startsWith("k12") || id.startsWith("12")) return "12";
+        return "11";
+    }
+
+    function readRawPortalConfig() {
         try {
             const raw = localStorage.getItem(PORTAL_CFG_KEY);
             return raw ? JSON.parse(raw) : null;
         } catch (e) { return null; }
+    }
+
+    function readPortalConfig() {
+        const cfg = readRawPortalConfig();
+        if (!cfg) return null;
+        const grade = THIS_EXAM_GRADE || inferExamGrade(THIS_EXAM_ID, EXAM_META && EXAM_META.grade);
+        const gCfg = cfg.gradeConfigs && cfg.gradeConfigs[grade];
+        if (!gCfg || typeof gCfg !== "object") return cfg;
+        const merged = Object.assign({}, cfg, gCfg);
+        merged.proctoring = Object.assign({}, cfg.proctoring || {}, gCfg.proctoring || {});
+        merged.schedule = Object.assign({}, cfg.schedule || {}, gCfg.schedule || {});
+        merged.retryGrants = cfg.retryGrants || {};
+        merged.requireStudentLogin = cfg.requireStudentLogin;
+        merged.teacherName = cfg.teacherName;
+        merged.exams = cfg.exams;
+        return merged;
+    }
+
+    function checkStudentGradeAccess() {
+        const sess = getStudentSession();
+        if (!sess || !sess.username || isTeacherPreview()) return true;
+        const stuGrade = inferGradeFromClass(sess.className);
+        if (stuGrade !== THIS_EXAM_GRADE) {
+            const gate = document.getElementById("auth-gate");
+            if (gate) {
+                const box = gate.querySelector(".auth-gate-box");
+                if (box) {
+                    box.innerHTML = `<div style="font-size:38px;">🎓</div>
+                        <h2>Đề thi dành cho Khối ${THIS_EXAM_GRADE}</h2>
+                        <p>Tài khoản <strong>${escapeAttr(sess.name || sess.username)}</strong> (lớp <strong>${escapeAttr(sess.className || "Khối " + stuGrade)}</strong>) thuộc <strong>Khối ${stuGrade}</strong> nên không mở đề của Khối ${THIS_EXAM_GRADE}.</p>
+                        <a href="index.html" class="btn btn-primary" style="display:inline-flex; text-decoration:none; padding:11px 22px; font-size:14.5px;">← Về đúng đề Khối ${stuGrade}</a>`;
+                }
+                gate.classList.add("open");
+            }
+            return false;
+        }
+        return true;
     }
 
     function getStudentSession() {
@@ -2571,8 +2625,9 @@
         EXAM_META = meta;
         EXAM_PARTS = Array.isArray(meta.parts) ? meta.parts : [];
         THIS_EXAM_ID = meta.id || "de1";
+        THIS_EXAM_GRADE = inferExamGrade(THIS_EXAM_ID, meta.grade);
         THIS_EXAM_TITLE = meta.examTitle || meta.heading || THIS_EXAM_ID;
-        BASE_STORAGE_KEY = meta.storageKey || ("toan11_exam_" + THIS_EXAM_ID);
+        BASE_STORAGE_KEY = meta.storageKey || ("toan" + THIS_EXAM_GRADE + "_exam_" + THIS_EXAM_ID);
         EXAM_DURATION_SEC = (Number(meta.durationMin) || 90) * 60;
         state.initialDurationSec = EXAM_DURATION_SEC;
         state.remainingSec = EXAM_DURATION_SEC;
@@ -2581,6 +2636,12 @@
         if (meta.accent === "teal") {
             document.documentElement.style.setProperty("--accent-from", "#0f766e");
             document.documentElement.style.setProperty("--accent-to", "#1d4ed8");
+        } else if (meta.accent === "emerald") {
+            document.documentElement.style.setProperty("--accent-from", "#047857");
+            document.documentElement.style.setProperty("--accent-to", "#0d9488");
+        } else if (meta.accent === "indigo") {
+            document.documentElement.style.setProperty("--accent-from", "#4338ca");
+            document.documentElement.style.setProperty("--accent-to", "#7c3aed");
         } else {
             document.documentElement.style.setProperty("--accent-from", "#1e3a8a");
             document.documentElement.style.setProperty("--accent-to", "#2563eb");
@@ -2657,6 +2718,12 @@
                 await loadScriptOnce("diagrams.js?v=1");
             }
             applyExamMetadata(examData);
+            if (!checkStudentGradeAccess()) {
+                applyTheme();
+                document.documentElement.classList.remove("embed-loading");
+                try { if (isEmbedded && window.parent) window.parent.postMessage({ type: "examReady", examId: THIS_EXAM_ID }, "*"); } catch (e) {}
+                return;
+            }
         } catch (err) {
             applyTheme();
             showLoadError(String(err && err.message ? err.message : err) + " (Nếu đang mở trực tiếp file:// trên máy tính, hãy mở qua link Vercel hoặc máy chủ cục bộ).");

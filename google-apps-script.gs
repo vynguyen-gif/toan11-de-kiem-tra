@@ -293,21 +293,37 @@ function doPost(e) {
         }
       }
 
-      // Ép cứng giới hạn số lượt làm (maxAttempts + retryGrants) ở Backend
+      // Ép cứng giới hạn số lượt làm (maxAttempts + retryGrants) ở Backend (hỗ trợ đa khối 10/11/12)
       const portalCfg = parseStoredPortalConfig(cfgMap);
-      if (portalCfg && portalCfg.proctoring && portalCfg.proctoring.enabled === true) {
-        const maxAttempts = Number(portalCfg.proctoring.maxAttempts) || 0;
-        if (maxAttempts > 0) {
-          const grants = portalCfg.retryGrants || {};
-          const extra = Number(grants[u + "__" + examId]) || 0;
-          const allowed = maxAttempts + extra;
-          if (existingUserExamCount >= allowed) {
-            return jsonOut({
-              ok: false,
-              code: "MAX_ATTEMPTS_EXCEEDED",
-              error: "Bạn đã hết lượt làm bài cho đề này.",
-              message: "Bạn đã hết lượt làm bài cho đề này."
-            });
+      if (portalCfg) {
+        let effectiveProctor = portalCfg.proctoring || null;
+        if (portalCfg.gradeConfigs) {
+          let examGrade = "11";
+          const lowerId = examId.toLowerCase();
+          if (lowerId.indexOf("k10") === 0 || lowerId.indexOf("10") === 0) examGrade = "10";
+          else if (lowerId.indexOf("k12") === 0 || lowerId.indexOf("12") === 0) examGrade = "12";
+          else if (Array.isArray(portalCfg.exams)) {
+            const matchedEx = portalCfg.exams.find(ex => ex && String(ex.id) === examId);
+            if (matchedEx && matchedEx.grade) examGrade = String(matchedEx.grade);
+          }
+          if (portalCfg.gradeConfigs[examGrade] && portalCfg.gradeConfigs[examGrade].proctoring) {
+            effectiveProctor = portalCfg.gradeConfigs[examGrade].proctoring;
+          }
+        }
+        if (effectiveProctor && effectiveProctor.enabled === true) {
+          const maxAttempts = Number(effectiveProctor.maxAttempts) || 0;
+          if (maxAttempts > 0) {
+            const grants = portalCfg.retryGrants || {};
+            const extra = Number(grants[u + "__" + examId]) || 0;
+            const allowed = maxAttempts + extra;
+            if (existingUserExamCount >= allowed) {
+              return jsonOut({
+                ok: false,
+                code: "MAX_ATTEMPTS_EXCEEDED",
+                error: "Bạn đã hết lượt làm bài cho đề này.",
+                message: "Bạn đã hết lượt làm bài cho đề này."
+              });
+            }
           }
         }
       }

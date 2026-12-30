@@ -215,6 +215,164 @@
                     board.create("text", [x - 1.5, -1.4, String(x)], { fontSize: 13, color: "#334155", fixed: true });
                 });
             }
+        },
+
+        /* Hình 5 (Toán 10): Miền nghiệm bất phương trình 3x + 2y <= 6 */
+        "k10_feasible_region": {
+            box: [-2.2, 4.6, 4.6, -2.0],
+            width: 400,
+            height: 310,
+            isBBT: false,
+            caption: "Miền nghiệm của bất phương trình bậc nhất hai ẩn (phần không gạch)",
+            render(board) {
+                for (let x = -2; x <= 4; x++) {
+                    if (x !== 0) board.create("segment", [[x, -1.8], [x, 4.2]], { strokeColor: "#e2e8f0", strokeWidth: 1, dash: 2, fixed: true });
+                }
+                for (let y = -1; y <= 4; y++) {
+                    if (y !== 0) board.create("segment", [[-2, y], [4.3, y]], { strokeColor: "#e2e8f0", strokeWidth: 1, dash: 2, fixed: true });
+                }
+                // Phần bị gạch (3x + 2y > 6)
+                board.create("polygon", [[-1, 4.5], [4.5, 4.5], [4.5, -2.0], [3.33, -2.0]], {
+                    fillColor: "#94a3b8",
+                    fillOpacity: 0.28,
+                    borders: { visible: false },
+                    vertices: { visible: false },
+                    fixed: true
+                });
+                // Vẽ các nét gạch chéo minh họa nửa mặt phẳng bị loại
+                for (let t = -0.6; t <= 3.0; t += 0.45) {
+                    const yLine = (6 - 3 * t) / 2;
+                    board.create("segment", [[t, yLine], [t + 0.55, yLine + 0.42]], { strokeColor: "#64748b", strokeWidth: 1.2, fixed: true });
+                }
+                // Trục Ox, Oy
+                board.create("arrow", [[-2.0, 0], [4.4, 0]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("arrow", [[0, -1.8], [0, 4.4]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("text", [4.18, -0.32, "<i>x</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [0.16, 4.22, "<i>y</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [-0.34, -0.32, "<i>O</i>"], { fontSize: 14, color: "#0f172a", fixed: true });
+
+                // Đường thẳng bờ d: 3x + 2y = 6
+                board.create("segment", [[-0.8, 4.2], [3.2, -1.8]], { strokeColor: "#047857", strokeWidth: 2.6, fixed: true });
+                board.create("point", [2, 0], { size: 4, fillColor: "#dc2626", strokeColor: "#dc2626", name: "", fixed: true });
+                board.create("point", [0, 3], { size: 4, fillColor: "#dc2626", strokeColor: "#dc2626", name: "", fixed: true });
+                board.create("text", [2.05, -0.38, "<b>2</b>"], { fontSize: 14, color: "#dc2626", fixed: true });
+                board.create("text", [-0.38, 3.05, "<b>3</b>"], { fontSize: 14, color: "#dc2626", fixed: true });
+                board.create("text", [2.65, -0.85, "<i>d</i>"], { fontSize: 15, color: "#047857", cssStyle: "font-weight:700;", fixed: true });
+            }
+        },
+
+        /* Hình 6 (Toán 10): Đồ thị parabol y = x^2 - 2x - 3 */
+        "k10_parabola": {
+            box: [-2.6, 4.2, 4.8, -5.0],
+            width: 410,
+            height: 320,
+            isBBT: true,
+            caption: "Đồ thị parabol (P) trong mặt phẳng tọa độ Oxy",
+            render(board) {
+                [-2, -1, 1, 2, 3, 4].forEach(x => {
+                    board.create("segment", [[x, -4.6], [x, 3.8]], { strokeColor: "#e2e8f0", strokeWidth: 1, dash: 2, fixed: true });
+                });
+                [-4, -3, -2, -1, 1, 2, 3].forEach(y => {
+                    board.create("segment", [[-2.3, y], [4.4, y]], { strokeColor: "#e2e8f0", strokeWidth: 1, dash: 2, fixed: true });
+                });
+                board.create("arrow", [[-2.4, 0], [4.6, 0]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("arrow", [[0, -4.8], [0, 4.0]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("text", [4.38, -0.4, "<i>x</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [0.18, 3.78, "<i>y</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [-0.36, -0.42, "<i>O</i>"], { fontSize: 14, color: "#0f172a", fixed: true });
+
+                board.create("functiongraph", [x => x * x - 2 * x - 3, -1.85, 3.85], { strokeColor: "#047857", strokeWidth: 2.8, fixed: true });
+
+                // Đường gióng đỉnh I(1; -4)
+                board.create("segment", [[1, 0], [1, -4]], { strokeColor: "#94a3b8", strokeWidth: 1.4, dash: 2, fixed: true });
+                board.create("segment", [[0, -4], [1, -4]], { strokeColor: "#94a3b8", strokeWidth: 1.4, dash: 2, fixed: true });
+
+                [[-1, 0], [3, 0], [0, -3]].forEach(([x, y]) => {
+                    board.create("point", [x, y], { size: 3.5, fillColor: "#047857", strokeColor: "#047857", name: "", fixed: true });
+                });
+                board.create("point", [1, -4], { size: 4.5, fillColor: "#dc2626", strokeColor: "#dc2626", name: "", fixed: true });
+
+                board.create("text", [-1.35, 0.35, "−1"], { fontSize: 13.5, color: "#334155", fixed: true });
+                board.create("text", [0.92, 0.35, "1"], { fontSize: 13.5, color: "#334155", fixed: true });
+                board.create("text", [3.08, 0.35, "3"], { fontSize: 13.5, color: "#334155", fixed: true });
+                board.create("text", [-0.52, -3.05, "−3"], { fontSize: 13.5, color: "#334155", fixed: true });
+                board.create("text", [-0.52, -4.05, "−4"], { fontSize: 13.5, color: "#dc2626", fixed: true });
+                board.create("text", [1.18, -4.35, "<b><i>I</i>(1; −4)</b>"], { fontSize: 13.5, color: "#dc2626", fixed: true });
+            }
+        },
+
+        /* Hình 7 (Toán 12): Đồ thị hàm bậc ba y = x^3 - 3x + 1 */
+        "k12_cubic_graph": {
+            box: [-3.0, 4.4, 3.2, -2.8],
+            width: 410,
+            height: 310,
+            isBBT: true,
+            caption: "Đồ thị hàm số bậc ba y = f(x)",
+            render(board) {
+                [-2, -1, 1, 2].forEach(x => {
+                    board.create("segment", [[x, -2.5], [x, 4.0]], { strokeColor: "#e2e8f0", strokeWidth: 1, dash: 2, fixed: true });
+                });
+                [-2, -1, 1, 2, 3].forEach(y => {
+                    board.create("segment", [[-2.7, y], [2.9, y]], { strokeColor: "#e2e8f0", strokeWidth: 1, dash: 2, fixed: true });
+                });
+                board.create("arrow", [[-2.8, 0], [3.05, 0]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("arrow", [[0, -2.6], [0, 4.2]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("text", [2.85, -0.34, "<i>x</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [0.14, 3.98, "<i>y</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [-0.28, -0.32, "<i>O</i>"], { fontSize: 14, color: "#0f172a", fixed: true });
+
+                board.create("functiongraph", [x => x * x * x - 3 * x + 1, -2.05, 2.08], { strokeColor: "#4338ca", strokeWidth: 2.8, fixed: true });
+
+                // Cực đại (-1; 3) và cực tiểu (1; -1)
+                board.create("segment", [[-1, 0], [-1, 3]], { strokeColor: "#94a3b8", strokeWidth: 1.3, dash: 2, fixed: true });
+                board.create("segment", [[0, 3], [-1, 3]], { strokeColor: "#94a3b8", strokeWidth: 1.3, dash: 2, fixed: true });
+                board.create("segment", [[1, 0], [1, -1]], { strokeColor: "#94a3b8", strokeWidth: 1.3, dash: 2, fixed: true });
+                board.create("segment", [[0, -1], [1, -1]], { strokeColor: "#94a3b8", strokeWidth: 1.3, dash: 2, fixed: true });
+
+                board.create("point", [-1, 3], { size: 4.2, fillColor: "#dc2626", strokeColor: "#dc2626", name: "", fixed: true });
+                board.create("point", [1, -1], { size: 4.2, fillColor: "#dc2626", strokeColor: "#dc2626", name: "", fixed: true });
+                board.create("point", [0, 1], { size: 3.2, fillColor: "#4338ca", strokeColor: "#4338ca", name: "", fixed: true });
+
+                board.create("text", [-1.25, -0.34, "−1"], { fontSize: 13.5, color: "#334155", fixed: true });
+                board.create("text", [0.95, 0.28, "1"], { fontSize: 13.5, color: "#334155", fixed: true });
+                board.create("text", [0.16, 3.05, "<b>3</b>"], { fontSize: 14, color: "#dc2626", fixed: true });
+                board.create("text", [-0.46, -1.05, "−1"], { fontSize: 13.5, color: "#dc2626", fixed: true });
+                board.create("text", [0.16, 1.08, "1"], { fontSize: 13, color: "#334155", fixed: true });
+            }
+        },
+
+        /* Hình 8 (Toán 12): Đồ thị hàm phân thức y = (x + 1)/(x - 1) */
+        "k12_rational_graph": {
+            box: [-3.4, 5.2, 5.2, -3.4],
+            width: 410,
+            height: 320,
+            isBBT: false,
+            caption: "Đồ thị hàm phân thức bậc nhất trên bậc nhất có hai đường tiệm cận nét đứt",
+            render(board) {
+                board.create("arrow", [[-3.2, 0], [5.0, 0]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("arrow", [[0, -3.2], [0, 5.0]], { strokeColor: "#334155", strokeWidth: 1.6, fixed: true });
+                board.create("text", [4.75, -0.38, "<i>x</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [0.2, 4.72, "<i>y</i>"], { fontSize: 15, color: "#0f172a", fixed: true });
+                board.create("text", [-0.42, -0.4, "<i>O</i>"], { fontSize: 14, color: "#0f172a", fixed: true });
+
+                // Tiệm cận đứng x = 1 và tiệm cận ngang y = 1
+                board.create("segment", [[1, -3.1], [1, 4.9]], { strokeColor: "#dc2626", strokeWidth: 1.6, dash: 3, fixed: true });
+                board.create("segment", [[-3.1, 1], [4.9, 1]], { strokeColor: "#dc2626", strokeWidth: 1.6, dash: 3, fixed: true });
+
+                // Hai nhánh đồ thị
+                board.create("functiongraph", [x => (x + 1) / (x - 1), -3.1, 0.56], { strokeColor: "#4338ca", strokeWidth: 2.7, fixed: true });
+                board.create("functiongraph", [x => (x + 1) / (x - 1), 1.44, 4.9], { strokeColor: "#4338ca", strokeWidth: 2.7, fixed: true });
+
+                // Điểm đặc biệt: (0; -1), (-1; 0), tâm đối xứng (1; 1)
+                board.create("point", [0, -1], { size: 3.8, fillColor: "#4338ca", strokeColor: "#4338ca", name: "", fixed: true });
+                board.create("point", [-1, 0], { size: 3.8, fillColor: "#4338ca", strokeColor: "#4338ca", name: "", fixed: true });
+                board.create("point", [1, 1], { size: 3.5, fillColor: "#dc2626", strokeColor: "#dc2626", name: "", fixed: true });
+
+                board.create("text", [1.14, -0.42, "<b>1</b>"], { fontSize: 14, color: "#dc2626", fixed: true });
+                board.create("text", [-0.42, 1.15, "<b>1</b>"], { fontSize: 14, color: "#dc2626", fixed: true });
+                board.create("text", [-1.35, -0.45, "−1"], { fontSize: 13.5, color: "#334155", fixed: true });
+                board.create("text", [-0.62, -1.08, "−1"], { fontSize: 13.5, color: "#334155", fixed: true });
+            }
         }
     };
 

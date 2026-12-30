@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Trị Giáo Viên — Toán 11 (Cô Mộng)</title>
+    <title>Quản Trị Giáo Viên — Toán THPT (Cô Mộng)</title>
     <script src="shared-config.js"></script>
     <script>
         window.MathJax = {
@@ -280,6 +280,59 @@
         }
         .preset-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+        .grade-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+        .grade-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .grade-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .grade-tab-btn:hover { border-color: var(--primary); }
+        .grade-tab-btn.active-10 { background: #047857; border-color: #047857; color: #ffffff; }
+        .grade-tab-btn.active-11 { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+        .grade-tab-btn.active-12 { background: #4338ca; border-color: #4338ca; color: #ffffff; }
+        .grade-tab-mini {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.08);
+        }
+        .grade-tab-btn.active-10 .grade-tab-mini,
+        .grade-tab-btn.active-11 .grade-tab-mini,
+        .grade-tab-btn.active-12 .grade-tab-mini {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+        .pill-k10 { background: #d1fae5; color: #065f46; }
+        .pill-k11 { background: #dbeafe; color: #1e40af; }
+        .pill-k12 { background: #e0e7ff; color: #3730a3; }
+        [data-theme="dark"] .pill-k10 { background: #064e3b; color: #a7f3d0; }
+        [data-theme="dark"] .pill-k11 { background: #1e3a5f; color: #bfdbfe; }
+        [data-theme="dark"] .pill-k12 { background: #312e81; color: #c7d2fe; }
+
         .proctor-subgrid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -479,7 +532,7 @@
     <div class="login-card">
         <div class="login-icon">🔐</div>
         <h1>Quản Trị Giáo Viên</h1>
-        <p>Quản lý tài khoản học sinh • Phòng thi • Bảng điểm Toán 11</p>
+        <p>Quản lý tài khoản học sinh • Phòng thi • Bảng điểm Toán 10 • 11 • 12</p>
         <div id="login-conn-pill" class="conn-pill conn-offline" style="margin-bottom:14px;">🟡 Chế độ nội bộ (Offline)</div>
         <form onsubmit="handleLogin(event)">
             <input type="password" id="admin-pass-input" class="form-input" placeholder="Nhập mật khẩu quản trị..." autocomplete="current-password" required>
@@ -506,7 +559,7 @@
             <div class="brand">
                 <span class="brand-badge">GV</span>
                 <div>
-                    <strong id="admin-header-title">Quản Trị Toán 11 — Cô Mộng</strong>
+                    <strong id="admin-header-title">Quản Trị Toán THPT — Cô Mộng</strong>
                     <span id="admin-conn-text">Cấu hình phòng thi • Quản lý học sinh • Thống kê điểm</span>
                 </div>
             </div>
@@ -530,9 +583,19 @@
 
         <!-- ===== TAB 1: CÀI ĐẶT & ĐỀ THI ===== -->
         <section id="tab-settings" class="tab-panel active">
+            <div class="grade-bar">
+                <div class="grade-tabs" id="settings-grade-tabs">
+                    <span style="font-size:13px; font-weight:800; color:var(--text-muted);">🎓 Chọn Khối cấu hình:</span>
+                    <button type="button" class="grade-tab-btn" id="gtab-10" onclick="selectSettingsGrade('10')">Khối 10 <span class="grade-tab-mini" id="gmini-10">🔒</span></button>
+                    <button type="button" class="grade-tab-btn active-11" id="gtab-11" onclick="selectSettingsGrade('11')">Khối 11 <span class="grade-tab-mini" id="gmini-11">🔒</span></button>
+                    <button type="button" class="grade-tab-btn" id="gtab-12" onclick="selectSettingsGrade('12')">Khối 12 <span class="grade-tab-mini" id="gmini-12">🔒</span></button>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="applyActiveGradeToAll()" title="Sao chép chế độ phòng thi, giám sát và lịch mở đề của khối đang chọn sang cả 3 khối">📋 Áp dụng cho cả 3 khối</button>
+            </div>
+
             <div class="preset-bar">
                 <div>
-                    <strong style="font-size:14px;">⚡ Chuyển nhanh chế độ phòng thi:</strong>
+                    <strong style="font-size:14px;">⚡ Chuyển nhanh (<span id="preset-grade-label">Khối 11</span>):</strong>
                     <span id="live-mode-badge" class="pill pill-warn" style="margin-left:6px;">🔒 Kiểm tra (Ẩn Gợi ý)</span>
                     <span id="live-sched-badge" class="pill" style="margin-left:4px; background:var(--surface-soft); color:var(--text-muted);">⏰ Mở tự do</span>
                 </div>
@@ -727,32 +790,48 @@
 
             <div class="grid-2">
                 <div class="card">
-                    <h2>📚 Danh sách đề thi trên cổng Học sinh</h2>
+                    <div class="toolbar-row" style="margin-bottom:10px;">
+                        <h2 style="margin:0;">📚 Danh sách đề thi (<span id="exam-list-grade-lbl">Khối 11</span>)</h2>
+                        <select id="exam-list-grade-filter" class="form-select" style="width:auto; min-width:140px; padding:5px 9px; font-size:12.5px;" onchange="renderExamList()">
+                            <option value="active">Chỉ khối đang chọn</option>
+                            <option value="all">Tất cả 3 khối</option>
+                        </select>
+                    </div>
                     <div class="table-wrap" id="exam-list-table"></div>
                 </div>
 
                 <div class="card">
-                    <h2>➕ Thêm đề mới vào trang Học sinh</h2>
+                    <h2>➕ Thêm đề mới vào cổng Học sinh</h2>
                     <p style="font-size:13px; color:var(--text-muted); margin-top:-6px;">
-                        Khai báo file đề HTML mới (nằm cùng thư mục) để tự động hiển thị trên <code>index.html</code>.
+                        Khai báo đề mới (VD: <code>exam.html?id=k10-de2</code>) và chọn đúng Khối để tự động hiển thị cho học sinh khối đó.
                     </p>
                     <div class="grid-2" style="gap:10px;">
                         <div class="field">
-                            <label>Mã đề</label>
-                            <input type="text" id="new-code" class="form-input" placeholder="VD: ĐỀ 3">
+                            <label>Thuộc Khối</label>
+                            <select id="new-grade" class="form-select">
+                                <option value="10">Khối 10</option>
+                                <option value="11" selected>Khối 11</option>
+                                <option value="12">Khối 12</option>
+                            </select>
                         </div>
+                        <div class="field">
+                            <label>Mã đề (hiện trên tab)</label>
+                            <input type="text" id="new-code" class="form-input" placeholder="VD: Đề 2">
+                        </div>
+                    </div>
+                    <div class="grid-2" style="gap:10px;">
                         <div class="field">
                             <label>Số câu hỏi</label>
                             <input type="number" id="new-count" class="form-input" value="22" min="1">
                         </div>
+                        <div class="field">
+                            <label>Đường dẫn mở đề</label>
+                            <input type="text" id="new-file" class="form-input" placeholder="VD: exam.html?id=k10-de2">
+                        </div>
                     </div>
                     <div class="field">
                         <label>Tiêu đề đề thi</label>
-                        <input type="text" id="new-title" class="form-input" placeholder="VD: Đề tham khảo giữa HK I — Toán 11 (Đề 3)">
-                    </div>
-                    <div class="field">
-                        <label>Đường dẫn mở đề (hoặc <code>exam.html?id=de3</code>)</label>
-                        <input type="text" id="new-file" class="form-input" placeholder="VD: exam.html?id=de3 (tải từ data/de3.json)">
+                        <input type="text" id="new-title" class="form-input" placeholder="VD: Đề 2 — Toán 10 Giữa HK I">
                     </div>
                     <div class="field">
                         <label>Mô tả ngắn</label>
@@ -780,7 +859,7 @@
                     </p>
                     <div class="field">
                         <label>Tên đăng nhập (Mã HS do cô cấp)</label>
-                        <input type="text" id="stu-username" class="form-input" placeholder="VD: 11A1_03">
+                        <input type="text" id="stu-username" class="form-input" placeholder="VD: 10A1_01, 11A1_03, 12A2_05">
                     </div>
                     <div class="grid-2" style="gap:10px;">
                         <div class="field">
@@ -788,8 +867,8 @@
                             <input type="text" id="stu-name" class="form-input" placeholder="VD: Lê Hoàng Nam">
                         </div>
                         <div class="field">
-                            <label>Lớp</label>
-                            <input type="text" id="stu-class" class="form-input" placeholder="VD: 11A1">
+                            <label>Lớp (tự phân Khối 10 / 11 / 12)</label>
+                            <input type="text" id="stu-class" class="form-input" placeholder="VD: 10A1, 11A1, 12A2">
                         </div>
                     </div>
                     <button type="button" class="btn btn-primary" onclick="addSingleStudent()" style="width:100%;">➕ Thêm tên đăng nhập học sinh</button>
@@ -818,9 +897,16 @@
             <div class="card">
                 <div class="toolbar-row">
                     <div class="filter-group">
-                        <input type="text" id="search-stu-acc" class="form-input" style="max-width:260px;" placeholder="🔍 Tìm mã HS, họ tên, lớp, thiết bị..." oninput="renderStudentsTable()">
+                        <select id="filter-stu-grade" class="form-select" style="max-width:155px;" onchange="renderStudentsTable()">
+                            <option value="all">Tất cả 3 khối</option>
+                            <option value="10">Khối 10</option>
+                            <option value="11">Khối 11</option>
+                            <option value="12">Khối 12</option>
+                        </select>
+                        <input type="text" id="search-stu-acc" class="form-input" style="max-width:250px;" placeholder="🔍 Tìm mã HS, họ tên, lớp, thiết bị..." oninput="renderStudentsTable()">
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm" onclick="addSampleGradeAccounts()" title="Thêm nhanh 2 mã mẫu hs10_01 (10A1) và hs12_01 (12A1) để thử nghiệm">➕ Mẫu K10 & K12</button>
                         <button type="button" class="btn btn-sm" onclick="unbindAllDevices()">🔓 Gỡ khóa tất cả thiết bị</button>
                         <button type="button" class="btn btn-sm" onclick="printStudentCards()">🖨 In phiếu phát lớp</button>
                         <button type="button" class="btn btn-success btn-sm" onclick="exportStudentsCsv()">📥 Xuất Excel (CSV)</button>
@@ -838,8 +924,14 @@
             <div class="card">
                 <div class="toolbar-row">
                     <div class="filter-group">
-                        <input type="text" id="search-student" class="form-input" style="max-width:220px;" placeholder="🔍 Tìm mã HS, tên hoặc lớp..." oninput="renderResults()">
-                        <select id="filter-exam" class="form-select" style="max-width:200px;" onchange="renderResults()">
+                        <select id="filter-grade" class="form-select" style="max-width:145px;" onchange="onResultGradeFilterChange()">
+                            <option value="all">Tất cả 3 khối</option>
+                            <option value="10">Khối 10</option>
+                            <option value="11">Khối 11</option>
+                            <option value="12">Khối 12</option>
+                        </select>
+                        <input type="text" id="search-student" class="form-input" style="max-width:210px;" placeholder="🔍 Tìm mã HS, tên hoặc lớp..." oninput="renderResults()">
+                        <select id="filter-exam" class="form-select" style="max-width:210px;" onchange="renderResults()">
                             <option value="all">Tất cả các đề</option>
                         </select>
                         <select id="filter-proctor" class="form-select" style="max-width:190px;" onchange="renderResults()">
@@ -882,10 +974,8 @@
         <section id="tab-answers" class="tab-panel">
             <div class="card">
                 <div class="toolbar-row no-print">
-                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <div id="ans-exam-buttons" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <strong>Chọn đề xem đáp án:</strong>
-                        <button type="button" class="btn btn-primary btn-sm" id="ans-btn-de1" onclick="showAnswerKey('de1')">Đề 1 (22 câu)</button>
-                        <button type="button" class="btn btn-sm" id="ans-btn-de2" onclick="showAnswerKey('de2')">Đề 2 (22 câu + JSXGraph)</button>
                     </div>
                     <button type="button" class="btn btn-sm" onclick="window.print()">🖨 In bảng đáp án</button>
                 </div>
@@ -982,12 +1072,63 @@
     const THEME_KEY = "toan11_portal_theme_v1";
 
     const DEFAULT_STUDENTS = [
+        { username: "hs10_01", name: "Lê Hoàng Nam", className: "10A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" },
         { username: "hs01", name: "Nguyễn Minh Anh", className: "11A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" },
-        { username: "hs02", name: "Trần Gia Bảo", className: "11A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" }
+        { username: "hs02", name: "Trần Gia Bảo", className: "11A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" },
+        { username: "hs12_01", name: "Phạm Thảo Vy", className: "12A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" }
     ];
 
+    const GRADES = ["10", "11", "12"];
+    let activeSettingsGrade = "11";
+    const EXAM_JSON_CACHE = {};
+
+    function inferGradeFromClass(className) {
+        const s = String(className || "").trim();
+        if (/^10(?:\b|[^0-9])/i.test(s)) return "10";
+        if (/^12(?:\b|[^0-9])/i.test(s)) return "12";
+        if (/^11(?:\b|[^0-9])/i.test(s)) return "11";
+        return "11";
+    }
+
+    function inferExamGrade(ex) {
+        if (ex && (ex.grade === "10" || ex.grade === "11" || ex.grade === "12")) return ex.grade;
+        const id = String((ex && ex.id) || "").toLowerCase();
+        if (id.startsWith("k10") || id.startsWith("10")) return "10";
+        if (id.startsWith("k12") || id.startsWith("12")) return "12";
+        return "11";
+    }
+
+    function makeDefaultGradeConfig() {
+        return {
+            examMode: "exam",
+            allowHintsAndCheck: false,
+            allowCasio: true,
+            defaultTfMode: "moet",
+            defaultViewMode: "single",
+            durationMin: 90,
+            proctoring: {
+                enabled: false,
+                detectTabSwitch: true,
+                maxTabLeaves: 3,
+                requireFullscreen: false,
+                blockCopyAndShortcuts: true,
+                watermark: true,
+                lockTimerPause: true,
+                maxAttempts: 1,
+                hideAnswersAfterSubmit: true,
+                hideScoreAfterSubmit: false
+            },
+            schedule: {
+                enabled: false,
+                startAt: "",
+                endAt: "",
+                autoSubmitAtEnd: true
+            }
+        };
+    }
+
     const DEFAULT_CONFIG = {
-        portalTitle: "CỔNG LUYỆN THI TOÁN 11 — CÔ MỘNG",
+        portalTitle: "CỔNG LUYỆN THI TOÁN THPT — CÔ MỘNG",
         teacherName: "Cô Mộng",
         academicYear: "Năm học 2026 – 2027 • Giữa học kỳ I",
         examMode: "exam",
@@ -997,39 +1138,42 @@
         defaultTfMode: "moet",
         defaultViewMode: "single",
         durationMin: 90,
-        proctoring: {
-            enabled: false,
-            detectTabSwitch: true,
-            maxTabLeaves: 3,
-            requireFullscreen: false,
-            blockCopyAndShortcuts: true,
-            watermark: true,
-            lockTimerPause: true,
-            maxAttempts: 1,
-            hideAnswersAfterSubmit: true,
-            hideScoreAfterSubmit: false
-        },
-        schedule: {
-            enabled: false,
-            startAt: "",
-            endAt: "",
-            autoSubmitAtEnd: true
+        proctoring: makeDefaultGradeConfig().proctoring,
+        schedule: makeDefaultGradeConfig().schedule,
+        gradeConfigs: {
+            "10": makeDefaultGradeConfig(),
+            "11": makeDefaultGradeConfig(),
+            "12": makeDefaultGradeConfig()
         },
         retryGrants: {},
         exams: [
             {
-                id: "de1", code: "ĐỀ 1",
+                id: "k10-de1", grade: "10", code: "ĐỀ 1",
+                title: "Đề tham khảo giữa học kỳ I — Toán 10 (Đề 1)",
+                description: "Mệnh đề – Tập hợp, Bất phương trình hai ẩn, Hệ thức lượng tam giác, Hàm số bậc hai (2 hình JSXGraph).",
+                file: "exam.html?id=k10-de1", storageKey: "toan10_gk1_de1_v1",
+                questionsCount: 22, hasDiagrams: true, enabled: true, accent: "emerald"
+            },
+            {
+                id: "de1", grade: "11", code: "ĐỀ 1",
                 title: "Đề tham khảo kiểm tra giữa học kỳ I — Toán 11 (Đề 1)",
                 description: "Bao phủ trọn vẹn Lượng giác, Dãy số – Cấp số cộng/nhân và Mẫu số liệu ghép nhóm theo cấu trúc 4 phần.",
                 file: "exam.html?id=de1", storageKey: "toan11_gk1_de1_v2",
                 questionsCount: 22, hasDiagrams: false, enabled: true, accent: "blue"
             },
             {
-                id: "de2", code: "ĐỀ 2",
+                id: "de2", grade: "11", code: "ĐỀ 2",
                 title: "Đề tham khảo kiểm tra giữa học kỳ I — Toán 11 (Đề 2)",
                 description: "Đề mới hoàn toàn, tích hợp 4 hình vẽ trực quan JSXGraph (đường tròn lượng giác, đồ thị sin/cos, biểu đồ cột).",
                 file: "exam.html?id=de2", storageKey: "toan11_gk1_de2_v1",
                 questionsCount: 22, hasDiagrams: true, enabled: true, accent: "teal"
+            },
+            {
+                id: "k12-de1", grade: "12", code: "ĐỀ 1",
+                title: "Đề tham khảo giữa học kỳ I — Toán 12 (Đề 1)",
+                description: "Khảo sát hàm số, Cực trị, Tiệm cận, Tối ưu hóa và Vectơ – Tọa độ không gian Oxyz (2 hình JSXGraph).",
+                file: "exam.html?id=k12-de1", storageKey: "toan12_gk1_de1_v1",
+                questionsCount: 22, hasDiagrams: true, enabled: true, accent: "indigo"
             }
         ]
     };
@@ -1156,6 +1300,23 @@
 
     function getLocalAdminPass() { return localStorage.getItem(PASS_KEY) || "admin123"; }
 
+    function normalizeGradeBlock(rawBlock, fallbackBase) {
+        const def = makeDefaultGradeConfig();
+        const src = rawBlock || fallbackBase || {};
+        const out = Object.assign({}, def, {
+            durationMin: src.durationMin != null ? Number(src.durationMin) || 90 : def.durationMin,
+            defaultTfMode: src.defaultTfMode || def.defaultTfMode,
+            defaultViewMode: src.defaultViewMode || def.defaultViewMode,
+            allowCasio: src.allowCasio !== false
+        });
+        if (typeof src.allowHintsAndCheck === "boolean") out.allowHintsAndCheck = src.allowHintsAndCheck;
+        else out.allowHintsAndCheck = (src.examMode === "practice");
+        out.examMode = out.allowHintsAndCheck ? "practice" : "exam";
+        out.proctoring = Object.assign({}, def.proctoring, src.proctoring || {});
+        out.schedule = Object.assign({}, def.schedule, src.schedule || {});
+        return out;
+    }
+
     function getConfig() {
         const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         try {
@@ -1163,23 +1324,60 @@
             if (!raw) return base;
             const parsed = JSON.parse(raw);
             const merged = Object.assign(base, parsed);
-            if (typeof parsed.allowHintsAndCheck === "boolean") {
-                merged.allowHintsAndCheck = parsed.allowHintsAndCheck;
-            } else {
-                merged.allowHintsAndCheck = (parsed.examMode === "practice");
-            }
-            merged.examMode = merged.allowHintsAndCheck ? "practice" : "exam";
-            merged.proctoring = Object.assign({}, DEFAULT_CONFIG.proctoring, parsed.proctoring || {});
-            merged.schedule = Object.assign({}, DEFAULT_CONFIG.schedule, parsed.schedule || {});
+            const legacyFallback = normalizeGradeBlock(parsed, base);
+            merged.gradeConfigs = {};
+            GRADES.forEach(g => {
+                const rawG = parsed.gradeConfigs && parsed.gradeConfigs[g];
+                merged.gradeConfigs[g] = normalizeGradeBlock(rawG, rawG ? null : (g === "11" ? legacyFallback : makeDefaultGradeConfig()));
+            });
+            const activeG = merged.gradeConfigs[activeSettingsGrade] || merged.gradeConfigs["11"];
+            merged.allowHintsAndCheck = activeG.allowHintsAndCheck;
+            merged.examMode = activeG.examMode;
+            merged.proctoring = Object.assign({}, activeG.proctoring);
+            merged.schedule = Object.assign({}, activeG.schedule);
             merged.retryGrants = Object.assign({}, parsed.retryGrants || {});
             if (Array.isArray(merged.exams)) {
                 merged.exams.forEach(ex => {
                     if (ex.file === "de-tham-khao-toan-11-de-1.html") ex.file = "exam.html?id=de1";
                     if (ex.file === "de-tham-khao-toan-11-de-2.html") ex.file = "exam.html?id=de2";
+                    ex.grade = inferExamGrade(ex);
                 });
             }
             return merged;
         } catch (e) { return base; }
+    }
+
+    function getGradeCfg(cfg, grade) {
+        const g = (grade === "10" || grade === "12") ? grade : "11";
+        if (!cfg.gradeConfigs) cfg.gradeConfigs = {};
+        if (!cfg.gradeConfigs[g]) cfg.gradeConfigs[g] = makeDefaultGradeConfig();
+        return cfg.gradeConfigs[g];
+    }
+
+    function syncTopLevelCompat(cfg) {
+        const g11 = getGradeCfg(cfg, "11");
+        cfg.allowHintsAndCheck = g11.allowHintsAndCheck;
+        cfg.examMode = g11.examMode;
+        cfg.allowCasio = g11.allowCasio;
+        cfg.durationMin = g11.durationMin;
+        cfg.defaultTfMode = g11.defaultTfMode;
+        cfg.defaultViewMode = g11.defaultViewMode;
+        cfg.schedule = Object.assign({}, g11.schedule);
+
+        // Giữ tương thích ngược với GAS bản cũ: chỉ đặt top-level maxAttempts > 0 khi mọi khối đều bật giới hạn lượt
+        const allStrictLimited = GRADES.every(g => {
+            const p = getGradeCfg(cfg, g).proctoring;
+            return !!(p && p.enabled && Number(p.maxAttempts) > 0);
+        });
+        const topProc = Object.assign({}, g11.proctoring);
+        if (!allStrictLimited) {
+            topProc.enabled = false;
+            topProc.maxAttempts = 0;
+        } else {
+            topProc.maxAttempts = Math.min(...GRADES.map(g => Number(getGradeCfg(cfg, g).proctoring.maxAttempts) || 1));
+        }
+        cfg.proctoring = topProc;
+        return cfg;
     }
     function saveConfigLocal(cfg) { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); }
 
@@ -1284,6 +1482,7 @@
         renderExamList();
         renderStudentsTable();
         renderResults();
+        renderAnswerKeyButtons();
         showAnswerKey("de1");
     }
 
@@ -1357,9 +1556,56 @@
         document.getElementById("cfg-allowHintsAndCheck").checked = (mode === "practice");
     }
 
+    function selectSettingsGrade(grade) {
+        if (!GRADES.includes(grade)) return;
+        activeSettingsGrade = grade;
+        const newGradeSel = document.getElementById("new-grade");
+        if (newGradeSel) newGradeSel.value = grade;
+        loadSettingsForm();
+        renderExamList();
+    }
+
+    function updateGradeTabsUI(cfg) {
+        GRADES.forEach(g => {
+            const btn = document.getElementById("gtab-" + g);
+            const mini = document.getElementById("gmini-" + g);
+            const gCfg = getGradeCfg(cfg, g);
+            const p = gCfg.proctoring || {};
+            if (btn) {
+                btn.className = "grade-tab-btn" + (activeSettingsGrade === g ? (" active-" + g) : "");
+            }
+            if (mini) {
+                const modeIcon = p.enabled ? "🛡️" : (gCfg.allowHintsAndCheck ? "💡" : "🔒");
+                const ansIcon = p.hideAnswersAfterSubmit ? "🙈" : "📢";
+                mini.textContent = modeIcon + " " + ansIcon;
+            }
+        });
+        const lbl1 = document.getElementById("preset-grade-label");
+        if (lbl1) lbl1.textContent = "Khối " + activeSettingsGrade;
+        const lbl2 = document.getElementById("exam-list-grade-lbl");
+        if (lbl2) {
+            const fEl = document.getElementById("exam-list-grade-filter");
+            lbl2.textContent = (fEl && fEl.value === "all") ? "Tất cả 3 khối" : ("Khối " + activeSettingsGrade);
+        }
+    }
+
+    async function applyActiveGradeToAll() {
+        const cfg = getConfig();
+        const src = JSON.parse(JSON.stringify(getGradeCfg(cfg, activeSettingsGrade)));
+        if (!confirm(`Áp dụng toàn bộ cấu hình (chế độ thi, Gợi ý/Kiểm tra, giám sát, công bố đáp án, lịch mở đề) của Khối ${activeSettingsGrade} cho CẢ 3 KHỐI (10, 11, 12)?`)) return;
+        GRADES.forEach(g => { cfg.gradeConfigs[g] = JSON.parse(JSON.stringify(src)); });
+        syncTopLevelCompat(cfg);
+        saveConfigLocal(cfg);
+        loadSettingsForm();
+        await saveConfigEverywhere(cfg);
+        showToast(`📋 Đã áp dụng cấu hình Khối ${activeSettingsGrade} cho cả 3 khối (10 • 11 • 12)!`);
+    }
+
     function updatePresetBarBadges(cfg) {
-        const p = cfg.proctoring || DEFAULT_CONFIG.proctoring;
-        const allowHC = typeof cfg.allowHintsAndCheck === "boolean" ? cfg.allowHintsAndCheck : (cfg.examMode === "practice");
+        updateGradeTabsUI(cfg);
+        const gCfg = getGradeCfg(cfg, activeSettingsGrade);
+        const p = gCfg.proctoring || makeDefaultGradeConfig().proctoring;
+        const allowHC = !!gCfg.allowHintsAndCheck;
         const modeBadge = document.getElementById("live-mode-badge");
         if (modeBadge) {
             if (p.enabled) {
@@ -1377,27 +1623,30 @@
         if (pubBtn) {
             const hidden = !!p.hideAnswersAfterSubmit;
             pubBtn.className = "btn btn-sm " + (hidden ? "btn-danger" : "btn-success");
-            pubBtn.textContent = hidden ? "🔒 Đáp án sau nộp: Đang ẩn (Bấm để công bố)" : "📢 Đáp án sau nộp: Đang công bố";
+            pubBtn.textContent = hidden
+                ? `🔒 Đáp án K${activeSettingsGrade}: Đang ẩn (Bấm công bố)`
+                : `📢 Đáp án K${activeSettingsGrade}: Đang công bố`;
         }
     }
 
     function loadSettingsForm() {
         const cfg = getConfig();
-        const p = cfg.proctoring || DEFAULT_CONFIG.proctoring;
-        const sc = cfg.schedule || DEFAULT_CONFIG.schedule;
-        const allowHC = typeof cfg.allowHintsAndCheck === "boolean" ? cfg.allowHintsAndCheck : (cfg.examMode === "practice");
+        const gCfg = getGradeCfg(cfg, activeSettingsGrade);
+        const p = gCfg.proctoring || makeDefaultGradeConfig().proctoring;
+        const sc = gCfg.schedule || makeDefaultGradeConfig().schedule;
+        const allowHC = !!gCfg.allowHintsAndCheck;
 
-        document.getElementById("admin-header-title").textContent = "Quản Trị Toán 11 — " + (cfg.teacherName || "Cô Mộng");
+        document.getElementById("admin-header-title").textContent = "Quản Trị Toán THPT — " + (cfg.teacherName || "Cô Mộng");
         document.getElementById("cfg-portalTitle").value = cfg.portalTitle || "";
         document.getElementById("cfg-teacherName").value = cfg.teacherName || "";
         document.getElementById("cfg-academicYear").value = cfg.academicYear || "";
-        document.getElementById("cfg-durationMin").value = cfg.durationMin || 90;
+        document.getElementById("cfg-durationMin").value = gCfg.durationMin || 90;
         document.getElementById("cfg-examMode").value = allowHC ? "practice" : "exam";
         document.getElementById("cfg-allowHintsAndCheck").checked = allowHC;
-        document.getElementById("cfg-defaultTfMode").value = cfg.defaultTfMode || "moet";
-        document.getElementById("cfg-defaultViewMode").value = cfg.defaultViewMode || "single";
+        document.getElementById("cfg-defaultTfMode").value = gCfg.defaultTfMode || "moet";
+        document.getElementById("cfg-defaultViewMode").value = gCfg.defaultViewMode || "single";
         document.getElementById("cfg-requireStudentLogin").checked = cfg.requireStudentLogin !== false;
-        document.getElementById("cfg-allowCasio").checked = cfg.allowCasio !== false;
+        document.getElementById("cfg-allowCasio").checked = gCfg.allowCasio !== false;
 
         document.getElementById("cfg-proctor-enabled").checked = !!p.enabled;
         document.getElementById("cfg-proctor-tab").checked = p.detectTabSwitch !== false;
@@ -1421,32 +1670,35 @@
     }
 
     async function saveConfigEverywhere(cfg) {
+        syncTopLevelCompat(cfg);
         saveConfigLocal(cfg);
         if (getApiUrl()) {
             try {
                 const res = await callGasPost({ action: "adminSaveConfig", adminPass: getSessionAdminPass(), config: cfg });
-                if (res && res.ok) showToast("Đã lưu & đồng bộ cấu hình lên Google Sheets!");
+                if (res && res.ok) showToast(`Đã lưu & đồng bộ cấu hình (Khối ${activeSettingsGrade}) lên Google Sheets!`);
                 else showToast("Đã lưu cục bộ (Sheets báo: " + (res.error || "lỗi") + ")");
             } catch (e) { showToast("Đã lưu cục bộ (chưa gửi được lên Sheets)."); }
         } else {
-            showToast("Đã lưu cấu hình phòng thi!");
+            showToast(`Đã lưu cấu hình phòng thi (Khối ${activeSettingsGrade})!`);
         }
     }
 
     async function saveSettings() {
         const cfg = getConfig();
+        const gCfg = getGradeCfg(cfg, activeSettingsGrade);
         cfg.portalTitle = document.getElementById("cfg-portalTitle").value.trim() || DEFAULT_CONFIG.portalTitle;
         cfg.teacherName = document.getElementById("cfg-teacherName").value.trim() || "Cô Mộng";
         cfg.academicYear = document.getElementById("cfg-academicYear").value.trim() || DEFAULT_CONFIG.academicYear;
-        cfg.durationMin = Math.max(5, Math.min(240, parseInt(document.getElementById("cfg-durationMin").value, 10) || 90));
-        cfg.allowHintsAndCheck = !!document.getElementById("cfg-allowHintsAndCheck").checked;
-        cfg.examMode = cfg.allowHintsAndCheck ? "practice" : "exam";
-        cfg.defaultTfMode = document.getElementById("cfg-defaultTfMode").value;
-        cfg.defaultViewMode = document.getElementById("cfg-defaultViewMode").value;
         cfg.requireStudentLogin = document.getElementById("cfg-requireStudentLogin").checked;
-        cfg.allowCasio = document.getElementById("cfg-allowCasio").checked;
 
-        cfg.proctoring = {
+        gCfg.durationMin = Math.max(5, Math.min(240, parseInt(document.getElementById("cfg-durationMin").value, 10) || 90));
+        gCfg.allowHintsAndCheck = !!document.getElementById("cfg-allowHintsAndCheck").checked;
+        gCfg.examMode = gCfg.allowHintsAndCheck ? "practice" : "exam";
+        gCfg.defaultTfMode = document.getElementById("cfg-defaultTfMode").value;
+        gCfg.defaultViewMode = document.getElementById("cfg-defaultViewMode").value;
+        gCfg.allowCasio = document.getElementById("cfg-allowCasio").checked;
+
+        gCfg.proctoring = {
             enabled: document.getElementById("cfg-proctor-enabled").checked,
             detectTabSwitch: document.getElementById("cfg-proctor-tab").checked,
             maxTabLeaves: Math.max(0, Math.min(20, parseInt(document.getElementById("cfg-proctor-maxLeaves").value, 10) || 0)),
@@ -1465,13 +1717,14 @@
             showToast("⚠️ Thời điểm đóng đề phải sau thời điểm mở đề!");
             return;
         }
-        cfg.schedule = {
+        gCfg.schedule = {
             enabled: document.getElementById("cfg-sched-enabled").checked,
             startAt: sVal,
             endAt: eVal,
             autoSubmitAtEnd: document.getElementById("cfg-sched-autoEnd").checked
         };
 
+        syncTopLevelCompat(cfg);
         saveConfigLocal(cfg);
         loadSettingsForm();
         await saveConfigEverywhere(cfg);
@@ -1479,11 +1732,12 @@
 
     async function applyModePreset(kind) {
         const cfg = getConfig();
+        const gCfg = getGradeCfg(cfg, activeSettingsGrade);
         let msg = "";
         if (kind === "strict") {
-            cfg.allowHintsAndCheck = false;
-            cfg.examMode = "exam";
-            cfg.proctoring = Object.assign({}, cfg.proctoring, {
+            gCfg.allowHintsAndCheck = false;
+            gCfg.examMode = "exam";
+            gCfg.proctoring = Object.assign({}, gCfg.proctoring, {
                 enabled: true,
                 detectTabSwitch: true,
                 maxTabLeaves: 3,
@@ -1495,26 +1749,27 @@
                 hideAnswersAfterSubmit: true,
                 hideScoreAfterSubmit: false
             });
-            msg = "🛡️ Đã bật Thi giám sát chặt (ẩn Gợi ý/Kiểm tra, ẩn đáp án sau nộp, tối đa 3 lần rời, thi 1 lượt)!";
+            msg = `🛡️ Khối ${activeSettingsGrade}: Đã bật Thi giám sát chặt (ẩn Gợi ý/Kiểm tra, ẩn đáp án sau nộp, tối đa 3 lần rời, thi 1 lượt)!`;
         } else if (kind === "exam") {
-            cfg.allowHintsAndCheck = false;
-            cfg.examMode = "exam";
-            cfg.proctoring = Object.assign({}, cfg.proctoring, {
+            gCfg.allowHintsAndCheck = false;
+            gCfg.examMode = "exam";
+            gCfg.proctoring = Object.assign({}, gCfg.proctoring, {
                 enabled: false,
                 hideAnswersAfterSubmit: true,
                 hideScoreAfterSubmit: false
             });
-            msg = "🔒 Đã chuyển sang chế độ Kiểm tra (ẩn Gợi ý & Kiểm tra khi làm bài, ẩn đáp án sau nộp)!";
+            msg = `🔒 Khối ${activeSettingsGrade}: Đã chuyển sang chế độ Kiểm tra (ẩn Gợi ý & Kiểm tra khi làm bài, ẩn đáp án sau nộp)!`;
         } else {
-            cfg.allowHintsAndCheck = true;
-            cfg.examMode = "practice";
-            cfg.proctoring = Object.assign({}, cfg.proctoring, {
+            gCfg.allowHintsAndCheck = true;
+            gCfg.examMode = "practice";
+            gCfg.proctoring = Object.assign({}, gCfg.proctoring, {
                 enabled: false,
                 hideAnswersAfterSubmit: false,
                 hideScoreAfterSubmit: false
             });
-            msg = "💡 Đã mở chế độ Ôn tập tự do (hiện nút Gợi ý, Kiểm tra từng câu & lời giải ngay)!";
+            msg = `💡 Khối ${activeSettingsGrade}: Đã mở chế độ Ôn tập tự do (hiện nút Gợi ý, Kiểm tra từng câu & lời giải ngay)!`;
         }
+        syncTopLevelCompat(cfg);
         saveConfigLocal(cfg);
         loadSettingsForm();
         await saveConfigEverywhere(cfg);
@@ -1523,21 +1778,24 @@
 
     async function quickTogglePublishAnswers() {
         const cfg = getConfig();
-        if (!cfg.proctoring) cfg.proctoring = Object.assign({}, DEFAULT_CONFIG.proctoring);
-        const currentlyHidden = !!cfg.proctoring.hideAnswersAfterSubmit;
+        const gCfg = getGradeCfg(cfg, activeSettingsGrade);
+        if (!gCfg.proctoring) gCfg.proctoring = makeDefaultGradeConfig().proctoring;
+        const currentlyHidden = !!gCfg.proctoring.hideAnswersAfterSubmit;
         if (currentlyHidden) {
-            cfg.proctoring.hideAnswersAfterSubmit = false;
-            cfg.proctoring.hideScoreAfterSubmit = false;
+            gCfg.proctoring.hideAnswersAfterSubmit = false;
+            gCfg.proctoring.hideScoreAfterSubmit = false;
+            syncTopLevelCompat(cfg);
             saveConfigLocal(cfg);
             loadSettingsForm();
             await saveConfigEverywhere(cfg);
-            showToast("📢 Đã CÔNG BỐ đáp án & lời giải chi tiết cho cả lớp!");
+            showToast(`📢 Khối ${activeSettingsGrade}: Đã CÔNG BỐ đáp án & lời giải chi tiết!`);
         } else {
-            cfg.proctoring.hideAnswersAfterSubmit = true;
+            gCfg.proctoring.hideAnswersAfterSubmit = true;
+            syncTopLevelCompat(cfg);
             saveConfigLocal(cfg);
             loadSettingsForm();
             await saveConfigEverywhere(cfg);
-            showToast("🔒 Đã ẨN đáp án & lời giải sau khi nộp bài!");
+            showToast(`🔒 Khối ${activeSettingsGrade}: Đã ẨN đáp án & lời giải sau khi nộp bài!`);
         }
     }
 
@@ -1564,35 +1822,65 @@
     function renderExamList() {
         const cfg = getConfig();
         const box = document.getElementById("exam-list-table");
+        const filterModeEl = document.getElementById("exam-list-grade-filter");
+        const showAll = filterModeEl && filterModeEl.value === "all";
+        updateGradeTabsUI(cfg);
+
+        // Cập nhật dropdown chọn đề ở Tab 3 (lọc kết quả + phân tích câu hay sai)
+        const gradeResFilterEl = document.getElementById("filter-grade");
+        const resGrade = gradeResFilterEl ? gradeResFilterEl.value : "all";
         const filterSel = document.getElementById("filter-exam");
-        const oldVal = filterSel.value;
-        filterSel.innerHTML = `<option value="all">Tất cả các đề</option>` +
-            cfg.exams.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.code)} — ${escapeHtml(e.title)}</option>`).join("");
-        filterSel.value = oldVal || "all";
+        if (filterSel) {
+            const oldVal = filterSel.value;
+            const visibleForFilter = cfg.exams.filter(e => resGrade === "all" || inferExamGrade(e) === resGrade);
+            filterSel.innerHTML = `<option value="all">Tất cả các đề</option>` +
+                visibleForFilter.map(e => `<option value="${escapeHtml(e.id)}">[K${inferExamGrade(e)}] ${escapeHtml(e.code)} — ${escapeHtml(e.title)}</option>`).join("");
+            filterSel.value = visibleForFilter.some(e => e.id === oldVal) ? oldVal : "all";
+        }
 
-        const rows = cfg.exams.map((ex, idx) => {
-            const isDefault = ex.id === "de1" || ex.id === "de2";
-            return `
-                <tr>
-                    <td><strong>${escapeHtml(ex.code)}</strong></td>
-                    <td>
-                        <div style="font-weight:700;">${escapeHtml(ex.title)}</div>
-                        <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(ex.file)} • ${ex.questionsCount || 22} câu</div>
-                    </td>
-                    <td><span class="pill ${ex.enabled !== false ? "pill-on" : "pill-off"}">${ex.enabled !== false ? "Đang mở" : "Đã khóa"}</span></td>
-                    <td>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-sm" onclick="toggleExamEnabled(${idx})">${ex.enabled !== false ? "🔒 Khóa" : "🔓 Mở"}</button>
-                            <a href="${escapeHtml(ex.file)}" target="_blank" class="btn btn-sm">👁 Xem đề</a>
-                            ${ANSWER_KEYS[ex.id] ? `<button type="button" class="btn btn-sm" onclick="jumpToAnswerKey('${ex.id}')">🔑 Đáp án</button>` : ""}
-                            ${!isDefault ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteExamItem(${idx})">🗑</button>` : ""}
-                        </div>
-                    </td>
-                </tr>
-            `;
-        }).join("");
+        const analysisSel = document.getElementById("analysis-exam-select");
+        if (analysisSel) {
+            const oldAn = analysisSel.value;
+            analysisSel.innerHTML = cfg.exams.map(e =>
+                `<option value="${escapeHtml(e.id)}">[Khối ${inferExamGrade(e)}] ${escapeHtml(e.code)} — ${escapeHtml(e.title)}</option>`
+            ).join("");
+            analysisSel.value = cfg.exams.some(e => e.id === oldAn) ? oldAn : (cfg.exams[0] ? cfg.exams[0].id : "de1");
+        }
 
-        box.innerHTML = `<table><thead><tr><th>Mã đề</th><th>Thông tin đề</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table>`;
+        const rows = cfg.exams.map((ex, idx) => ({ ex, idx }))
+            .filter(({ ex }) => showAll || inferExamGrade(ex) === activeSettingsGrade)
+            .map(({ ex, idx }) => {
+                const g = inferExamGrade(ex);
+                const isDefault = ["k10-de1", "de1", "de2", "k12-de1"].includes(ex.id);
+                const isJsonExam = /exam\.html\?id=/i.test(ex.file || "") || !!ANSWER_KEYS[ex.id];
+                return `
+                    <tr>
+                        <td>
+                            <span class="pill pill-k${g}">K${g}</span>
+                            <strong style="margin-left:4px;">${escapeHtml(ex.code)}</strong>
+                        </td>
+                        <td>
+                            <div style="font-weight:700;">${escapeHtml(ex.title)}</div>
+                            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(ex.file)} • ${ex.questionsCount || 22} câu</div>
+                        </td>
+                        <td><span class="pill ${ex.enabled !== false ? "pill-on" : "pill-off"}">${ex.enabled !== false ? "Đang mở" : "Đã khóa"}</span></td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-sm" onclick="toggleExamEnabled(${idx})">${ex.enabled !== false ? "🔒 Khóa" : "🔓 Mở"}</button>
+                                <a href="${escapeHtml(ex.file)}" target="_blank" class="btn btn-sm">👁 Xem đề</a>
+                                ${isJsonExam ? `<button type="button" class="btn btn-sm" onclick="jumpToAnswerKey('${escapeHtml(ex.id)}')">🔑 Đáp án</button>` : ""}
+                                ${!isDefault ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteExamItem(${idx})">🗑</button>` : ""}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+        box.innerHTML = rows
+            ? `<table><thead><tr><th>Khối / Mã</th><th>Thông tin đề</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table>`
+            : `<div style="text-align:center; padding:22px; color:var(--text-muted);">Chưa có đề nào cho Khối ${activeSettingsGrade}. Thầy/cô có thể thêm đề ở khung bên cạnh.</div>`;
+
+        renderAnswerKeyButtons();
     }
 
     async function toggleExamEnabled(idx) {
@@ -1604,19 +1892,25 @@
     }
 
     async function addExamItem() {
+        const gradeSel = document.getElementById("new-grade");
+        const grade = gradeSel ? gradeSel.value : activeSettingsGrade;
         const code = document.getElementById("new-code").value.trim();
         const title = document.getElementById("new-title").value.trim();
         const file = document.getElementById("new-file").value.trim();
         const desc = document.getElementById("new-desc").value.trim();
         const count = parseInt(document.getElementById("new-count").value, 10) || 22;
         const hasDiagrams = document.getElementById("new-diagrams").checked;
-        if (!code || !title || !file) { showToast("Vui lòng nhập đủ Mã đề, Tiêu đề và Tên file!"); return; }
+        if (!code || !title || !file) { showToast("Vui lòng nhập đủ Mã đề, Tiêu đề và Đường dẫn mở đề!"); return; }
         const cfg = getConfig();
-        const id = "exam_" + Date.now();
-        cfg.exams.push({ id, code, title, description: desc, file, storageKey: "toan11_custom_" + id, questionsCount: count, hasDiagrams, enabled: true, accent: cfg.exams.length % 2 === 1 ? "teal" : "blue" });
+        const idMatch = file.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        let id = idMatch ? idMatch[1] : ("k" + grade + "_exam_" + Date.now());
+        if (cfg.exams.some(e => e.id === id)) id = id + "_" + Date.now();
+        const accent = grade === "10" ? "emerald" : (grade === "12" ? "indigo" : (cfg.exams.length % 2 === 1 ? "teal" : "blue"));
+        cfg.exams.push({ id, grade, code, title, description: desc, file, storageKey: `toan${grade}_custom_${id}`, questionsCount: count, hasDiagrams, enabled: true, accent });
         ["new-code", "new-title", "new-file", "new-desc"].forEach(i => document.getElementById(i).value = "");
         renderExamList();
         await saveConfigEverywhere(cfg);
+        showToast(`Đã thêm ${code} cho Khối ${grade}!`);
     }
 
     async function deleteExamItem(idx) {
@@ -1690,23 +1984,48 @@
         showToast(`Đã tạo thành công ${added} tên đăng nhập học sinh!`);
     }
 
+    async function addSampleGradeAccounts() {
+        const list = getStudents();
+        const samples = [
+            { username: "hs10_01", name: "Lê Hoàng Nam", className: "10A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" },
+            { username: "hs12_01", name: "Phạm Thảo Vy", className: "12A1", active: true, boundDeviceId: "", boundDeviceInfo: "", boundAt: "" }
+        ];
+        let added = 0;
+        samples.forEach(sp => {
+            if (!list.some(s => s.username.toLowerCase() === sp.username.toLowerCase())) {
+                list.push(sp);
+                added++;
+            }
+        });
+        if (added === 0) {
+            showToast("Các mã mẫu hs10_01 (10A1) và hs12_01 (12A1) đã có sẵn trong danh sách!");
+            return;
+        }
+        await saveStudentsEverywhere(list, true);
+        showToast(`Đã thêm ${added} tài khoản mẫu Khối 10 & Khối 12 (và đồng bộ Google Sheets)!`);
+    }
+
     function renderStudentsTable() {
         const list = getStudents();
         document.getElementById("stu-count-badge").textContent = list.length;
+        const gSel = document.getElementById("filter-stu-grade");
+        const gFilter = gSel ? gSel.value : "all";
         const q = (document.getElementById("search-stu-acc").value || "").trim().toLowerCase();
         const filtered = list.filter(s => {
+            if (gFilter !== "all" && inferGradeFromClass(s.className) !== gFilter) return false;
             if (!q) return true;
             return `${s.username} ${s.name} ${s.className} ${s.boundDeviceId || ""} ${s.boundDeviceInfo || ""}`.toLowerCase().includes(q);
         });
 
         const box = document.getElementById("students-table");
         if (filtered.length === 0) {
-            box.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted);">Chưa có tài khoản học sinh nào khớp tìm kiếm.</div>`;
+            box.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted);">Chưa có tài khoản học sinh nào khớp bộ lọc.</div>`;
             return;
         }
 
         const rows = filtered.map((s, idx) => {
             const realIdx = list.findIndex(x => x.username === s.username);
+            const g = inferGradeFromClass(s.className);
             const hasDev = !!(s.boundDeviceId && String(s.boundDeviceId).trim());
             const devCell = hasDev
                 ? `<div style="font-size:12.5px; font-weight:700; color:var(--accent);">📱 ${escapeHtml(s.boundDeviceInfo || "Đã gắn")}</div><div style="font-size:11px; color:var(--text-muted);"><code>${escapeHtml(s.boundDeviceId)}</code>${s.boundAt ? " • " + escapeHtml(s.boundAt) : ""}</div>`
@@ -1717,7 +2036,7 @@
                     <td>${idx + 1}</td>
                     <td><code><strong>${escapeHtml(s.username)}</strong></code></td>
                     <td><strong>${escapeHtml(s.name)}</strong></td>
-                    <td>${escapeHtml(s.className || "—")}</td>
+                    <td><span class="pill pill-k${g}" style="margin-right:5px;">K${g}</span>${escapeHtml(s.className || "—")}</td>
                     <td>${devCell}</td>
                     <td><span class="pill ${s.active !== false ? "pill-on" : "pill-off"}">${s.active !== false ? "Đang mở" : "Đã khóa"}</span></td>
                     <td>
@@ -1733,7 +2052,7 @@
 
         box.innerHTML = `
             <table>
-                <thead><tr><th>#</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Lớp</th><th>Thiết bị đã gắn (tối đa 1)</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <thead><tr><th>#</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Khối / Lớp</th><th>Thiết bị đã gắn (tối đa 1)</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                 <tbody>${rows}</tbody>
             </table>
         `;
@@ -1780,12 +2099,14 @@
     }
 
     function exportStudentsCsv() {
-        const list = getStudents();
+        const gSel = document.getElementById("filter-stu-grade");
+        const gFilter = gSel ? gSel.value : "all";
+        const list = getStudents().filter(s => gFilter === "all" || inferGradeFromClass(s.className) === gFilter);
         if (!list.length) { showToast("Chưa có tài khoản để xuất!"); return; }
-        const lines = ["STT,Tên đăng nhập,Họ và tên,Lớp,Thiết bị đã gắn,Mã thiết bị,Thời điểm gắn,Trạng thái"];
+        const lines = ["STT,Khối,Tên đăng nhập,Họ và tên,Lớp,Thiết bị đã gắn,Mã thiết bị,Thời điểm gắn,Trạng thái"];
         list.forEach((s, i) => {
             lines.push([
-                i + 1, `"${s.username}"`,
+                i + 1, `"Khối ${inferGradeFromClass(s.className)}"`, `"${s.username}"`,
                 `"${(s.name || "").replace(/"/g, '""')}"`,
                 `"${(s.className || "").replace(/"/g, '""')}"`,
                 `"${(s.boundDeviceInfo || "Chưa kích hoạt").replace(/"/g, '""')}"`,
@@ -1794,18 +2115,20 @@
                 s.active !== false ? "Đang mở" : "Đã khóa"
             ].join(","));
         });
-        downloadFile("\uFEFF" + lines.join("\n"), "tai-khoan-hoc-sinh-toan11.csv", "text/csv;charset=utf-8;");
+        downloadFile("\uFEFF" + lines.join("\n"), `tai-khoan-toan-${gFilter === "all" ? "thpt" : "khoi" + gFilter}.csv`, "text/csv;charset=utf-8;");
         showToast("Đã xuất danh sách tài khoản ra Excel CSV!");
     }
 
     function printStudentCards() {
-        const list = getStudents().filter(s => s.active !== false);
+        const gSel = document.getElementById("filter-stu-grade");
+        const gFilter = gSel ? gSel.value : "all";
+        const list = getStudents().filter(s => s.active !== false && (gFilter === "all" || inferGradeFromClass(s.className) === gFilter));
         if (!list.length) { showToast("Không có tài khoản đang mở để in!"); return; }
         const cfg = getConfig();
         const area = document.getElementById("print-cards-area");
         area.innerHTML = list.map(s => `
             <div class="slip-card">
-                <h4>${escapeHtml(cfg.teacherName || "Cô Mộng")} • Toán 11</h4>
+                <h4>${escapeHtml(cfg.teacherName || "Cô Mộng")} • Toán ${inferGradeFromClass(s.className)}</h4>
                 <div class="slip-row"><strong>Họ tên:</strong> ${escapeHtml(s.name)}</div>
                 <div class="slip-row"><strong>Lớp:</strong> ${escapeHtml(s.className || "—")}</div>
                 <div class="slip-row"><strong>Tên đăng nhập:</strong> <code>${escapeHtml(s.username)}</code></div>
@@ -1847,9 +2170,51 @@
         return { key: "clean", cls: "pill-on", text: "✅ Sạch" };
     }
 
+    async function loadExamJsonCached(examId) {
+        if (!examId) return null;
+        if (EXAM_JSON_CACHE[examId]) return EXAM_JSON_CACHE[examId];
+        try {
+            const resp = await fetch("data/" + encodeURIComponent(examId) + ".json?v=1");
+            if (!resp.ok) return null;
+            const data = await resp.json();
+            if (data && Array.isArray(data.parts)) {
+                EXAM_JSON_CACHE[examId] = data;
+                return data;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function stripHtmlShort(html, maxLen) {
+        const txt = String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        return (maxLen && txt.length > maxLen) ? (txt.slice(0, maxLen) + "…") : txt;
+    }
+
+    function buildAnswerKeyFromExamJson(examJson) {
+        if (!examJson || !Array.isArray(examJson.parts)) return null;
+        return {
+            title: "BẢNG ĐÁP ÁN CHUẨN — " + (examJson.examTitle || examJson.heading || examJson.id).toUpperCase(),
+            parts: examJson.parts.map(part => ({
+                name: part.title || part.shortTitle,
+                items: (part.questions || []).map((q, qIdx) => {
+                    let ans = "";
+                    if (q.type === "mcq") {
+                        ans = (q.options && q.options[q.correct] !== undefined) ? q.options[q.correct] : "";
+                    } else if (q.type === "tf") {
+                        ans = (q.statements || []).map(st => `${st.id}) ${st.correct === "T" ? "Đúng" : "Sai"}`).join(" • ");
+                    } else {
+                        ans = `<b>${escapeHtml(q.correct || "")}</b>`;
+                    }
+                    const prefix = q.diagramId ? "[JSXGraph] " : "";
+                    return [`Câu ${qIdx + 1}`, prefix + stripHtmlShort(q.text, 150), ans];
+                })
+            }))
+        };
+    }
+
     function getCanonicalSummaryMap(examId) {
         const map = {};
-        const keyData = ANSWER_KEYS[examId];
+        const keyData = EXAM_JSON_CACHE[examId] ? buildAnswerKeyFromExamJson(EXAM_JSON_CACHE[examId]) : ANSWER_KEYS[examId];
         if (!keyData || !Array.isArray(keyData.parts)) return map;
         keyData.parts.forEach((part, pIdx) => {
             const pKey = "p" + (pIdx + 1);
@@ -1866,16 +2231,29 @@
         return map;
     }
 
-    function renderResults() {
-        const subs = getSubmissions();
-        document.getElementById("sub-count-badge").textContent = subs.length;
+    function inferSubmissionGrade(sub) {
+        if (sub && sub.studentClass && /^1[012]/i.test(String(sub.studentClass).trim())) {
+            return inferGradeFromClass(sub.studentClass);
+        }
+        return inferExamGrade({ id: sub && sub.examId });
+    }
 
+    function onResultGradeFilterChange() {
+        renderExamList();
+        renderResults();
+    }
+
+    function getFilteredSubmissions() {
+        const subs = getSubmissions();
+        const gEl = document.getElementById("filter-grade");
+        const gFilter = gEl ? gEl.value : "all";
         const q = (document.getElementById("search-student").value || "").trim().toLowerCase();
         const exFilter = document.getElementById("filter-exam").value;
         const prFilterEl = document.getElementById("filter-proctor");
         const prFilter = prFilterEl ? prFilterEl.value : "all";
 
-        const filtered = subs.filter(s => {
+        return subs.filter(s => {
+            if (gFilter !== "all" && inferSubmissionGrade(s) !== gFilter) return false;
             if (exFilter !== "all" && s.examId !== exFilter) return false;
             if (prFilter !== "all" && getProctorStatusInfo(s).key !== prFilter) return false;
             if (q) {
@@ -1884,6 +2262,12 @@
             }
             return true;
         }).sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+    }
+
+    function renderResults() {
+        const subs = getSubmissions();
+        document.getElementById("sub-count-badge").textContent = subs.length;
+        const filtered = getFilteredSubmissions();
 
         const total = filtered.length;
         const avg = total ? filtered.reduce((sum, s) => sum + Number(s.score || 0), 0) / total : 0;
@@ -1906,6 +2290,7 @@
             const rows = filtered.map((s, idx) => {
                 const ps = s.partScores || {};
                 const pInfo = getProctorStatusInfo(s);
+                const subGrade = inferSubmissionGrade(s);
                 const dt = s.submittedAt ? new Date(s.submittedAt).toLocaleString("vi-VN") : "—";
                 const dur = `${Math.floor((s.durationSec || 0) / 60)}p ${String((s.durationSec || 0) % 60).padStart(2, "0")}s`;
                 return `
@@ -1913,7 +2298,7 @@
                         <td>${idx + 1}</td>
                         <td><code>${escapeHtml(s.studentUsername || "—")}</code></td>
                         <td><button type="button" class="stu-link-btn" onclick="openSubmissionDetail('${escapeHtml(s.id)}')" title="Bấm để xem chi tiết từng câu & nhật ký giám sát">${escapeHtml(s.studentName || "Chưa nhập tên")}</button></td>
-                        <td>${escapeHtml(s.studentClass || "—")}</td>
+                        <td style="white-space:nowrap;"><span class="pill pill-k${subGrade}" style="margin-right:4px;">K${subGrade}</span>${escapeHtml(s.studentClass || "—")}</td>
                         <td style="font-size:12.5px;">${escapeHtml(s.examTitle || s.examId)}</td>
                         <td><span class="pill pill-score">${formatScore(s.score)}</span></td>
                         <td style="font-size:12px; color:var(--text-muted);">P1:${formatScore(ps.p1)} • P2:${formatScore(ps.p2)} • P3:${formatScore(ps.p3)} • P4:${formatScore(ps.p4)}</td>
@@ -1960,9 +2345,10 @@
         showToast(`🔄 Đã cấp thêm 1 lượt làm lại (${examId.toUpperCase()}) cho ${username}!`);
     }
 
-    function openSubmissionDetail(subId) {
+    async function openSubmissionDetail(subId) {
         const sub = getSubmissions().find(s => s.id === subId);
         if (!sub) { showToast("Không tìm thấy bài nộp này!"); return; }
+        await loadExamJsonCached(sub.examId);
         const ps = sub.partScores || {};
         const pr = sub.proctor || {};
         const pInfo = getProctorStatusInfo(sub);
@@ -2048,18 +2434,22 @@
         document.getElementById("detail-modal").classList.remove("open");
     }
 
-    function renderItemAnalysis() {
+    async function renderItemAnalysis() {
         const body = document.getElementById("item-analysis-body");
         const sel = document.getElementById("analysis-exam-select");
         if (!body || !sel) return;
         const examId = sel.value || "de1";
         const subs = getSubmissions().filter(s => s.examId === examId && Array.isArray(s.details) && s.details.length > 0);
+        const cfg = getConfig();
+        const exObj = (cfg.exams || []).find(e => e.id === examId);
+        const exLabel = exObj ? `[Khối ${inferExamGrade(exObj)}] ${exObj.title || exObj.code}` : examId;
 
         if (subs.length === 0) {
-            body.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13.5px;">Chưa có bài nộp chi tiết nào cho <strong>${examId === "de1" ? "Đề 1" : "Đề 2"}</strong> để phân tích tỉ lệ đúng/sai từng câu.</div>`;
+            body.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13.5px;">Chưa có bài nộp chi tiết nào cho <strong>${escapeHtml(exLabel)}</strong> để phân tích tỉ lệ đúng/sai từng câu.</div>`;
             return;
         }
 
+        await loadExamJsonCached(examId);
         const summaryMap = getCanonicalSummaryMap(examId);
         const agg = {};
         subs.forEach(s => {
@@ -2169,16 +2559,18 @@
     }
 
     function exportCsv() {
-        const subs = getSubmissions();
+        const subs = getFilteredSubmissions();
         if (!subs.length) { showToast("Chưa có dữ liệu để xuất!"); return; }
-        const header = ["STT", "Mã HS", "Họ và tên", "Lớp", "Đề thi", "Điểm tổng", "Phần 1", "Phần 2", "Phần 3", "Phần 4", "Số lần rời màn hình", "Tổng giây rời", "Trạng thái giám sát", "Lý do tự thu", "Thời gian (giây)", "Thời điểm nộp"];
+        const gEl = document.getElementById("filter-grade");
+        const gFilter = gEl ? gEl.value : "all";
+        const header = ["STT", "Khối", "Mã HS", "Họ và tên", "Lớp", "Đề thi", "Điểm tổng", "Phần 1", "Phần 2", "Phần 3", "Phần 4", "Số lần rời màn hình", "Tổng giây rời", "Trạng thái giám sát", "Lý do tự thu", "Thời gian (giây)", "Thời điểm nộp"];
         const lines = [header.join(",")];
         subs.forEach((s, i) => {
             const ps = s.partScores || {};
             const pr = s.proctor || {};
             const pInfo = getProctorStatusInfo(s);
             lines.push([
-                i + 1, `"${s.studentUsername || ""}"`, `"${(s.studentName || "").replace(/"/g, '""')}"`,
+                i + 1, `"Khối ${inferSubmissionGrade(s)}"`, `"${s.studentUsername || ""}"`, `"${(s.studentName || "").replace(/"/g, '""')}"`,
                 `"${(s.studentClass || "").replace(/"/g, '""')}"`, `"${(s.examTitle || s.examId || "").replace(/"/g, '""')}"`,
                 s.score ?? 0, ps.p1 ?? 0, ps.p2 ?? 0, ps.p3 ?? 0, ps.p4 ?? 0,
                 Number(pr.leaves) || 0, Number(pr.totalLeaveSec) || 0,
@@ -2187,11 +2579,11 @@
                 `"${s.submittedAt ? new Date(s.submittedAt).toLocaleString("vi-VN") : ""}"`
             ].join(","));
         });
-        downloadFile("\uFEFF" + lines.join("\n"), "ket-qua-toan-11.csv", "text/csv;charset=utf-8;");
-        showToast("Đã xuất file Excel CSV (kèm dữ liệu giám sát)!");
+        downloadFile("\uFEFF" + lines.join("\n"), `ket-qua-toan-${gFilter === "all" ? "thpt" : "khoi" + gFilter}.csv`, "text/csv;charset=utf-8;");
+        showToast("Đã xuất file Excel CSV (kèm Khối & dữ liệu giám sát)!");
     }
 
-    function exportSubmissionsJson() { downloadFile(JSON.stringify(getSubmissions(), null, 2), "ket-qua-toan-11.json", "application/json"); }
+    function exportSubmissionsJson() { downloadFile(JSON.stringify(getSubmissions(), null, 2), "ket-qua-toan-thpt.json", "application/json"); }
     function importSubmissionsJson(ev) {
         const file = ev.target.files[0]; if (!file) return;
         const r = new FileReader();
@@ -2209,15 +2601,38 @@
         r.readAsText(file); ev.target.value = "";
     }
 
-    /* ===== TAB 4: ANSWER KEYS ===== */
+    /* ===== TAB 4: ANSWER KEYS (ĐỘNG CHO CẢ 3 KHỐI 10 • 11 • 12) ===== */
+    let activeAnswerKeyId = "de1";
+
+    function renderAnswerKeyButtons() {
+        const host = document.getElementById("ans-exam-buttons");
+        if (!host) return;
+        const cfg = getConfig();
+        const exams = (cfg.exams || []).slice().sort((a, b) => Number(inferExamGrade(a)) - Number(inferExamGrade(b)));
+        host.innerHTML = `<strong>Chọn đề xem đáp án:</strong>` + exams.map(ex => {
+            const g = inferExamGrade(ex);
+            const activeCls = ex.id === activeAnswerKeyId ? " btn-primary" : "";
+            return `<button type="button" class="btn btn-sm${activeCls}" data-ans-id="${escapeHtml(ex.id)}" onclick="showAnswerKey('${escapeHtml(ex.id)}')">[K${g}] ${escapeHtml(ex.code)}</button>`;
+        }).join("");
+    }
+
     function jumpToAnswerKey(keyId) {
         switchTab("answers", document.querySelectorAll(".tab-btn")[3]);
         showAnswerKey(keyId);
     }
-    function showAnswerKey(keyId) {
-        const data = ANSWER_KEYS[keyId]; if (!data) return;
-        document.getElementById("ans-btn-de1").className = "btn btn-sm" + (keyId === "de1" ? " btn-primary" : "");
-        document.getElementById("ans-btn-de2").className = "btn btn-sm" + (keyId === "de2" ? " btn-primary" : "");
+
+    async function showAnswerKey(keyId) {
+        activeAnswerKeyId = keyId;
+        renderAnswerKeyButtons();
+        const view = document.getElementById("answer-key-view");
+        view.innerHTML = `<div style="padding:18px; color:var(--text-muted);">Đang tải bảng đáp án...</div>`;
+
+        const examJson = await loadExamJsonCached(keyId);
+        const data = (examJson ? buildAnswerKeyFromExamJson(examJson) : null) || ANSWER_KEYS[keyId];
+        if (!data) {
+            view.innerHTML = `<div style="padding:20px; color:var(--text-muted);">Chưa tìm thấy dữ liệu đáp án JSON cho mã đề <code>${escapeHtml(keyId)}</code>.</div>`;
+            return;
+        }
         let html = `<h2 style="margin-bottom:4px;">${data.title}</h2>`;
         data.parts.forEach(part => {
             html += `<div class="ans-part-title">${part.name}</div>`;
@@ -2225,7 +2640,6 @@
             part.items.forEach(([q, summary, ans]) => { html += `<tr><td><strong>${q}</strong></td><td>${summary}</td><td>${ans}</td></tr>`; });
             html += `</tbody></table>`;
         });
-        const view = document.getElementById("answer-key-view");
         view.innerHTML = html;
         if (window.MathJax && typeof MathJax.typesetPromise === "function") MathJax.typesetPromise([view]).catch(() => {});
     }

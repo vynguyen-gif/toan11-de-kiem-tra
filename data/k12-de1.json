@@ -1,0 +1,354 @@
+{
+  "id": "k12-de1",
+  "grade": "12",
+  "code": "ĐỀ 1",
+  "pageTitle": "ĐỀ THAM KHẢO KIỂM TRA GIỮA HỌC KỲ I - TOÁN 12 (ĐỀ 1)",
+  "examTitle": "Đề 1 — Toán 12 Giữa HK I",
+  "badge": "Năm học 2026 – 2027 • Toán 12 • Đề 1 (Có hình JSXGraph)",
+  "heading": "ĐỀ THAM KHẢO KIỂM TRA GIỮA HỌC KỲ I — TOÁN 12",
+  "storageKey": "toan12_gk1_de1_v1",
+  "durationMin": 90,
+  "hasDiagrams": true,
+  "diagramCount": 2,
+  "accent": "indigo",
+  "switchExamId": "",
+  "switchExamLabel": "",
+  "parts": [
+    {
+      "partKey": "p1",
+      "shortTitle": "Phần 1",
+      "title": "PHẦN 1. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm)",
+      "subtitle": "Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng (0,25 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q1",
+          "text": "Hàm số $y = x^3 - 3x^2 + 2$ nghịch biến trên khoảng nào dưới đây?",
+          "options": [
+            "$(0; 2)$.",
+            "$(-\\infty; 0)$.",
+            "$(2; +\\infty)$.",
+            "$(-2; 0)$."
+          ],
+          "correct": 0,
+          "theory": "Tính đạo hàm $y'$ và giải bất phương trình $y' < 0$.",
+          "solution": "Ta có $y' = 3x^2 - 6x = 3x(x - 2)$. Giải $y' < 0 \\Leftrightarrow 0 < x < 2$. Vậy hàm số nghịch biến trên $(0; 2)$.<br><b>Chọn đáp án $(0; 2)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q2",
+          "text": "Số điểm cực trị của hàm số $y = x^4 - 2x^2 + 3$ là:",
+          "options": [
+            "$3$.",
+            "$1$.",
+            "$2$.",
+            "$0$."
+          ],
+          "correct": 0,
+          "theory": "Số điểm cực trị của hàm đa thức bằng số nghiệm bội lẻ của phương trình $y' = 0$.",
+          "solution": "Ta có $y' = 4x^3 - 4x = 4x(x - 1)(x + 1) = 0$ có $3$ nghiệm đơn phân biệt $x = 0, x = \\pm 1$. Vậy hàm số có $3$ điểm cực trị.<br><b>Chọn đáp án $3$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q3",
+          "diagramId": "k12_cubic_graph",
+          "text": "Cho hàm số bậc ba $y = f(x)$ có đồ thị như hình vẽ dưới đây. <strong>Giá trị cực đại</strong> của hàm số đã cho bằng:",
+          "options": [
+            "$3$.",
+            "$-1$.",
+            "$1$.",
+            "$-3$."
+          ],
+          "correct": 0,
+          "theory": "Phân biệt điểm cực đại $x_{\\text{CĐ}}$ (hoành độ) và giá trị cực đại $y_{\\text{CĐ}}$ (tung độ của đỉnh nhô lên).",
+          "solution": "Quan sát đồ thị, hàm số đạt cực đại tại $x = -1$ với giá trị cực đại $y_{\\text{CĐ}} = 3$.<br><b>Chọn đáp án $3$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q4",
+          "text": "Giá trị lớn nhất của hàm số $y = x^3 - 3x + 2$ trên đoạn $[0; 2]$ bằng:",
+          "options": [
+            "$4$.",
+            "$2$.",
+            "$0$.",
+            "$6$."
+          ],
+          "correct": 0,
+          "theory": "Tìm các nghiệm của $y' = 0$ thuộc $(0; 2)$ rồi so sánh giá trị của hàm số tại các điểm đó và hai đầu mút $0, 2$.",
+          "solution": "Ta có $y' = 3x^2 - 3 = 0 \\Rightarrow x = 1 \\in [0; 2]$. Tính $y(0) = 2$, $y(1) = 0$, $y(2) = 4$. Vậy $\\max_{[0; 2]} y = 4$.<br><b>Chọn đáp án $4$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q5",
+          "text": "Đường tiệm cận ngang của đồ thị hàm số $y = \\dfrac{2x - 1}{x + 3}$ là đường thẳng:",
+          "options": [
+            "$y = 2$.",
+            "$x = -3$.",
+            "$y = -\\dfrac{1}{3}$.",
+            "$x = 2$."
+          ],
+          "correct": 0,
+          "theory": "Hàm số $y = \\dfrac{ax + b}{cx + d}$ ($c \\neq 0, ad - bc \\neq 0$) có tiệm cận ngang là $y = \\dfrac{a}{c}$.",
+          "solution": "Ta có $\\lim_{x \\to \\pm\\infty} \\dfrac{2x - 1}{x + 3} = 2$, suy ra đường tiệm cận ngang là $y = 2$.<br><b>Chọn đáp án $y = 2$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q6",
+          "diagramId": "k12_rational_graph",
+          "text": "Đường cong trong hình vẽ dưới đây là đồ thị của hàm số nào?",
+          "options": [
+            "$y = \\dfrac{x + 1}{x - 1}$.",
+            "$y = \\dfrac{x - 1}{x + 1}$.",
+            "$y = \\dfrac{x + 1}{x + 1}$ ($x \\neq -1$).",
+            "$y = \\dfrac{2x + 1}{x - 1}$."
+          ],
+          "correct": 0,
+          "theory": "Đọc đường tiệm cận đứng (nét đứt dọc), tiệm cận ngang (nét đứt ngang) và giao điểm với trục tung $Oy$.",
+          "solution": "Đồ thị có tiệm cận đứng $x = 1$, tiệm cận ngang $y = 1$ và cắt trục tung tại $(0; -1)$, khớp hoàn toàn với $y = \\dfrac{x + 1}{x - 1}$.<br><b>Chọn đáp án $y = \\dfrac{x + 1}{x - 1}$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q7",
+          "text": "Đường tiệm cận xiên của đồ thị hàm số $y = 2x - 1 + \\dfrac{3}{x - 2}$ là:",
+          "options": [
+            "$y = 2x - 1$.",
+            "$y = 2x + 1$.",
+            "$y = x - 2$.",
+            "$y = 2x + 3$."
+          ],
+          "correct": 0,
+          "theory": "Nếu $y = ax + b + g(x)$ với $\\lim_{x \\to \\pm\\infty} g(x) = 0$ thì $y = ax + b$ là đường tiệm cận xiên.",
+          "solution": "Vì $\\lim_{x \\to \\pm\\infty} [y - (2x - 1)] = \\lim_{x \\to \\pm\\infty} \\dfrac{3}{x - 2} = 0$ nên tiệm cận xiên là $y = 2x - 1$.<br><b>Chọn đáp án $y = 2x - 1$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q8",
+          "text": "Trong không gian $Oxyz$, cho hai điểm $A(1; -2; 3)$ và $B(3; 2; -1)$. Tọa độ của vectơ $\\overrightarrow{AB}$ là:",
+          "options": [
+            "$(2; 4; -4)$.",
+            "$(4; 0; 2)$.",
+            "$(-2; -4; 4)$.",
+            "$(2; 0; -4)$."
+          ],
+          "correct": 0,
+          "theory": "Tọa độ vectơ $\\overrightarrow{AB} = (x_B - x_A;\\ y_B - y_A;\\ z_B - z_A)$.",
+          "solution": "Ta có $\\overrightarrow{AB} = (3 - 1;\\ 2 - (-2);\\ -1 - 3) = (2; 4; -4)$.<br><b>Chọn đáp án $(2; 4; -4)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q9",
+          "text": "Trong không gian $Oxyz$, tọa độ trung điểm $M$ của đoạn thẳng $AB$ với $A(2; 0; -4)$ và $B(4; 6; 2)$ là:",
+          "options": [
+            "$M(3; 3; -1)$.",
+            "$M(1; 3; 3)$.",
+            "$M(6; 6; -2)$.",
+            "$M(3; 3; 1)$."
+          ],
+          "correct": 0,
+          "theory": "Tọa độ trung điểm $M$ bằng trung bình cộng tọa độ hai đầu mút $A, B$.",
+          "solution": "$M\\left(\\dfrac{2+4}{2};\\ \\dfrac{0+6}{2};\\ \\dfrac{-4+2}{2}\\right) = (3; 3; -1)$.<br><b>Chọn đáp án $M(3; 3; -1)$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q10",
+          "text": "Trong không gian $Oxyz$, cho $\\vec{u} = (1; -2; 2)$ và $\\vec{v} = (2; 1; -1)$. Tích vô hướng $\\vec{u} \\cdot \\vec{v}$ bằng:",
+          "options": [
+            "$-2$.",
+            "$2$.",
+            "$0$.",
+            "$-4$."
+          ],
+          "correct": 0,
+          "theory": "Công thức tích vô hướng: $\\vec{u} \\cdot \\vec{v} = x_1x_2 + y_1y_2 + z_1z_2$.",
+          "solution": "$\\vec{u} \\cdot \\vec{v} = 1\\cdot 2 + (-2)\\cdot 1 + 2\\cdot (-1) = 2 - 2 - 2 = -2$.<br><b>Chọn đáp án $-2$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q11",
+          "text": "Trong không gian $Oxyz$, độ dài của vectơ $\\vec{a} = (2; -1; 2)$ bằng:",
+          "options": [
+            "$3$.",
+            "$9$.",
+            "$\\sqrt{5}$.",
+            "$5$."
+          ],
+          "correct": 0,
+          "theory": "Độ dài vectơ $|\\vec{a}| = \\sqrt{x^2 + y^2 + z^2}$.",
+          "solution": "$|\\vec{a}| = \\sqrt{2^2 + (-1)^2 + 2^2} = \\sqrt{4 + 1 + 4} = 3$.<br><b>Chọn đáp án $3$.</b>"
+        },
+        {
+          "type": "mcq",
+          "points": 0.25,
+          "id": "p1q12",
+          "text": "Trong không gian $Oxyz$, cho tam giác $ABC$ có $A(1; 2; 0)$, $B(2; -1; 3)$, $C(0; 5; 3)$. Tọa độ trọng tâm $G$ của tam giác $ABC$ là:",
+          "options": [
+            "$G(1; 2; 2)$.",
+            "$G(3; 6; 6)$.",
+            "$G(1; 2; 3)$.",
+            "$G(1; 3; 2)$."
+          ],
+          "correct": 0,
+          "theory": "Tọa độ trọng tâm $G$ là trung bình cộng tọa độ ba đỉnh $A, B, C$.",
+          "solution": "$G\\left(\\dfrac{1+2+0}{3};\\ \\dfrac{2-1+5}{3};\\ \\dfrac{0+3+3}{3}\\right) = (1; 2; 2)$.<br><b>Chọn đáp án $G(1; 2; 2)$.</b>"
+        }
+      ]
+    },
+    {
+      "partKey": "p2",
+      "shortTitle": "Phần 2",
+      "title": "PHẦN 2. Câu trắc nghiệm đúng sai (2,0 điểm)",
+      "subtitle": "Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai.",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q1",
+          "text": "Cho hàm số $y = \\dfrac{x^2 - x + 1}{x - 1}$. Xét tính đúng sai của các khẳng định sau:",
+          "statements": [
+            { "id": "a", "text": "a) Tập xác định của hàm số là $D = \\mathbb{R} \\setminus \\{1\\}$.", "correct": "T" },
+            { "id": "b", "text": "b) Đạo hàm của hàm số là $y' = \\dfrac{x^2 - 2x}{(x - 1)^2}$ với mọi $x \\neq 1$.", "correct": "T" },
+            { "id": "c", "text": "c) Đồ thị hàm số có đường tiệm cận xiên là $y = x + 1$.", "correct": "F" },
+            { "id": "d", "text": "d) Hàm số đạt cực tiểu tại $x = 2$ với giá trị cực tiểu $y_{\\text{CT}} = 3$.", "correct": "T" }
+          ],
+          "theory": "Chia đa thức để viết $y = x + \\dfrac{1}{x - 1}$, từ đó dễ dàng tìm đạo hàm, tiệm cận xiên và cực trị.",
+          "solution": "Ta viết lại $y = x + \\dfrac{1}{x - 1}$.<br>• a) <b>Đúng:</b> Điều kiện $x - 1 \\neq 0 \\Leftrightarrow x \\neq 1$.<br>• b) <b>Đúng:</b> $y' = 1 - \\dfrac{1}{(x - 1)^2} = \\dfrac{x^2 - 2x}{(x - 1)^2}$.<br>• c) <b>Sai:</b> Đường tiệm cận xiên là $y = x$ (không phải $y = x + 1$).<br>• d) <b>Đúng:</b> $y' = 0 \\Leftrightarrow x = 0$ hoặc $x = 2$; qua $x = 2$, $y'$ đổi dấu từ âm sang dương nên đạt cực tiểu tại $x = 2$, $y(2) = 3$."
+        },
+        {
+          "type": "tf",
+          "points": 1,
+          "id": "p2q2",
+          "text": "Trong không gian $Oxyz$, cho tam giác $ABC$ với $A(1; 0; 2)$, $B(3; 2; 2)$, $C(1; 2; 4)$. Xét tính đúng sai của các khẳng định sau:",
+          "statements": [
+            { "id": "a", "text": "a) $\\overrightarrow{AB} = (2; 2; 0)$ và $\\overrightarrow{AC} = (0; 2; 2)$.", "correct": "T" },
+            { "id": "b", "text": "b) Độ dài hai cạnh $AB = AC = 2\\sqrt{2}$.", "correct": "T" },
+            { "id": "c", "text": "c) Tích vô hướng $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 0$.", "correct": "F" },
+            { "id": "d", "text": "d) Số đo góc $\\widehat{BAC}$ bằng $60^{\\circ}$.", "correct": "T" }
+          ],
+          "theory": "Áp dụng công thức tọa độ vectơ, độ dài và $\\cos(\\overrightarrow{AB}, \\overrightarrow{AC}) = \\dfrac{\\overrightarrow{AB} \\cdot \\overrightarrow{AC}}{AB \\cdot AC}$.",
+          "solution": "• a) <b>Đúng:</b> $\\overrightarrow{AB} = (2; 2; 0)$, $\\overrightarrow{AC} = (0; 2; 2)$.<br>• b) <b>Đúng:</b> $AB = \\sqrt{4+4+0} = 2\\sqrt{2}$, $AC = \\sqrt{0+4+4} = 2\\sqrt{2}$.<br>• c) <b>Sai:</b> $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 2\\cdot 0 + 2\\cdot 2 + 0\\cdot 2 = 4 \\neq 0$.<br>• d) <b>Đúng:</b> $\\cos\\widehat{BAC} = \\dfrac{4}{2\\sqrt{2} \\cdot 2\\sqrt{2}} = \\dfrac{1}{2} \\Rightarrow \\widehat{BAC} = 60^{\\circ}$."
+        }
+      ]
+    },
+    {
+      "partKey": "p3",
+      "shortTitle": "Phần 3",
+      "title": "PHẦN 3. Câu trắc nghiệm trả lời ngắn (2,0 điểm)",
+      "subtitle": "Thí sinh điền giá trị số vào ô trống (0,5 điểm/câu).",
+      "maxPoints": 2,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q1",
+          "text": "Gọi $M$ và $m$ lần lượt là giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = x + \\dfrac{4}{x}$ trên đoạn $[1; 4]$. Tính tổng $M + m$.",
+          "correct": "9",
+          "accepted": ["9"],
+          "placeholder": "Nhập giá trị M + m...",
+          "theory": "Tìm nghiệm của $y' = 0$ trong $(1; 4)$ rồi tính giá trị tại các điểm biên và điểm dừng.",
+          "solution": "Ta có $y' = 1 - \\dfrac{4}{x^2} = 0 \\Rightarrow x = 2 \\in [1; 4]$.<br>Tính $y(1) = 5$, $y(2) = 4$, $y(4) = 5 \\Rightarrow M = 5, m = 4 \\Rightarrow M + m =$ <b>9</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q2",
+          "text": "Đồ thị hàm số $y = \\dfrac{x - 1}{x^2 - 4}$ có tổng cộng bao nhiêu đường tiệm cận đứng và tiệm cận ngang?",
+          "correct": "3",
+          "accepted": ["3"],
+          "placeholder": "Nhập tổng số tiệm cận...",
+          "theory": "Tìm tiệm cận ngang bằng giới hạn khi $x \\to \\pm\\infty$ và tiệm cận đứng từ nghiệm mẫu không triệt tiêu tử.",
+          "solution": "• Tiệm cận ngang: $\\lim_{x \\to \\pm\\infty} y = 0 \\Rightarrow y = 0$ ($1$ đường).<br>• Tiệm cận đứng: $x^2 - 4 = 0 \\Leftrightarrow x = \\pm 2$ (tử $x - 1 \\neq 0$ tại $x = \\pm 2$) $\\Rightarrow 2$ đường.<br>Tổng cộng có <b>3</b> đường tiệm cận."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q3",
+          "text": "Có bao nhiêu giá trị nguyên của tham số $m \\in [-5; 5]$ để hàm số $y = \\dfrac{1}{3}x^3 - mx^2 + (2m - 1)x + 3$ đồng biến trên $\\mathbb{R}$?",
+          "correct": "1",
+          "accepted": ["1"],
+          "placeholder": "Nhập số giá trị m...",
+          "theory": "Tam thức bậc hai $y' = ax^2 + bx + c$ ($a > 0$) luôn không âm trên $\\mathbb{R}$ khi và chỉ khi $\\Delta' \\le 0$.",
+          "solution": "Ta có $y' = x^2 - 2mx + 2m - 1$. Hàm số đồng biến trên $\\mathbb{R} \\Leftrightarrow \\Delta' = m^2 - (2m - 1) = (m - 1)^2 \\le 0 \\Leftrightarrow m = 1$.<br>Vậy có đúng <b>1</b> giá trị nguyên."
+        },
+        {
+          "type": "short",
+          "points": 0.5,
+          "id": "p3q4",
+          "text": "Trong không gian $Oxyz$, cho hình bình hành $ABCD$ có $A(1; 2; 3)$, $B(2; 0; 1)$, $C(4; 1; 2)$. Tìm cao độ $z_D$ của đỉnh $D$.",
+          "correct": "4",
+          "accepted": ["4"],
+          "placeholder": "Nhập cao độ z_D...",
+          "theory": "Tứ giác $ABCD$ là hình bình hành khi và chỉ khi $\\overrightarrow{AD} = \\overrightarrow{BC}$.",
+          "solution": "Từ $\\overrightarrow{AD} = \\overrightarrow{BC} \\Rightarrow z_D - z_A = z_C - z_B \\Rightarrow z_D = z_A + z_C - z_B = 3 + 2 - 1 =$ <b>4</b>."
+        }
+      ]
+    },
+    {
+      "partKey": "p4",
+      "shortTitle": "Phần 4",
+      "title": "PHẦN 4. Tự luận quy đổi trả lời ngắn (3,0 điểm)",
+      "subtitle": "Giải ra nháp rồi điền kết quả cuối cùng vào ô đáp án (0,75 điểm/câu).",
+      "maxPoints": 3,
+      "questions": [
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q1",
+          "text": "Từ một tấm bìa hình vuông cạnh $12\\text{ cm}$, người ta cắt bỏ ở bốn góc bốn hình vuông bằng nhau cạnh $x\\text{ cm}$ rồi gập lại thành một chiếc hộp hình hộp chữ nhật không nắp. Thể tích lớn nhất của chiếc hộp là bao nhiêu $\\text{cm}^3$?",
+          "correct": "128",
+          "accepted": ["128"],
+          "placeholder": "Nhập thể tích (cm³)...",
+          "theory": "Viết hàm thể tích $V(x) = x(12 - 2x)^2$ trên $(0; 6)$ rồi tìm GTLN bằng đạo hàm.",
+          "solution": "Chiều cao hộp là $x$, đáy là hình vuông cạnh $12 - 2x$ ($0 < x < 6$).<br>$V(x) = x(12 - 2x)^2 \\Rightarrow V'(x) = (12 - 2x)(12 - 6x) = 0 \\Rightarrow x = 2$.<br>Thể tích lớn nhất $V(2) = 2 \\cdot (12 - 4)^2 = 2 \\cdot 64 =$ <b>128</b> $\\text{cm}^3$."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q2",
+          "text": "Một doanh nghiệp sản xuất $x$ sản phẩm với tổng chi phí $C(x) = x^2 + 20x + 100$ (nghìn đồng) và bán mỗi sản phẩm với giá $p(x) = 100 - x$ (nghìn đồng). Doanh nghiệp cần sản xuất bao nhiêu sản phẩm để lợi nhuận thu được là lớn nhất?",
+          "correct": "20",
+          "accepted": ["20"],
+          "placeholder": "Nhập số sản phẩm...",
+          "theory": "Lợi nhuận $L(x) = \\text{Doanh thu} - \\text{Chi phí} = x \\cdot p(x) - C(x)$.",
+          "solution": "Ta có $L(x) = x(100 - x) - (x^2 + 20x + 100) = -2x^2 + 80x - 100$.<br>$L'(x) = -4x + 80 = 0 \\Leftrightarrow x =$ <b>20</b> sản phẩm."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q3",
+          "text": "Tính khoảng cách giữa hai điểm cực trị của đồ thị hàm số $y = x^3 - 3x^2 + 2$ (làm tròn kết quả đến hàng phần trăm).",
+          "correct": "4,47",
+          "accepted": ["4.47", "4,47"],
+          "numeric": 4.47,
+          "tolerance": 0.015,
+          "placeholder": "VD: 4,47",
+          "theory": "Giải $y' = 0$ tìm tọa độ hai điểm cực trị $A, B$, sau đó tính $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.",
+          "solution": "Ta có $y' = 3x^2 - 6x = 0 \\Leftrightarrow x = 0$ hoặc $x = 2$. Hai điểm cực trị là $A(0; 2)$ và $B(2; -2)$.<br>Khoảng cách $AB = \\sqrt{(2 - 0)^2 + (-2 - 2)^2} = \\sqrt{20} = 2\\sqrt{5} \\approx$ <b>4,47</b>."
+        },
+        {
+          "type": "short",
+          "points": 0.75,
+          "id": "p4q4",
+          "text": "Trong không gian với hệ trục tọa độ $Oxyz$ (đơn vị trên mỗi trục là mét), một flycam bay thẳng đều từ điểm $A(10; 20; 30)$ đến điểm $B(40; 60; 30)$ hết $10$ giây. Tính tốc độ bay của flycam (đơn vị m/s).",
+          "correct": "5",
+          "accepted": ["5"],
+          "placeholder": "Nhập tốc độ (m/s)...",
+          "theory": "Tính quãng đường $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2 + (z_B - z_A)^2}$, rồi lấy $v = \\dfrac{AB}{t}$.",
+          "solution": "Quãng đường $AB = \\sqrt{(40 - 10)^2 + (60 - 20)^2 + (30 - 30)^2} = \\sqrt{900 + 1600} = 50\\text{ m}$.<br>Tốc độ bay $v = \\dfrac{50}{10} =$ <b>5</b> m/s."
+        }
+      ]
+    }
+  ]
+}

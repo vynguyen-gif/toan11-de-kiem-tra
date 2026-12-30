@@ -68,6 +68,10 @@
                 }
                 if (bridge) {
                     if (typeof bridge.onConfigRefreshed === "function") bridge.onConfigRefreshed();
+                    renderWatermark();
+                    updateProctorPill();
+                    updateTimerPauseLock();
+                    updateRetryButtonsVisibility();
                     checkSchedule();
                     if (bridge.getState().submitted) applySubmittedVisibility();
                 }
